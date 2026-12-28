@@ -1,0 +1,303 @@
+--- /dev/null
++++ b/mini24-state.js
+@@ -0,0 +1,69 @@
++// One recorded check per family per local day. A hint survives reload and profile changes.
++const mini24State=(()=>{
++ const ids=['composite','operation','outer','sumifs'].flatMap(k=>[1,2].map(n=>'m-'+k+'-0'+n))
++ const owner=()=>user||'guest'
++ const items=()=>typeof mini24Data!=='undefined'&&mini24Data.version===1?mini24Data.items:[]
++ const int=(x,max=1000000)=>Number.isInteger(x)&&x>=0&&x<=max
++ const valid=x=>{if(!x)throw Error('mini24')}
++ const plain=x=>x&&typeof x==='object'&&!Array.isArray(x)
++ function normalize(raw={}){
++  valid(plain(raw))
++  const result={}
++  for(const [id,r] of Object.entries(raw)){
++   valid(ids.includes(id)&&plain(r)&&int(r.attempts)&&int(r.hints)&&typeof r.pending==='boolean')
++   valid(!r.pending||r.hints>0)
++   const record=x=>{
++    if(x===null)return null
++    valid(plain(x)&&int(x.day)&&typeof x.ok==='boolean'&&typeof x.help==='boolean'&&(!x.help||r.hints>0))
++    return {day:x.day,ok:x.ok,help:x.help}
++   }
++   const first=record(r.first),last=record(r.last),success=record(r.success)
++   valid((!first)===(r.attempts===0)&&(!last)===(!first)&&int(r.rank,3)&&int(r.due)&&int(r.gap))
++   if(first){
++    valid(first.day<=last.day&&r.attempts<=last.day-first.day+1)
++    valid(r.attempts===1?JSON.stringify(first)===JSON.stringify(last):first.day<last.day)
++    valid(!success||success.ok&&success.day>=first.day&&success.day<=last.day)
++    valid(!first.ok||success?.day===first.day&&success.help===first.help)
++    valid(!last.ok||success)
++    valid(!success||success.day!==first.day||first.ok)
++    valid(!success||success.day!==last.day||last.ok&&last.help===success.help)
++    valid((last.ok&&!last.help)===(r.rank>0)&&r.due===last.day+[1,1,3,7][r.rank])
++    valid(!r.gap||r.rank>1&&r.gap<=last.day)
++   }else valid(!success&&!r.rank&&!r.due&&!r.gap&&r.pending)
++   result[id]={attempts:r.attempts,hints:r.hints,pending:r.pending,first,last,success,rank:r.rank,due:r.due,gap:r.gap}
++  }
++  return result
++ }
++ function latest(item,rows){
++  return items().filter(x=>x.family===item.family&&rows[x.id]?.last)
++    .map(x=>({item:x,...rows[x.id]})).sort((a,b)=>b.last.day-a.last.day)[0]
++ }
++ function save(item,who,ok){
++  if(who!==owner()||!items().includes(item))return null
++  try{
++   // Don't replace a profile with defaults if reading storage failed.
++   const raw=localStorage.getItem('mentor-1:'+who)
++   const v=mentor.normalize(raw===null?undefined:JSON.parse(raw))
++   const rows=v.mini24,d=mentor.today(),prev=latest(item,rows)
++   if(prev&&(prev.due>d||prev.item.id===item.id))return null
++   if(!prev&&item.variant!==1)return null
++   const r=rows[item.id]??={attempts:0,hints:0,pending:false,first:null,last:null,success:null,rank:0,due:0,gap:0}
++   if(ok===undefined){
++    if(!r.pending)r.hints++
++    r.pending=true
++   }else{
++    if(typeof ok!=='boolean')return null
++    const event={day:d,ok,help:r.pending}
++    r.first??=event
++    if(ok)r.success??=event
++    r.last=event;r.attempts++;r.pending=false
++    const spaced=prev&&prev.item.id!==item.id&&prev.rank>0&&prev.due<=d
++    r.rank=!ok||event.help?0:spaced?Math.min(3,prev.rank+1):1
++    r.gap=r.rank>1?d-prev.last.day:0
++    r.due=d+[1,1,3,7][r.rank]
++   }
++   return mentor.write(v)?r:null
++  }catch{return null}
++ }
++ return {owner,normalize,latest,items,save}
++})()
+--- /dev/null
++++ b/mini24-ui.js
+@@ -0,0 +1,116 @@
++const mini24=(()=>{
++ const state=mini24State,esc=guide.escape,base='#trainer/mini24/',route=()=>location.hash.startsWith(base)
++ const names={'composite-key':'Составной ключ','operation-copy':'Дубли операций','outer-join':'Отсутствие и ноль',sumifs:'СУММЕСЛИМН'}
++ const date=d=>new Date(d*86400000).toLocaleDateString('ru-RU',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
++ function candidates(){
++  const m=mentor.read(),rows=mentor.courses(),day=mentor.today(),all=state.items()
++  return all.filter(t=>t.variant===1).map(first=>{
++   const prev=state.latest(first,m.mini24)
++   const item=all.find(x=>x.family===first.family&&m.mini24[x.id]?.pending)||
++     all.find(x=>x.family===first.family&&x.id!==prev?.item.id)||first
++   const [kind,n]=first.requires[0].split(':'),k=Number(n)+(kind==='excel'?6:0),c=rows[k]
++   const mistake=[m.assess[k],m.assess[k+12]].some(a=>a.open.length)||(!c.verified&&c.errors>0)
++   const assisted=c.hinted&&!c.independent
++   const learned=c.verified||c.transfer||c.quiz
++   let priority=4,reason='Добровольное знакомство. Опыт работы в Excel не требуется.'
++   if(prev&&prev.due>day){priority=5;reason='Следующий вариант с '+date(prev.due)}
++   else if(prev){priority=0;reason=prev.last.ok?'Пришло время повторить тему на другой таблице.':'В прошлый раз была ошибка. Попробуй на другой таблице.'}
++   else if(m.mini24[item.id]?.pending){priority=1;reason='Ты уже открыл подсказку. Можно закончить проверку.'}
++   else if(mistake||assisted){priority=2;reason=(mistake?'В проверке осталась ошибка. ':'В работе была подсказка. ')+'Урок «'+(kind==='excel'?xlLessons:pqLessons)[n][0]+'».'}
++   else if(learned){priority=3;reason='Встречалось в уроке «'+(kind==='excel'?xlLessons:pqLessons)[n][0]+'». Можно проверить себя.'}
++   return {item,priority,reason,due:prev?.due||0}
++  }).sort((a,b)=>a.priority-b.priority||a.due-b.due)
++ }
++ function pick(repeat){
++  if(repeat)return {...repeat,reason:'Пришло время повторения по основному курсу.'}
++  const choice=candidates().find(c=>c.priority<5)
++  if(!choice)return null
++  const {item,reason}=choice
++  return {title:item.title,minutes:item.minutes+' мин',path:base+item.id,reason}
++ }
++ function toggle(short){
++  const card=document.querySelector('.world-today')
++  if(!card)return
++  card.outerHTML=product.today({short})
++  document.querySelector('.mini-switch [aria-pressed=true]')?.focus({preventScroll:true})
++ }
++ function controls(short){
++  return '<div class="mini-switch" role="group" aria-label="Сколько есть времени?">'+[true,false].map(t=>
++   '<button type="button" aria-pressed="'+(short===t)+'" onclick="mini24.toggle('+t+')">'+(t?'3–5 минут':'20–25 минут')+'</button>').join('')+'</div>'
++ }
++ function brief(repeat){
++  const p=pick(repeat)
++  return '<section class="world-today paper"><div class="today-main"><h1 id="todayTitle">Сегодня</h1>'+controls(true)+
++   (p?'<div class="today-meta"><span>Без Excel</span><span>'+esc(p.minutes)+'</span></div><h2>'+esc(p.title)+'</h2><p>'+esc(p.reason)+'</p><div class="today-actions"><a class="btn primary" href="'+p.path+'">Начать →</a><a class="btn" href="#trainer/repeat">Выбрать тему</a></div>':'<p>На сегодня всё. Следующие даты — в <a href="#trainer/repeat">повторении</a>.</p>')+'</div></section>'
++ }
++ function panel(){
++  if(!state.items().length)return ''
++  return '<section class="paper mini24"><h2>Короткая практика</h2><p>Без Excel и без XP. Выбери тему или пропусти занятие.</p><div class="mini-list">'+candidates().map(({item,priority,reason})=>{
++   const name=names[item.family]
++   return priority===5?'<div>'+esc(name)+'<small>'+esc(reason)+'</small></div>':
++    '<a href="'+base+item.id+'">'+esc(name)+'<small>'+item.minutes+' мин · '+(priority===4?'Знакомство':'Вариант '+item.variant)+'</small></a>'
++  }).join('')+'</div></section>'
++ }
++ function history(){
++  const rows=mentor.read().mini24
++  const list=state.items().filter(x=>rows[x.id]?.last).sort((a,b)=>rows[b.id].last.day-rows[a.id].last.day)
++  if(!list.length)return ''
++  return '<details class="paper mini24"><summary>Мини-проверки · история</summary><p>Здесь видны ответы на карточки. Практическую работу в Excel проверяй на учебных таблицах.</p>'+list.map(x=>{
++   const r=rows[x.id],result=a=>(a.ok?'верно':'ошибка')+(a.help?' с подсказкой':' без подсказки')
++   return '<p><b>'+esc(x.title)+'</b><br>Первая попытка · '+date(r.first.day)+' · '+result(r.first)+
++    (r.success?'<br>Первый верный ответ · '+date(r.success.day)+(r.success.help?' с помощью':' без помощи'):'')+
++    (r.attempts>1?'<br>Последняя попытка · '+date(r.last.day)+' · '+result(r.last):'')+
++    (r.gap?'<br>Другой вариант без помощи спустя '+r.gap+' дн.':'')+'</p>'
++  }).join('')+'</details>'
++ }
++ const back='<a class="btn" href="#trainer/repeat">К повторению</a>'
++ function grade(item,value){
++  const s=item.submission
++  if(s.type==='choice')return s.options.some(o=>o.id===value)?value===s.correctId:null
++  const n=String(value??'').trim().replace('−','-').replace(',','.')
++  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(n)&&Number.isFinite(+n)?Math.abs(+n-s.expected)<=s.tolerance:null
++ }
++ function show(){
++  const item=state.items().find(t=>location.hash===base+t.id)
++  if(!item)return '<section class="paper mini24">Карточка недоступна. '+back+'</section>'
++  const row=mentor.read().mini24,prev=state.latest(item,row),c=candidates().find(x=>x.item.family===item.family)
++  const head='<section class="paper mini24" id="miniCard"><p class="world-eyebrow">'+esc(names[item.family])+' · '+item.minutes+' мин</p><h1>'+esc(item.title)+'</h1>'
++  if(c.priority===5||item!==c.item){
++   const review=prev?.item===item&&c.priority===5?'<p>'+(prev.last.ok?'Верно':'Была ошибка')+' · '+date(prev.last.day)+'</p><p>'+esc(item.explanation)+'</p>':''
++   return head+review+'<p>'+esc(c.reason)+'</p>'+back+'</section>'
++  }
++  const {columns,rows}=item.table,s=item.submission,pending=row[item.id]?.pending
++  return head+'<form id="miniForm"><p id="miniPrompt">'+esc(item.prompt)+'</p><table aria-labelledby="miniPrompt"><thead><tr>'+columns.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
++   rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
++   (s.type==='choice'?'<fieldset><legend>Выбери один ответ</legend>'+s.options.map(o=>'<label><input type="radio" name="answer" value="'+o.id+'"><span>'+esc(o.text)+'</span></label>').join('')+'</fieldset>':
++    '<div class="mini-number"><label>Ответ <input name="answer" inputmode="decimal" autocomplete="off" placeholder="Число"></label><button type="button" id="miniSign" class="btn" aria-label="Изменить знак">±</button></div>')+
++   '<p id="miniHint" aria-live="polite">'+(pending?esc(item.hint):'')+'</p><div class="actions"><button type="submit" class="btn primary">Проверить</button><button type="button" id="miniHelp" class="btn" '+(pending?'disabled':'')+'>Подсказка</button><a href="#trainer/repeat">Пропустить</a></div></form><div id="miniResult" role="status" tabindex="-1"></div></section>'
++ }
++ function mount(){
++  const form=document.querySelector('#miniForm'),who=state.owner(),item=state.items().find(t=>location.hash===base+t.id)
++  if(!form||!item)return
++  const out=document.querySelector('#miniResult'),help=form.querySelector('#miniHelp'),field=form.elements.answer
++  const active=()=>form.isConnected&&location.hash===base+item.id&&state.owner()===who
++  const failure=()=>{out.textContent='Не удалось сохранить ответ. Проверь профиль и доступ к хранилищу, затем обнови страницу.'}
++  const sign=form.querySelector('#miniSign')
++  if(sign)sign.onclick=()=>{field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;field.focus()}
++  help.onclick=()=>{
++   if(!active())return
++   if(!state.save(item,who))return failure()
++   form.querySelector('#miniHint').textContent=item.hint;help.disabled=true;out.textContent=''
++  }
++  form.onsubmit=e=>{
++   e.preventDefault()
++   if(!active())return
++   const ok=grade(item,field.value)
++   if(ok===null){out.textContent=item.submission.type==='number'?'Введи число без единиц измерения.':'Выбери один ответ.';return}
++   const r=state.save(item,who,ok)
++   if(!r)return failure()
++   for(const el of form.elements)el.disabled=true
++   form.querySelector('.actions').hidden=true
++   out.innerHTML='<h2>'+(ok?'Верно':'Разберём ошибку')+'</h2><p>'+esc(item.explanation)+'</p><p>Другой вариант с '+date(r.due)+'.</p>'+back
++   out.focus()
++  }
++ }
++ return {route,show,mount,brief,controls,toggle,panel,history,pick,grade}
++})()
+--- /dev/null
++++ b/mini24.css
+@@ -0,0 +1,25 @@
++.mini-switch{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--world-soft);border-radius:14px;margin:0 0 12px}
++.mini-switch button{font:inherit;font-weight:650;font-size:14px;cursor:pointer;background:transparent;color:var(--world-text);border:none;padding:8px 13px;border-radius:10px;min-height:44px}
++.mini-switch [aria-pressed=true]{background:var(--world-card);box-shadow:0 1px 5px #0002;color:var(--world-accent)}
++.mini24{max-width:760px;margin:0 auto 18px;padding:clamp(14px,3vw,26px);color:var(--world-text);overflow-wrap:anywhere;line-height:1.45}
++.mini24 h1{font-size:clamp(22px,4vw,30px);margin:8px 0}
++.mini24 table{display:table;width:100%;margin:16px 0;border-collapse:collapse;font-size:clamp(12px,3.55vw,16px);white-space:normal;min-width:0}
++.mini24 th,.mini24 td{padding:9px 5px;text-align:center;white-space:normal;border-bottom:1px solid var(--world-line);color:var(--world-text);min-width:0}
++.mini24 th{background:var(--world-soft)}
++.mini24 fieldset{margin:0;padding:0;border:0;min-width:0}
++.mini24 label,.mini-list>*{display:flex;align-items:center;gap:10px;color:inherit;border:1px solid var(--world-line);border-radius:12px;padding:10px;min-height:46px;margin:6px 0;cursor:pointer}
++.mini24 label:has(:checked){border-color:var(--world-accent);background:var(--world-soft)}
++.mini24 input[type=radio]{width:19px;height:19px;flex:none;margin:0;accent-color:var(--world-accent)}
++.mini24 input[inputmode]{flex:1;min-width:0;font:inherit;color:inherit;background:var(--world-soft);padding:10px;border:1px solid var(--world-line);border-radius:8px}
++.mini24 :focus-visible,.mini-switch button:focus-visible{outline:3px solid var(--world-accent);outline-offset:2px}
++.mini24 .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
++.mini24 .actions[hidden]{display:none}
++.mini24 .actions>*{min-height:44px;display:inline-flex;align-items:center}
++.mini-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px}
++.mini-list>*{align-items:flex-start;flex-direction:column;gap:4px;margin:0}
++.mini-list>div{cursor:default}
++.mini-list small{color:var(--world-muted)}
++#miniHint:not(:empty),#miniResult:not(:empty){border-left:3px solid var(--world-accent);padding:12px;background:var(--world-soft);margin-top:16px}
++.mini-number{display:flex;align-items:center;gap:8px}
++.mini-number label{flex:1;min-width:0}
++.mini-number .btn{min-width:46px;min-height:46px;font-size:20px}
+--- a/mentor.js
++++ b/mentor.js
+@@ -29,7 +29,7 @@
+   valid(Array.isArray(advanced)&&advanced.length===44&&advanced.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],1)&&int(r[1])&&int(r[2],1)&&(r[3]===-1||int(r[3],100))&&int(r[4],1e6))&&int(aura,6))
+   const recall=v.recall??Array.from({length:44},()=>[0,0,0,0,-1])
+   valid(Array.isArray(recall)&&recall.length===44&&recall.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],5)&&int(r[1],1e6)&&int(r[2])&&int(r[3])&&(r[4]===-1||int(r[4],100))))
+-  return {lab23:lab23State.normalize(v.lab23),transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
++  return {mini24:mini24State.normalize(v.mini24),lab23:lab23State.normalize(v.lab23),transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  }
+  const read=()=>normalize(safeRead(key(),empty()))
+  function write(v){
+--- a/product.js
++++ b/product.js
+@@ -36,11 +36,12 @@
+   }
+   return {...r,repeat:due(),complete:state.count===46&&advanced.count()===44}
+  }
+- function today({heading=true}={}){
++ function today({heading=true,short=false}={}){
++  if(short)return mini24.brief(due())
+   const r=recommendation(),tags=Array.isArray(r.tags)?r.tags.filter(t=>skillLabels[t]).map(t=>skillLabels[t]).slice(0,3):[]
+   const next=esc(r.resume?'Продолжить':'К заданию')
+   return '<section class="world-today paper" aria-labelledby="todayTitle"><div class="today-main">'+(heading?'<p class="world-eyebrow">ОДИН СПРИНТ · В СВОЁМ ТЕМПЕ</p><h1 id="todayTitle">Сегодня</h1>':'<h2 id="todayTitle">Сегодня</h2>')+
+-   '<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.goal)+'</p>'+
++   mini24.controls(false)+'<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.goal)+'</p>'+
+    (tags.length?'<p class="today-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</p>':'')+
+    '<div class="today-actions"><a class="btn primary" href="'+attr(r.path)+'"'+(r.optional?' onclick="product.openOptional(event,\''+attr(r.optional)+'\',\''+attr(r.path)+'\')"':'')+'>'+next+' →</a>'+(r.timer?'<button class="btn" type="button" onclick="journal.openPath(\''+attr(r.path)+'\')">С таймером</button>':'')+'</div></div>'+
+    (r.repeat&&r.repeat.path!==r.path?'<aside class="today-repeat"><small>НЕОБЯЗАТЕЛЬНО · '+esc(r.repeat.minutes)+'</small><strong>Короткое повторение</strong><p>'+esc(r.repeat.title)+'</p><a href="'+attr(r.repeat.path)+'">Повторить →</a></aside>':'')+'</section>'
+@@ -81,7 +82,7 @@
+  function progress(){
+   const state=campaign.state(),advancedDone=advanced.count(),n=state.count+advancedDone,total=state.list.length+44
+   const p=Math.round(n*100/total)
+-  return '<div class="world-page-head"><div><p class="world-eyebrow">ПУТЬ АНАЛИТИКА</p><h1>Мой прогресс</h1><p>Подтверждённые результаты, а не оценка квалификации.</p></div></div><section class="paper product-progress"><div><p class="world-eyebrow">ЦЕЛЬ · САМОСТОЯТЕЛЬНО СВЕРЯТЬ ОСТАТКИ</p><h2>'+n+' из '+total+' обязательных заданий</h2><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>'+p+'% учебного маршрута · основной '+state.count+'/46, продвинутый '+advancedDone+'/44. Это завершение программы, а не процент владения навыками.</p><p>Дополнительные проверки, повторения и проекты помогают закрепить знания; они не увеличивают число обязательных заданий.</p></div><a class="btn" href="#home/0">К занятию сегодня →</a></section>'+groupPanel()
++  return '<div class="world-page-head"><div><p class="world-eyebrow">ПУТЬ АНАЛИТИКА</p><h1>Мой прогресс</h1><p>Подтверждённые результаты, а не оценка квалификации.</p></div></div><section class="paper product-progress"><div><p class="world-eyebrow">ЦЕЛЬ · САМОСТОЯТЕЛЬНО СВЕРЯТЬ ОСТАТКИ</p><h2>'+n+' из '+total+' обязательных заданий</h2><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>'+p+'% учебного маршрута · основной '+state.count+'/46, продвинутый '+advancedDone+'/44. Это завершение программы, а не процент владения навыками.</p><p>Дополнительные проверки, повторения и проекты помогают закрепить знания; они не увеличивают число обязательных заданий.</p></div><a class="btn" href="#home/0">К занятию сегодня →</a></section>'+groupPanel()+mini24.history()
+  }
+  return {recommendation,today,mount,openOptional,progress,groupPanel,evidence,item,idOfPath}
+ })()
+--- a/trainer.js
++++ b/trainer.js
+@@ -110,7 +110,7 @@
+   if(k==='home')return world.practice()
+   document.title=tabs.find(([p])=>p===k)[1]+' · Практикум'
+   document.querySelector('#courses .selected')?.classList.remove('selected')
+-  return `<div class="trainer"><header class="trainerHead"><h1>Практика</h1><a href="#progress/0">Сохранения →</a></header><div class="workTabs">${tabs.map(([p,t])=>`<a href="#trainer/${p}" ${k===p?'aria-current="page"':''}>${t}</a>`).join('')}</div><div id="trainerStatus" role="status"></div><div id="workArea">${k==='final'?diploma.show():k==='home'?mentor.home():k==='skills'?mentor.skills():k==='repeat'?mentor.schedule():active?(active.mode!==2&&(k==='office')!==(active.mode===1)?'<section class="zone paper"><h2>Есть незавершённый вариант</h2><p>Чтобы начать другую работу, заверши или закрой текущую.</p><div class="actions"><a class="btn primary" href="#trainer/'+(active.mode===1?'office':'run')+'">К варианту № '+active.seed+'</a><button class="btn" onclick="trainer.abandon()">Закрыть вариант</button></div></section>':work(active)):setup(k==='office')}</div></div>`
++  return `<div class="trainer"><header class="trainerHead"><h1>Практика</h1><a href="#progress/0">Сохранения →</a></header><div class="workTabs">${tabs.map(([p,t])=>`<a href="#trainer/${p}" ${k===p?'aria-current="page"':''}>${t}</a>`).join('')}</div><div id="trainerStatus" role="status"></div><div id="workArea">${k==='final'?diploma.show():k==='home'?mentor.home():k==='skills'?mentor.skills():k==='repeat'?mini24.panel()+mentor.schedule():active?(active.mode!==2&&(k==='office')!==(active.mode===1)?'<section class="zone paper"><h2>Есть незавершённый вариант</h2><p>Чтобы начать другую работу, заверши или закрой текущую.</p><div class="actions"><a class="btn primary" href="#trainer/'+(active.mode===1?'office':'run')+'">К варианту № '+active.seed+'</a><button class="btn" onclick="trainer.abandon()">Закрыть вариант</button></div></section>':work(active)):setup(k==='office')}</div></div>`
+  }
+  return {route,leave,show,submit,start,abandon,hint,toggle,download}
+ })()
+--- a/app.js
++++ b/app.js
+@@ -187,7 +187,7 @@
+ campaign.banner()
+ ;page=Math.max(0,routes.indexOf(r));id=/^[0-5]$/.test(i)?+i:0
+ document.body.classList.toggle('world-today-page',r==='home'||!r)
+-document.body.classList.toggle('world-focus',/^#(?:excel\/)?(?:lesson|practice|solo|review)\//.test(location.hash)||/^#(?:lab|pivot|project|advanced|recall)\//.test(location.hash)||lab23UI.route())
++document.body.classList.toggle('world-focus',/^#(?:excel\/)?(?:lesson|practice|solo|review)\//.test(location.hash)||/^#(?:lab|pivot|project|advanced|recall)\//.test(location.hash)||lab23UI.route()||mini24.route())
+ if(page===4&&!data[id].started)start(id)
+ document.title=([1,3,4,9].includes(page)?lessons[id][0]:courseTitle())+' · Практикум'
+ document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg><span class="brandText">LEARNING WORLD<small>ПУТЬ АНАЛИТИКА</small></span></a><nav></nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
+@@ -196,6 +196,7 @@
+ nav.innerHTML=names.map((n,j)=>'<a class="'+(j===world.navIndex()?'on':'')+'" href="'+targets[j]+'">'+icon([0,1,2,16][j])+n+'</a>').join('')
+ if(recall.route()){page=15;journal.prepare();main.innerHTML=recall.show();coach.mount();product.mount();desk.mount();cloudBox();scrollTo(0,0);return}
+ if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";main.innerHTML=advanced.show();coach.mount();journal.mount();product.mount();desk.mount();cloudBox();scrollTo(0,0);return}
++if(mini24.route()){page=17;journal.prepare();document.title='Мини-проверка · Практикум';main.innerHTML=mini24.show();mini24.mount();cloudBox();scrollTo(0,0);return}
+ if(lab23UI.route()){page=16;journal.prepare();document.title='Рабочая лаборатория · Практикум';main.innerHTML=lab23UI.show();coach.mount();desk.mount();cloudBox();scrollTo(0,0);return}
+ if(trainer.route()){page=13;journal.prepare();main.innerHTML=trainer.show();coach.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+ if(capstone.route()){page=12;main.innerHTML=capstone.show();coach.mount();journal.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+--- a/backup.js
++++ b/backup.js
+@@ -55,7 +55,7 @@
+  }
+  function stats(v){
+   const all=[...v.pq,...v.xl],n=k=>all.filter(x=>x[k]).length,wins=n('verified'),quiz=n('quiz'),xp=wins*100+quiz*20+campaign.bonus(all,v.pivot,v.labs,v.project)
+-  return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Лаборатория · таблицы':lab23State.confirmed(v.mentor.lab23),'Лаборатория · самопроверки':lab23State.selfCount(v.mentor.lab23),'Доп. самостоятельные упражнения':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess!==null).length,'Без помощи в доп. упражнениях':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess==='independent').length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Продвинутые задачи':v.mentor.advanced.filter(r=>r[0]).length,'Закреплённые темы':v.mentor.recall.filter(r=>r[0]>0).length,'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
++  return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Мини-проверки · верно':Object.values(v.mentor.mini24).filter(r=>r.success).length,'Лаборатория · таблицы':lab23State.confirmed(v.mentor.lab23),'Лаборатория · самопроверки':lab23State.selfCount(v.mentor.lab23),'Доп. самостоятельные упражнения':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess!==null).length,'Без помощи в доп. упражнениях':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess==='independent').length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Продвинутые задачи':v.mentor.advanced.filter(r=>r[0]).length,'Закреплённые темы':v.mentor.recall.filter(r=>r[0]>0).length,'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
+  }
+  function apply(old,v){
+   check(!user&&JSON.stringify(guest())===JSON.stringify(old))
+--- a/index.html
++++ b/index.html
+@@ -1,2 +1,2 @@
+ <!doctype html><html lang="ru" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1522"><script src="theme.js"></script><title>Excel 2016 и Power Query — практикум</title>
+-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="learning.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="coach.css"><link rel="stylesheet" href="trainer.css"><link rel="stylesheet" href="classroom.css"><link rel="stylesheet" href="goal.css"><link rel="stylesheet" href="campaign.css"><link rel="stylesheet" href="studio.css?v=51"><link rel="stylesheet" href="advanced.css?v=55"><link rel="stylesheet" href="world.css?v=9"><link rel="stylesheet" href="lab23.css?v=1"><header><div id="bar"></div></header><div class="gamebar"><div id="courses" aria-label="Квесты"></div><div class="rightTools"><div id="player"></div><div id="appearance"><button type="button" id="mode" aria-label="Выбрать тему" title="Оформление" aria-expanded="false" aria-controls="modes"></button><div id="modes" role="group" aria-label="Оформление" hidden></div></div><button id="account" onclick="document.getElementById('accountBox').showModal()">Войти</button></div></div><dialog id="accountBox"><div class="flex"><h2>Аккаунт</h2><button class="dismiss" onclick="this.closest('dialog').close()" aria-label="Закрыть">×</button></div><section id="cloud"></section></dialog><main></main><script src="results.js"></script><script src="lessons.js?v=32"></script><script src="config.js"></script><script src="excel.js?v=1"></script><script src="cloud.js?v=2"></script><script src="fox.js"></script><script src="game.js?v=54"></script><script src="keys.js"></script><script src="arena.js"></script><script src="cases.js"></script><script src="study.js?v=33"></script><script src="transfer-progress.js?v=1"></script><script src="pivot-cases.js?v=2"></script><script src="pivot.js?v=35"></script><script src="sql-data.js?v=2"></script><script src="lab.js?v=57"></script><script src="project-data.js"></script><script src="project.js?v=35"></script><script src="journal.js?v=53"></script><script src="backup.js?v=55"></script><script src="coach.js?v=58"></script><script src="samples.js"></script><script src="ribbon.js"></script><script src="guide.js?v=55"></script><script src="assignments.js"></script><script src="factory.js?v=40"></script><script src="lab23-state.js?v=1"></script><script src="mentor.js?v=56"></script><script src="trainer.js?v=54"></script><script src="campaign.js?v=54"></script><script src="goal.js?v=53"></script><script src="fflate.js"></script><script src="book.js?v=51"></script><script src="assessment.js"></script><script src="academy.js?v=52"></script><script src="desk.js"></script><script src="extension.js?v=2"></script><script src="diploma.js?v=1"></script><script src="expedition.js"></script><script src="advanced-data.js"></script><script src="advanced-help.js?v=4"></script><script src="advanced.js?v=57"></script><script src="recall-data.js"></script><script src="recall.js"></script><script src="city-art.js?v=1"></script><script src="art-pack.js?v=1"></script><script src="world.js?v=8"></script><script src="skill-catalog.js?v=1"></script><script src="product.js?v=2"></script><script src="lab23-validator.js?v=2"></script><script src="lab23-data.js?v=1"></script><script src="lab23-ui.js?v=3"></script><script src="app.js?v=58"></script></html>
++<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="learning.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="coach.css"><link rel="stylesheet" href="trainer.css"><link rel="stylesheet" href="classroom.css"><link rel="stylesheet" href="goal.css"><link rel="stylesheet" href="campaign.css"><link rel="stylesheet" href="studio.css?v=51"><link rel="stylesheet" href="advanced.css?v=55"><link rel="stylesheet" href="world.css?v=9"><link rel="stylesheet" href="lab23.css?v=1"><link rel="stylesheet" href="mini24.css?v=1"><header><div id="bar"></div></header><div class="gamebar"><div id="courses" aria-label="Квесты"></div><div class="rightTools"><div id="player"></div><div id="appearance"><button type="button" id="mode" aria-label="Выбрать тему" title="Оформление" aria-expanded="false" aria-controls="modes"></button><div id="modes" role="group" aria-label="Оформление" hidden></div></div><button id="account" onclick="document.getElementById('accountBox').showModal()">Войти</button></div></div><dialog id="accountBox"><div class="flex"><h2>Аккаунт</h2><button class="dismiss" onclick="this.closest('dialog').close()" aria-label="Закрыть">×</button></div><section id="cloud"></section></dialog><main></main><script src="results.js"></script><script src="lessons.js?v=32"></script><script src="config.js"></script><script src="excel.js?v=1"></script><script src="cloud.js?v=2"></script><script src="fox.js"></script><script src="game.js?v=54"></script><script src="keys.js"></script><script src="arena.js"></script><script src="cases.js"></script><script src="study.js?v=33"></script><script src="transfer-progress.js?v=1"></script><script src="pivot-cases.js?v=2"></script><script src="pivot.js?v=35"></script><script src="sql-data.js?v=2"></script><script src="lab.js?v=57"></script><script src="project-data.js"></script><script src="project.js?v=35"></script><script src="journal.js?v=53"></script><script src="backup.js?v=56"></script><script src="coach.js?v=58"></script><script src="samples.js"></script><script src="ribbon.js"></script><script src="guide.js?v=55"></script><script src="assignments.js"></script><script src="factory.js?v=40"></script><script src="lab23-state.js?v=1"></script><script src="mini24-data.js?v=1"></script><script src="mini24-state.js?v=1"></script><script src="mentor.js?v=57"></script><script src="trainer.js?v=55"></script><script src="campaign.js?v=54"></script><script src="goal.js?v=53"></script><script src="fflate.js"></script><script src="book.js?v=51"></script><script src="assessment.js"></script><script src="academy.js?v=52"></script><script src="desk.js"></script><script src="extension.js?v=2"></script><script src="diploma.js?v=1"></script><script src="expedition.js"></script><script src="advanced-data.js"></script><script src="advanced-help.js?v=4"></script><script src="advanced.js?v=57"></script><script src="recall-data.js"></script><script src="recall.js"></script><script src="city-art.js?v=1"></script><script src="art-pack.js?v=1"></script><script src="world.js?v=8"></script><script src="skill-catalog.js?v=1"></script><script src="product.js?v=3"></script><script src="lab23-validator.js?v=2"></script><script src="lab23-data.js?v=1"></script><script src="lab23-ui.js?v=3"></script><script src="mini24-ui.js?v=1"></script><script src="app.js?v=59"></script></html>
