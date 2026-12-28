@@ -47,7 +47,7 @@ const advanced=(()=>{
   if(i<0||i>groups.length||i&&!passGroup(groups[i-1]))return
   const v=mentor.read();v.aura=i;if(mentor.write(v)){refreshHero();main.innerHTML=profile();document.querySelector('.advWard').scrollIntoView({block:'nearest'})}
  }
- function hint(i){const v=mentor.read();if(!v.advanced[i][2]){v.advanced[i][2]=1;mentor.write(v)}}
+ function hint(i){const v=mentor.read();if(!v.advanced[i][0]&&!v.advanced[i][2]){v.advanced[i][2]=1;mentor.write(v)}}
  function show(){
   const i=index(),c=cases[i],r=rows()[i],n=next()?.i
   if(!ready()||!r[0]&&i!==n)return '<section class="workspace paper zone"><h1>Урок пока закрыт</h1><p>Сначала заверши предыдущие задания.</p><a class="btn primary" href="#home/0">К маршруту →</a></section>'
@@ -73,7 +73,7 @@ const advanced=(()=>{
   if(!s){f.textContent='Сначала введи результат.';return}
   if(c.reference){
    if(!/^(SELECT|WITH)\b/i.test(s)){f.textContent='Введи один запрос SELECT или WITH.';return}
-   stop();const worker=active=new Worker('query-worker.js'),b=document.querySelector('#advCheck');b.disabled=true;f.textContent='Проверяю обе выгрузки…'
+   stop();const worker=active=new Worker('query-worker.js?v=56'),b=document.querySelector('#advCheck');b.disabled=true;f.textContent='Проверяю обе выгрузки…'
    const finish=()=>{worker.terminate();if(active===worker)active=null;b.disabled=false}
    const timeout=setTimeout(()=>{finish();if(b.isConnected)f.textContent='Запрос выполняется слишком долго. Проверь условия.'},6000)
    worker.onmessage=({data:{issue,result:res}})=>{clearTimeout(timeout);finish();if(!b.isConnected)return;result(i,issue?0:100,!issue,'<b>'+esc(issue||'Верно на обеих выгрузках.')+'</b>'+(res?guide.table([res.columns,...res.values]):''))}
@@ -91,7 +91,7 @@ const advanced=(()=>{
  const x=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const col=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s}
  function workbook(i){
-  const c=cases[i],entries=[...Object.entries(c.source),['Итог',[c.table[0]]]],files={},types=[],rels=[]
+  const c=typeof i==='number'?cases[i]:i,entries=[...Object.entries(c.source),['Итог',[c.table[0]]]],files={},types=[],rels=[]
   const add=(name,body,kind)=>{files[name]=fflate.strToU8(xml(body));if(kind)types.push('<Override PartName="/'+name+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+kind+'+xml"/>')}
   const relationship=(id,target,type)=>'<Relationship Id="rId'+id+'" Type="'+R+'/'+type+'" Target="'+target+'"/>'
   const relationships=a=>'<Relationships xmlns="'+P+'">'+a.join('')+'</Relationships>'

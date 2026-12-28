@@ -260,13 +260,14 @@ const advancedHelp=(()=>{
   const [concept,syntax,roles,pairs,formula]=entry
   const solution=c.reference||formula
   const sources=c.source?Object.entries(c.source).map(([name,t],j)=>'<span class="world-tag">'+esc(name)+' · Input'+(j+1)+'</span>').join(''):'<span class="world-tag">SQLite · stock / a / b</span>'
-  return '<section class="paper zone advHelp"><h2>Подсказки по уровням</h2><p>Открывай только нужный уровень. Открытие подсказки учитывается в статистике самостоятельности.</p><div class="world-hints">'+
+  const r=mentor.read().advanced[i],mastered=r[0]&&r[3]===100&&!r[2]
+  return '<section class="paper zone advHelp">'+(mastered?'<details><summary>Метод освоен · открыть подсказки при повторении</summary>':'<h2>Подсказки по уровням</h2>')+'<p>Открывай только нужный уровень. До первой успешной сдачи открытие подсказки учитывается в статистике самостоятельности. После сдачи результат не пересчитывается.</p><div class="world-hints">'+
    '<details class="world-level" data-level="1" ontoggle="if(this.open)advanced.hint('+i+')"><summary><span>1</span> Объяснение и синтаксис</summary><p>'+esc(concept)+'</p><pre><code>'+esc(syntax)+'</code></pre><p><b>Назначение аргументов:</b> '+esc(roles)+'</p></details>'+
    '<details class="world-level" data-level="2" ontoggle="if(this.open)advanced.hint('+i+')"><summary><span>2</span> Подставь конкретные данные</summary><div class="world-tags">'+sources+'</div><p>Сопоставь исходные поля, критерии и результат. Готовая формула или запрос остаются на следующем уровне.</p>'+renderPairs(pairs)+'</details>'+
    '<details class="world-level formula" data-level="3" ontoggle="if(this.open)advanced.hint('+i+')"><summary><span>3</span> Готовое решение и проверка</summary><ol>'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+
    (solution?'<p><b>'+(c.reference?'Готовый SQL-запрос':'Готовая формула / последовательность')+'</b></p>'+readyBlocks(solution,!!c.reference):'')+
    (checkpoint?'<p class="checkpoint"><b>Промежуточная проверка:</b> '+esc(checkpoint)+'</p>':'')+
-   '</details></div></section>'
+   '</details></div>'+(mastered?'</details>':'')+'</section>'
  }
  return {render,titles:()=>Object.keys(lessons)}
 })()

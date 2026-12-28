@@ -41,7 +41,7 @@ const campaign=(()=>{
    }else if(type==='l'){
     const a=lab.cases[j];title=a[0];desc=a[1];base=path='#lab/'+(j+1);done=labs[j].passed;stage=j<5?'Мера':'Запрос';xp=done?0:60
    }else{
-    title=capstone.stages[j][0];desc=capstone.stages[j][1][0];base=path='#project/'+(j+1);done=!!project[j];stage='Этап '+(j+1)+' из 5';xp=done?0:120
+    title=capstone.stages[j][0];desc=capstone.task(j);base=path='#project/'+(j+1);done=!!project[j];stage='Этап '+(j+1)+' из 5';xp=done?0:120
    }
    return {i,ch,code,title,path,base,stage,done,started,desc,xp,coins,parts}
   })

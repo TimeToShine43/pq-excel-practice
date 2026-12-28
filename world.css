@@ -294,3 +294,24 @@ h1,h2,h3{letter-spacing:-.035em;line-height:1.22}
 }
 @media(max-width:430px){.world-preset-grid{grid-template-columns:minmax(0,1fr)}.world-preset-parts{grid-template-columns:minmax(70px,.8fr) minmax(0,1.8fr);gap:5px 8px}.world-preset-parts dd{margin-bottom:0}}
 @media(min-width:761px){.world-character-grid>.world-card.current{align-self:start;position:sticky;top:20px}}
+
+/* Private art pack control; local and independent of progress import. */
+.world-art-pack{display:grid;gap:7px;margin:16px 0;padding:13px;border:1px solid var(--world-line);border-radius:12px;background:var(--world-soft)}
+.world-art-pack h3,.world-art-pack p{margin:0}
+.world-art-pack h3{font-size:14px;color:var(--world-text)}
+.world-art-pack p,.world-art-pack small{font-size:12px;color:var(--world-muted)}
+.world-pack-upload{font-weight:700;min-height:40px}
+.world-pack-upload:has(input:disabled){opacity:.6;cursor:wait}
+@media (prefers-reduced-motion:no-preference){.world-location img.world-hero-art{animation:world-avatar-idle 2.8s ease-in-out infinite;transform-origin:50% 95%}}
+@keyframes world-avatar-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
+/* Real artwork is tall and transparent; keep the entire image in its frame.
+   Explicit positioning avoids intrinsic grid tracks cropping large rasters. */
+.world-portrait,.world-preset-preview,.world-companion-art{position:relative;min-width:0}
+.world-portrait{height:400px}
+.world-preset-preview{height:210px}
+.world-companion-art{height:220px}
+.world-portrait>img,.world-preset-preview>img,.world-companion-art>img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
+.world-portrait>img{inset:4%;width:92%;height:92%}
+.world-preset.selected .world-select-preset{background:var(--world-accent)!important;color:var(--world-accent-ink)!important}
+@media(max-width:760px){.world-portrait{height:340px}.world-preset-preview{height:175px}.world-companion-art{height:180px}}

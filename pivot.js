@@ -29,7 +29,7 @@ const pivots=(()=>{
   const checked=x.steps>j,blocked=x.steps<j
   return `<section class="paper pivotPart" id="part${j}">
   <small>${checked?'✓ Проверено':blocked?'После первой проверки':'Проверка '+(j+1)+' из 2'}</small><h2>${j?'Итоговый отчёт':'Промежуточный результат'}</h2>
-  ${j?'<p>'+a[8]+'</p>':'<ol><li>'+a[3]+'</li><li>'+a[4]+'</li></ol>'}
+  <p>${j?'Прочитай второй показатель из готового отчёта.':'Собери промежуточный отчёт и проверь первый показатель.'}</p>
   <form onsubmit="pivots.grade(event,${i},${j})"><label for="pv${j}">${a[j?9:5]}</label>
   <div class="actions"><input id="pv${j}" required autocomplete="off" placeholder="Ответ" ${blocked?'disabled':''}><button class="btn ${checked?'':'primary'}" ${blocked?'disabled':''}>${checked?'Проверить ещё раз':'Проверить'}</button></div><div role="status"></div></form></section>`
  }
@@ -37,11 +37,11 @@ const pivots=(()=>{
   const a=pivotCases[i],x=rows[i],[file,sheet,n]=books[a[0]]
   return `<div class="flex"><a href="#home/0">← Маршрут</a><small>${campaign.trailLabel()} · Сводная таблица · 20–25 мин</small></div>
   <h1>${a[1]}</h1><div class="workspace pivotWork"><aside class="resources"><div class="paper book"><strong>Свежая копия для занятия</strong><p>${sheet} · ${n} строк</p><a class="btn primary" href="${file}.xlsx" download>Скачать XLSX</a><p>Используй только исходные данные книги. Задание выполняй по этой странице.</p><button class="btn" onclick="window.print()">Печать / PDF</button></div></aside>
-  <div class="lessonbody"><section class="paper aim"><h2>Задача</h2><p>${a[2]}</p>${i&&i!==15?'<details class="why"><summary>Как создать сводную</summary><p>Щёлкни внутри исходной таблицы. На вкладке «Вставка» выбери «Сводная таблица» и новый лист. Справа перетаскивай названия в нужные области. Если списка нет, щёлкни внутри сводной и включи список полей на вкладке «Анализ».</p></details>':''}</section>
+  <div class="lessonbody"><section class="paper aim"><h2>Задача</h2><p>${a[2]}</p><p>Сначала попробуй построить отчёт. Если застрял, открой один уровень подсказки.</p>${learningAid.render(pivotAid[i][0],pivotAid[i][1],[a[3],a[4],a[8]],pivotAid[i][2]||'', 'Проверяются значения двух контрольных чисел. Сводную, диаграмму, срез и их устройство проверь самостоятельно в Excel.') }</section>
   ${question(a,i,0,x)}${question(a,i,1,x)}
   <div id="pivotEnd">${x.steps===2?end(i):''}</div><small>Сверяются два числа, а не устройство отчёта. Ошибок за все попытки — <span id="errCount">${x.errors}</span>.</small></div></div>`
  }
- function end(i){return `<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions">${campaign.nextLink()}</div>`}
+ function end(i){return `<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions">${campaign.nextLink()}</div>${learningTransfer.render("pivot",i)}`}
  function grade(e,i,j){
   e.preventDefault()
   const score=goal.before(),rows=read(),x=rows[i],a=pivotCases[i],f=e.target,out=f.querySelector('[role=status]')
@@ -71,4 +71,42 @@ const pivots=(()=>{
   return i<0?home(rows):lesson(rows,i)
  }
  return {route,show,grade,read,normalize,mini,count}
+})()
+
+// Optional, independent table checks after the original lesson. Session-only:
+// deliberately no change to the shared save/backup schema. Corrected submissions
+// never revoke an already confirmed result.
+const learningTransfer=(()=>{
+ const records=new Map(),e=s=>guide.escape(s)
+ const key=(kind,i)=>[user||'guest',kind,i].join(':')
+ function read(kind,i){const k=key(kind,i);if(!records.has(k))records.set(k,{attempts:0,hint:false,passed:false,first:null,independent:false});return records.get(k)}
+ const get=(kind,i)=>transferCases[kind]?.[i]
+ const domId=(kind,i)=>'transfer-'+kind+'-'+i
+ function status(r){return r.passed?(r.independent?'Подтверждено без подсказки'+(r.first===100?' с первой проверки.':' после исправления.'):'Подтверждено с подсказкой.'):(r.hint?'Подсказка открыта.':'Попробуй без подсказки.')}
+ function render(kind,i){
+  const c=get(kind,i);if(!c)return ''
+  const r=read(kind,i),id=domId(kind,i),method=kind==='dax'?'Если Power Pivot недоступен в твоей редакции Excel 2016, вычисли тот же показатель обычной сводной/Power Query. Это подтвердит расчёт, но не владение DAX.':'Проверяется итоговая таблица, не сама конструкция сводной, её срезы, фильтры, форматирование или обновление.'
+  return '<details class="paper zone transferLesson" id="'+id+'"><summary>Самостоятельная задача · новые данные'+(r.passed?' · ✓':'')+'</summary><p>'+e(c.task)+'</p><p><small>Другая выгрузка. Результат исходного примера здесь не подойдёт. '+e(method)+'</small></p><button class="btn" type="button" onclick="learningTransfer.download(\''+kind+'\','+i+')">Скачать новую книгу XLSX</button><details class="world-level" ontoggle="if(this.open)learningTransfer.hint(\''+kind+'\','+i+')"><summary>Подсказка по методу (учитывается)</summary><p>'+e(c.hint)+'</p></details><p><b>Заголовки для сдачи</b></p>'+guide.table([c.table[0]])+'<label for="'+id+'-input">Таблица с заголовками, без общего итога</label><textarea id="'+id+'-input" rows="6" spellcheck="false" placeholder="Вставь результат из Excel"></textarea>'+book.field(id+'-input')+'<div class="actions"><button type="button" class="btn primary" onclick="learningTransfer.grade(\''+kind+'\','+i+')">Проверить самостоятельно</button></div><div id="'+id+'-feedback" role="status"></div><small id="'+id+'-status">'+e(status(r))+' • Попыток: '+r.attempts+'. Самопроверка в текущей вкладке; основной прогресс не меняется.</small></details>'
+ }
+ function download(kind,i){
+  const c=get(kind,i);if(!c)return
+  const blob=new Blob([advanced.workbook(c)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a')
+  a.href=url;a.download='Solo_'+kind+'_'+(i+1)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
+ }
+ function update(kind,i,r){
+  const node=document.getElementById(domId(kind,i)+'-status');if(node)node.textContent=status(r)+' • Попыток: '+r.attempts+'. Самопроверка в текущей вкладке; основной прогресс не меняется.'
+ }
+ function hint(kind,i){const r=read(kind,i);if(!r.passed){r.hint=true;update(kind,i,r)}}
+ function grade(kind,i){
+  const c=get(kind,i),id=domId(kind,i),area=document.getElementById(id+'-input'),out=document.getElementById(id+'-feedback');if(!c||!area||!out)return
+  const result=guide.auditTable(area.value,c.table,c.key,-1),r=read(kind,i)
+  if(result.problem){out.className='warn';out.textContent=result.problem;return}
+  const score=Math.round(100*result.matched/Math.max(c.table.length-1,result.matched+result.wrong+result.dup+result.extra+result.bad))
+  r.attempts++;if(r.first===null)r.first=score
+  if(result.ok&&!r.passed){r.passed=true;r.independent=!r.hint}
+  out.className=result.ok?'check':'warn'
+  out.innerHTML='<b>'+score+'% · '+e(result.msg)+'</b>'+(result.details.length?guide.table([['Тип','Ключ','Разбор'],...result.details]):'')+(result.ok?'<p>Значения совпали на новых данных. '+e(status(r))+'</p>':'<p>Исправь источник или вычисление, а не только отдельный итог.</p>')
+  update(kind,i,r)
+ }
+ return {get,render,read,download,hint,grade}
 })()
