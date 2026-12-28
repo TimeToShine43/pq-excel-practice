@@ -64,3 +64,9 @@
 .studio ol{padding-left:22px}
 
 .studio pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;line-height:1.55}.studio .skillLine span{overflow-wrap:anywhere}.deskDialog .studio{margin-top:12px}
+.assessmentNote{font-size:13px;color:var(--m);margin-top:12px}
+.errorCard{border:1px solid var(--l);border-radius:10px;padding:12px;margin:12px 0}
+.errorCard small{display:block;color:var(--m)}
+.aidTier{margin:10px 0}
+#feedback .guideTable table{font-size:13px}
+#feedback .guideTable{max-width:100%;overflow-x:auto}

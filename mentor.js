@@ -23,7 +23,9 @@ const mentor=(()=>{
   valid(int(bosses,255)&&int(badge,8)&&(!badge||bosses&1<<(badge-1)))
   valid(int(v.finalStep??0,5))
   valid(int(v.extension??0,63))
-  return {extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  const assess=v.assess??Array.from({length:24},()=>({attempts:0,first:null,latest:null,day:0,errors:[0,0,0,0,0],open:[],method:false}))
+  valid(Array.isArray(assess)&&assess.length===24&&assess.every(r=>r&&int(r.attempts)&&[r.first,r.latest].every(x=>x===null||int(x,100))&&int(r.day,1e6)&&Array.isArray(r.errors)&&r.errors.length===5&&r.errors.every(x=>int(x))&&Array.isArray(r.open)&&r.open.length<=5&&r.open.every(x=>int(x,4))&&typeof r.method==='boolean'))
+  return {assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
@@ -79,7 +81,7 @@ const mentor=(()=>{
  function skills(){
   const {topics,v}=plan()
   const grouped=[['Проверки по ходу маршрута',topics.slice().sort((a,b)=>campaign.position(url(a.i,'lesson'))-campaign.position(url(b.i,'lesson')))]]
-  return academy.overview()+`<section class="paper zone"><h2>Карта навыков</h2><p>Баллы отражают выполненные задания внутри практикума. Они не оценивают квалификацию для трудоустройства.</p><details><summary>Как считаются баллы</summary><p>30 за проверенную таблицу, 30 за самостоятельную работу, 15 за решение без подсказки, 10 за вопрос и до 15 за повторения в разные дни. Ошибки и время показаны отдельно.</p></details>
+  return academy.overview()+assessment.panel()+`<section class="paper zone"><h2>Карта навыков</h2><p>Баллы отражают выполненные задания внутри практикума. Они не оценивают квалификацию для трудоустройства.</p><details><summary>Как считаются баллы</summary><p>30 за проверенную таблицу, 30 за самостоятельную работу, 15 за решение без подсказки, 10 за вопрос и до 15 за повторения в разные дни. Ошибки и время показаны отдельно.</p></details>
   ${grouped.map(([name,group])=>`<h3>${name}</h3>${group.map(t=>`<a class="skillLine" href="${url(t.i,!t.x.verified?'lesson':!t.x.transfer?'solo':'review')}"><span>${titles()[t.i]}<small>Ошибок — ${t.errors}${t.time?' · последняя работа '+Math.floor(t.time/60)+' мин '+t.time%60+' с':''}${t.x.transfer?t.x.independent?' · без подсказки':' · с подсказкой':''}</small></span><progress max="100" value="${t.score}"></progress><b>${t.score}%</b></a>`).join('')}`).join('')}
   <a href="#home/0">К маршруту →</a></section>
   <section class="paper zone"><h2>История вариантов</h2><p>Хранятся последние 100 решений. Точность — доля совпавших строк при первой проверке с учётом лишних строк.</p>${v.history.map(h=>`<div class="scheduleRow"><span>${assignments.jobs[h.kind][0]} · № ${h.seed} · ${dayText(h.date)}<small>${factory.sizes[h.level]} строк · неудачных попыток — ${h.misses} · ${h.hint?'с подсказкой':'без подсказки'}</small></span><b>${h.first}% · ${clock(h.seconds)}</b></div>`).join('')||'<a href="#trainer/run">Решить первый вариант →</a>'}</section>`

@@ -9,7 +9,7 @@ const academy=(()=>{
  }
  const levels=['Не изучено','Знакомство','Таблица проверена','Новая задача с помощью','Самостоятельная работа','Закреплено повторением']
  function controls(){
-  const v=mentor.read(),i=key(),[wins,miss]=v.drills[i],r=rank(i),opt=miss?0:r>=4?2:wins||r>=2?1:0
+  const v=mentor.read(),i=key(),[wins,miss]=v.drills[i],r=rank(i),opt=miss||assessment.priority(i)===2?0:r>=4?2:wins||r>=2?1:0
   return `<div class="studioBar"><label>Помощь <select id="guideMode" onchange="academy.mode(+this.value)">${pages.map((t,n)=>'<option value="'+n+'" '+(n===opt?'selected':'')+'>'+t+'</option>').join('')}</select></label><button onclick="academy.drill(${i})">Проверить себя · 3 мин</button></div><div class="studioTip">${miss?'Последняя мини-задача вызвала трудности. Оставил все подсказки.':opt?'Рекомендация по прошлым результатам. Можно вернуть полную инструкцию.':'Уже знаешь тему? Попробуй короткую задачу и перейди к проверке своей книги.'}</div>`
  }
  function mode(n){
@@ -56,7 +56,7 @@ const academy=(()=>{
   const v=mentor.read(),rows=mentor.courses()
   const order=rows.map((r,i)=>i).sort((a,b)=>campaign.position(url(a))-campaign.position(url(b)))
   const open=order.filter(i=>i===order[0]||rows[i].started||rows[i].verified||v.drills[i][0]||v.drills[i][2]||campaign.state().next?.base===url(i))
-  const due=open.filter(i=>v.drills[i][1]||v.cards[i][1]&&v.cards[i][1]<=mentor.today())
+  const due=open.filter(i=>assessment.priority(i)===2||v.drills[i][1]||v.cards[i][1]&&v.cards[i][1]<=mentor.today()).sort((a,b)=>assessment.priority(b)-assessment.priority(a))
   const i=due[0]??open.find(i=>rank(i,rows[i],v)<4)??open[0]
   return `<section class="paper zone studio"><small>Быстрое повторение · 3 минуты</small><h2>${title(i)}</h2><p>${due.length?'Тем для повторения — '+due.length+'. Начни с непонятого приёма.':'Короткий пример без Excel. Ответь, затем сверь объяснение.'}</p><button class="btn primary" onclick="academy.drill(${i})">Решить пример</button>
   <details><summary>Навыки и ошибки · ${open.length} тем в работе</summary><p>Уровень 4 требует самостоятельной сдачи без подсказки. Для уровня 5 нужны ещё две верные мини-задачи, последняя без ошибки, и повторение в разные дни.</p>

@@ -66,29 +66,30 @@ const guide=(()=>{
   const correct=new Map()
   for(const r of target){const k=key(r);if(!correct.has(k))correct.set(k,[]);correct.get(k).push(r)}
   let matched=0,dup=0,extra=0,wrong=0,bad=0,total=0
-  const notes=[],seen=new Set(),pending=[]
+  const notes=[],details=[],seen=new Set(),pending=[]
   const note=s=>{if(notes.length<3)notes.push(s)}
   const label=r=>keys.map(j=>r[j]).join(' / ').slice(0,70)
+  const detail=(name,r,msg)=>{if(details.length<50)details.push([name,label(r),msg])}
   for(const raw of rows){
    const r=idx.map((i,j)=>numeric[j]?num(raw[i]):raw[i])
-   if(raw.length!==hdr.length||r.some(Number.isNaN)){bad++;note('Проверь число полей и числовой формат у '+label(r));continue}
+   if(raw.length!==hdr.length||r.some(Number.isNaN)){bad++;detail('Формат',r,'Число полей или тип значения');note('Проверь число полей и числовой формат у '+label(r));continue}
    if(measure>=0)total+=r[measure]
    const group=correct.get(key(r)),n=group?.findIndex(x=>x.every((v,j)=>v===r[j]))
    if(n>=0){group.splice(n,1);matched++}else pending.push(r)
   }
   for(const r of pending){
    const k=key(r),group=correct.get(k)
-   if(group?.length){const x=group.shift(),j=x.findIndex((v,i)=>v!==r[i]);wrong++;note(label(r)+' · '+hdr[j]+' — получено '+String(r[j]).slice(0,40)+', ожидается '+x[j]+'.')}
-   else if(group||seen.has(k)){dup++;note('Повтор ключа '+label(r))}
-   else{extra++;note('Лишняя строка '+label(r))}
+   if(group?.length){const x=group.shift(),j=x.findIndex((v,i)=>v!==r[i]);wrong++;detail('Значение',r,hdr[j]+' · '+r[j]+' вместо '+x[j]);note(label(r)+' · '+hdr[j]+' — получено '+String(r[j]).slice(0,40)+', ожидается '+x[j]+'.')}
+   else if(group||seen.has(k)){dup++;detail('Дубль',r,'Лишнее повторение ключа');note('Повтор ключа '+label(r))}
+   else{extra++;detail('Лишняя строка',r,'Нет такой строки в ожидаемом результате');note('Лишняя строка '+label(r))}
    seen.add(k)
   }
   const missing=Array.from(correct.values()).flat()
-  if(missing.length)notes.unshift('Пропущено, например, '+label(missing[0])+'.')
+  missing.forEach(r=>detail('Пропуск',r,'Строка не найдена'));if(missing.length)notes.unshift('Пропущено, например, '+label(missing[0])+'.')
   const delta=measure>=0&&!bad?total-target.reduce((s,r)=>s+r[measure],0):null
   const msg=['Совпало '+matched+' из '+target.length+'.',missing.length?'Пропущено — '+missing.length+'.':'',dup?'Дублей — '+dup+'.':'',extra?'Лишних — '+extra+'.':'',wrong?'С расхождениями — '+wrong+'.':'',bad?'Некорректных — '+bad+'.':'',delta?'Поле «'+hdr[measure]+'» · разница суммы '+(delta>0?'+':'')+delta+'.':'',...notes].filter(Boolean)
   const advice=dup?'Проверь, сгруппированы ли данные по ключу перед соединением.':missing.length&&extra?'Проверь пробелы, регистр и состав ключа.':missing.length?'Проверь фильтры и строки без пары во второй базе.':delta>0?'Проверь, не учтена ли операция дважды.':''
-  return {ok:matched===target.length&&rows.length===target.length,matched,delta,dup,missing:missing.length,wrong,extra,bad,msg:msg.join(' '),advice}
+  return {ok:matched===target.length&&rows.length===target.length,matched,details,delta,dup,missing:missing.length,wrong,extra,bad,msg:msg.join(' '),advice}
  }
  function feedback(){
   const f=document.getElementById('feedback')

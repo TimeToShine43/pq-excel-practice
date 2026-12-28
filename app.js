@@ -131,7 +131,7 @@ function validateSheet(){
  msg.scrollIntoView({block:'nearest'});return
  }
  if(page===9)checkSolo();else check()
- guide.feedback()
+ guide.feedback();assessment.check()
  const f=document.getElementById('feedback')
  if(f.className==='check'){mentor.record('attempt');journal.finish();scratchAnswers.delete(answerKey());updateLabels();document.querySelector('.manual')?.remove()}
  f.scrollIntoView({block:'nearest'})
@@ -142,7 +142,7 @@ function recap(){
 }
 function report(){
  const {list,next}=campaign.state(),rows=mentor.courses()
- return goal.panel()+`${expedition.analytics()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
+ return goal.panel()+`${expedition.analytics()}${assessment.panel()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
  <details class="paper goalFold"><summary>Этапы и ошибки по маршруту</summary>
  ${list.filter(a=>a.parts.length===4&&(a.started||a===next)).map(a=>{
  const r=rows[(a.code[0]==='x'?6:0)+Number(a.code.slice(1))-1]
