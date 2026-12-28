@@ -41,3 +41,17 @@
 .studioBar label{white-space:nowrap;display:flex;align-items:center;gap:8px;max-width:100%}
 .studioBar select{min-width:0}
 .deskTools button{min-height:32px}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.zones button{border:1px solid var(--l);border-radius:11px;padding:12px;text-align:left;justify-content:start;line-height:1.35;font-size:14px}
+.zones button b{font-size:20px;color:var(--g)}
+.zones button.here{border-color:var(--g)}
+.zones small,.badgeName{display:block;color:var(--m);font-size:12px}
+.daily,.battleFace,.historyBars{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.battleFace svg{width:120px;height:120px}
+.historyBars{align-items:end;justify-content:space-around;gap:2px;margin:15px 0 8px;flex-wrap:nowrap}
+.historyBars div{display:grid;justify-items:center;font-size:13px;gap:6px}
+.historyBars i{background:var(--g);width:22px;border-radius:4px}
+.expedition a,.daily a,.trends a{color:var(--g);justify-content:start}
+@media(max-width:850px){.zones{grid-template-columns:repeat(2,1fr)}.zones button{padding:9px}.zones button b{font-size:15px}.badgeName{display:none}}
+@media(max-width:450px){.zones button{font-size:12px;gap:4px;padding:6px}.historyBars div{font-size:11px}}
+.briefMail{background:var(--sunken,#f1f8f5);border-left:3px solid var(--g);padding:14px;border-radius:8px}

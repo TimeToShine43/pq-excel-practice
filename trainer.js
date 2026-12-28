@@ -43,7 +43,7 @@ const trainer=(()=>{
   const {v,level}=mentor.plan(),done=v.history.some(a=>a.seed===mentor.weeklySeed())
   const labels=['Два склада без дублей','Повторные операции','Три склада и очистка кодов','Четыре склада с разными заголовками','Большая выгрузка из четырёх складов']
   return `<section class="zone paper"><small>${office?'Входящие · отдел учёта':'Генератор Excel 2016'}</small><h2>${office?'Сверка остатков к планёрке':'Собери отчёт на новых данных'}</h2><p>${office?'Срок — 25 минут. Подготовь отчёт, проверь общую сумму и сдай таблицу. Метод выбирай сам. Таймер можно поставить на паузу.':'Одна книга с отдельными листами по складам. Каждый раз меняются операции, количество и состав пар.'}</p>
-  <label for="workKind">Вид отчёта</label><select id="workKind"><option value="0">Остатки по каждому складу</option><option value="1">Сводка по назначениям</option><option value="2">Север и остальные склады · разница</option></select>
+  <label for="workKind">Вид отчёта</label><select id="workKind">${assignments.jobs.map(([label],i)=>'<option value="'+i+'">'+label+'</option>').join('')}</select>
   <label for="difficulty">Сложность</label><select id="difficulty">${labels.map((t,i)=>`<option value="${i}" ${(office?Math.max(2,level):level)===i?'selected':''}>${i+1} · ${format(factory.sizes[i])} строк · ${t}</option>`).join('')}</select>
   <small>Рекомендуем уровень ${level+1}. Учитываются самостоятельные решения, время, ошибки и подсказки последней работы. Для большой книги понадобится больше памяти.</small>
   <div class="actions"><button class="btn primary" onclick="trainer.start(${+office})">${office?'Принять поручение':'Создать вариант'}</button></div></section>
@@ -53,12 +53,12 @@ const trainer=(()=>{
   const x=factory.exercise(a),h=x.table[0]
   jobSeed=a.seed;owner=user
   return `<section class="zone paper"><div class="flex"><small>${modes[a.mode]} · № ${a.seed}</small><div class="workTimer"><b id="workTime">${mentor.clock(a.seconds)}</b><button id="workToggle" class="btn" onclick="trainer.toggle()">Начать отсчёт</button></div></div>
-  <h2>${a.mode===1?'От руководителя · остатки к планёрке':'Остатки по складам'}</h2>
-  ${a.mode===1?'<p>Доброе утро! На планёрке через 25 минут обсудим распределение запасов. Пришли одну таблицу по всем складам. Важно сохранить позиции, которых нет у соседей.</p>':''}
-  <p>${format(x.n)} строк · ${x.sources.join(' / ')}. ${a.kind===1?'Собери одну строку на каждое назначение по всем ПДМ вместе. Отдельно покажи суммы по складам и общий итог «Всего».':a.kind===2?'Для каждой пары ПДМ и назначения сравни Север с суммой всех остальных складов. Разница = Остальные − Север. Сохрани пары без одной из сторон. Пропущенное количество замени нулём.':'Одна строка результата на каждую пару ПДМ и назначения. Суммируй количество отдельно по складам. Для отсутствующего остатка поставь 0 и рассчитай «Всего».'}</p>
-  <p>${a.level?'Номер операции уникален во всей сети. Повторные копии исключи. ':''}${a.level>=2?'«Код» и «ПДМ» означают одно поле. Убери пробелы по краям кода и назначения. Приведи ПДМ к верхнему регистру.':''}</p>
+  <h2>${assignments.jobs[a.kind][0]}</h2>
+  ${a.mode===1?'<section class="briefMail"><b>От руководителя · к планёрке через 25 минут</b><p>'+assignments.jobs[a.kind][1]+'</p><small>Пришли одну таблицу и будь готов объяснить метод проверки.</small></section>':''}
+  <p>${format(x.n)} строк · ${x.sources.join(' / ')}. ${a.kind>=3?(a.mode===1?'':assignments.jobs[a.kind][1]):a.kind===1?'Собери одну строку на каждое назначение по всем ПДМ вместе. Отдельно покажи суммы по складам и общий итог «Всего».':a.kind===2?'Для каждой пары ПДМ и назначения сравни Север с суммой всех остальных складов. Разница = Остальные − Север. Сохрани пары без одной из сторон. Пропущенное количество замени нулём.':'Одна строка результата на каждую пару ПДМ и назначения. Суммируй количество отдельно по складам. Для отсутствующего остатка поставь 0 и рассчитай «Всего».'}</p>
+  <p>${a.level?'Номер операции уникален во всей сети. Повторные копии исключи из итогов. Для журнала сохрани также исходный счётчик. ':''}${a.level>=2?'«Код» и «ПДМ» означают одно поле. Убери пробелы по краям кода и назначения. Приведи ПДМ к верхнему регистру.':''}</p>
   <div class="actions"><button id="getBook" class="btn primary" onclick="trainer.download()">Скачать XLSX</button><button class="btn" onclick="window.print()">Печать / PDF</button></div><div id="bookStatus" role="status"></div>
-  <details class="guide" ontoggle="trainer.hint(this)"><summary>Подсказка по шагам · учитывается</summary><ol><li>Создай подключение к таблице каждого листа. При необходимости переименуй Код в ПДМ до добавления запросов.</li><li>Добавь запросы. Удали дубли по Операции. Обработай текстовые поля, проверь числовой тип количества.</li><li>Удали Операцию. ${a.kind===1?'Удали также ПДМ. ':''}Выдели Склад и разверни его через «Сводный столбец» с суммой Количества. Замени null на 0.</li><li>${a.kind===2?'Сложи все столбцы, кроме ключей и Севера, в Остальные. Вычисли [Остальные] - [Север]. Скрой вспомогательные столбцы.':'Добавь столбец Всего с выражением '+x.sources.map(t=>'['+t+']').join(' + ')+'.'}</li></ol></details>
+  ${a.kind>=3?assignments.hints(a):`<details class="guide" ontoggle="trainer.hint(this)"><summary>Подсказка по шагам · учитывается</summary><ol><li>Создай подключение к таблице каждого листа. При необходимости переименуй Код в ПДМ до добавления запросов.</li><li>Добавь запросы. Удали дубли по Операции. Обработай текстовые поля, проверь числовой тип количества.</li><li>Удали Операцию. ${a.kind===1?'Удали также ПДМ. ':''}Выдели Склад и разверни его через «Сводный столбец» с суммой Количества. Замени null на 0.</li><li>${a.kind===2?'Сложи все столбцы, кроме ключей и Севера, в Остальные. Вычисли [Остальные] - [Север]. Скрой вспомогательные столбцы.':'Добавь столбец Всего с выражением '+x.sources.map(t=>'['+t+']').join(' + ')+'.'}</li></ol></details>`}
   <small id="hintNote">${a.hint?'Подсказка использована.':'Пока без подсказки.'}</small></section>
   <section class="zone paper"><h2>Проверка результата</h2>${!a.mode?`<p>После удаления дублей останется ${format(x.n-x.copies)} операций. После группировки строк — ${x.table.length-1}.</p>`:''}
   <p>Скопируй таблицу без строки общих итогов. Заголовки должны совпадать, порядок столбцов свободный.</p>
@@ -88,13 +88,13 @@ const trainer=(()=>{
   const v=mentor.read(),a=v.active,out=document.getElementById('workResult')
   if(!a||a.seed!==jobSeed||owner!==user){out.textContent='Вариант изменился. Обнови страницу.';return}
   const x=factory.exercise(a),s=document.getElementById('workInput').value
-  const res=guide.auditTable(s,x.table,a.kind===1?[0]:[0,1],x.table[0].length-1)
+  const res=guide.auditTable(s,x.table,a.kind===1||a.kind>=5?[0]:[0,1],a.kind===11?1:a.kind>=3?-1:x.table[0].length-1)
   out.className='warn'
   if(res.problem){if(s.trim())update(j=>{j.misses++;j.first??=0});out.textContent=res.problem;return}
   const pct=Math.floor(100*res.matched/Math.max(x.table.length-1,s.split(/\r?\n/).filter(t=>t.trim()).length-1))
   if(!res.ok){
    update(j=>{j.misses++;j.first??=pct})
-   out.textContent=res.msg+' '+res.advice+' Исправь таблицу и сдай ещё раз.'
+   out.textContent='Совпадение · '+pct+'%. '+res.msg+' '+res.advice+' Исправь таблицу и сдай ещё раз.'
   }else{
    pause()
    if(!update((j,state)=>{j.first??=100;j.date=mentor.today();state.unlocked|=1;if(j.mode===1&&!j.hint)state.unlocked|=2;if(j.mode===2&&!j.misses)state.unlocked|=4;state.history.unshift(j);state.history.length=Math.min(100,state.history.length);state.active=null}))return

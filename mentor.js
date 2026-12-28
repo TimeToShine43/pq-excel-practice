@@ -11,7 +11,7 @@ const mentor=(()=>{
   function job(a,final){
    valid(a&&int(a.seed,4294967295)&&int(a.level,4)&&int(a.misses)&&int(a.seconds)&&int(a.mode,2)&&int(a.hint,1)&&int(a.date,1e6))
    if(final)valid(int(a.first,100))
-   valid(a.kind===undefined||int(a.kind,2))
+   valid(a.kind===undefined||int(a.kind,11))
    return {kind:a.kind||0,seed:a.seed,level:a.level,misses:a.misses,seconds:a.seconds,mode:a.mode,hint:a.hint,date:a.date,first:int(a.first,100)?a.first:null}
   }
   const goalDays=v.goalDays??[]
@@ -19,7 +19,9 @@ const mentor=(()=>{
   valid(int(v.unlocked??0,7));valid(int(v.sky??0,8))
   const drills=v.drills??Array.from({length:12},()=>[0,0,0,0])
   valid(Array.isArray(drills)&&drills.length===12&&drills.every(row=>Array.isArray(row)&&row.length===4&&row.every(n=>int(n))))
-  return {drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  const bosses=v.bosses??0,badge=v.badge??0
+  valid(int(bosses,255)&&int(badge,8)&&(!badge||bosses&1<<(badge-1)))
+  return {bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
@@ -78,7 +80,7 @@ const mentor=(()=>{
   return academy.overview()+`<section class="paper zone"><h2>Карта навыков</h2><p>Баллы отражают выполненные задания внутри практикума. Они не оценивают квалификацию для трудоустройства.</p><details><summary>Как считаются баллы</summary><p>30 за проверенную таблицу, 30 за самостоятельную работу, 15 за решение без подсказки, 10 за вопрос и до 15 за повторения в разные дни. Ошибки и время показаны отдельно.</p></details>
   ${grouped.map(([name,group])=>`<h3>${name}</h3>${group.map(t=>`<a class="skillLine" href="${url(t.i,!t.x.verified?'lesson':!t.x.transfer?'solo':'review')}"><span>${titles()[t.i]}<small>Ошибок — ${t.errors}${t.time?' · последняя работа '+Math.floor(t.time/60)+' мин '+t.time%60+' с':''}${t.x.transfer?t.x.independent?' · без подсказки':' · с подсказкой':''}</small></span><progress max="100" value="${t.score}"></progress><b>${t.score}%</b></a>`).join('')}`).join('')}
   <a href="#home/0">К маршруту →</a></section>
-  <section class="paper zone"><h2>История вариантов</h2><p>Хранятся последние 100 решений. Точность — доля совпавших строк при первой проверке с учётом лишних строк.</p>${v.history.map(h=>`<div class="scheduleRow"><span>${['По складам','По назначениям','Сверка'][h.kind]} · № ${h.seed} · ${dayText(h.date)}<small>${factory.sizes[h.level]} строк · неудачных попыток — ${h.misses} · ${h.hint?'с подсказкой':'без подсказки'}</small></span><b>${h.first}% · ${clock(h.seconds)}</b></div>`).join('')||'<a href="#trainer/run">Решить первый вариант →</a>'}</section>`
+  <section class="paper zone"><h2>История вариантов</h2><p>Хранятся последние 100 решений. Точность — доля совпавших строк при первой проверке с учётом лишних строк.</p>${v.history.map(h=>`<div class="scheduleRow"><span>${assignments.jobs[h.kind][0]} · № ${h.seed} · ${dayText(h.date)}<small>${factory.sizes[h.level]} строк · неудачных попыток — ${h.misses} · ${h.hint?'с подсказкой':'без подсказки'}</small></span><b>${h.first}% · ${clock(h.seconds)}</b></div>`).join('')||'<a href="#trainer/run">Решить первый вариант →</a>'}</section>`
  }
  function clock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
  const week=()=>Math.floor((today()+3)/7)
