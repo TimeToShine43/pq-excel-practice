@@ -34,7 +34,7 @@ function overview(){
  let d=done?'Можно повторить любую тему или проверить себя на арене.':p===9?'Реши похожую задачу на новых данных. Попробуй начать без подсказки.':p===1?'Вставь готовую таблицу из книги урока. Проверь строки и итоговые значения.':p===3?'Ответь на короткий вопрос, чтобы закрепить материал.':desc
  return `<div class="flex intro"><h1>Мои уроки</h1><div class="meter">${count()} из 6 пройдено ${line()}</div></div>
  <section class="hero quest">${landscape(dress(totals()))}<div class="meta"><span class="tag">${courseTitle()} · ${done?'Финиш':'Урок '+num(i)}</span>${done?'':icon(10)+(p===3?'2 мин':p===1?'5 мин':p===9?'20–25 мин':m+' мин')}</div><h2>${t}</h2><p>${d}</p>
- <div class="actions">${btn((done?'':icon(15))+(done?'Мой прогресс':lead),done?'go(2)':'go('+p+','+i+')')}${done?btn('На арену','go(7)',''):p===4?dl(i):btn('К уроку','go(4,'+i+')','')}</div></section>
+ <div class="actions">${btn((done?'':icon(15))+(done?'Мой прогресс':lead+(p===3?'':' с таймером')),done?'go(2)':(p===3?'go':'journal.launch')+'('+p+','+i+')')}${done?btn('На арену','go(7)',''):p===4?dl(i):btn('К уроку','go(4,'+i+')','')}</div></section>
  ${mentor.strip()}<div class="flex"><h2>План курса</h2><span class="muted">6 тем · 12 занятий</span></div>
  <div class="panel syllabus">${lessons.map(([name,_,min],j)=>{
  const a=data[j],active=j===i&&!done,doneAll=a.verified&&a.transfer&&a.quiz,stage=nextStage(j)
@@ -64,7 +64,7 @@ function stepInfo(){
 function walkthrough(){
  const [t,d,m,...parts]=lessons[id],x=data[id];parts.pop()
  const current=parts.findIndex((v,i)=>!x.steps[i])
- return headUnit()+`<div class="workspace">${filePanel()}<div class="lessonbody"><div class="paper aim"><div class="flex"><h2>Задача</h2><span class="meta">${icon(10)}${m} минут</span></div><p>${d}</p>
+ return headUnit()+`<div class="workspace guided">${filePanel()}<div class="lessonbody"><div class="paper aim"><div class="flex"><h2>Задача</h2><span class="meta">${icon(10)}${m} минут</span></div><p>${d}</p>
  <div class="prep">${excel?'Скачай книгу и заполни жёлтые ячейки листа «Итог». Формулы приведены для русского Excel 2016.':id&&id!==4?'Скачай книгу, щёлкни внутри таблицы и выбери «Данные» → «Из таблицы» или «Из таблицы/диапазона».':'Скачай книгу и открой её в Excel 2016.'}</div></div>
  <div class="paper steps"><div id="stepInfo">${stepInfo()}</div>
  ${parts.map(([name,text,check,formula],j)=>`<section class="instruction ${x.steps[j]?'marked':''}" id="step${j}"><button class="stepTitle" aria-controls="body${j}" aria-expanded="${current===j}" onclick="toggleStep(${j})"><span class="number">${x.steps[j]?icon(13):j+1}</span><span class="grow">${name}</span>${icon(11)}</button>

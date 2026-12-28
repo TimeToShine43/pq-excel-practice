@@ -28,23 +28,53 @@ const journal=(()=>{
   v.log[task]=r
   try{write(v,owner)}catch{const t=document.querySelector('#clock');if(t)t.textContent='Не удалось сохранить время.'}
  }
+ let pending='',bell=false,notified=false
+ function launch(p,i){pending=(excel?'e':'x')+(p===9?'s':'a')+i;go(p,i)}
+ async function remind(){
+  if(!('Notification' in window))return
+  const source=task
+  try{
+   if(Notification.permission==='default')await Notification.requestPermission()
+   if(task!==source)return
+   bell=Notification.permission==='granted'&&!bell
+  }catch{bell=false}
+  tick()
+ }
  function tick(){
-  const t=document.querySelector('#clock time');if(!t||!task)return
+  const bar=document.querySelector('#clock');if(!bar||!task||!bar.querySelector('time'))return
   const r=read().log[task],n=(r?.ongoing||0)+elapsed()
-  t.textContent=n||start?fmt(n):r?.last?'Последний результат · '+fmt(r.last):'0:00'
-  document.querySelector('#clock button').textContent=start?'Пауза':n?'Продолжить отсчёт':'Начать отсчёт'
-  document.querySelector('#clock small').textContent=n>=1500?'25 минут позади. Можно сделать перерыв.':''
+  bar.querySelector('time').textContent=fmt(n)
+  const button=bar.querySelector('.run'),label=start?'Пауза':n?'Продолжить':'Старт'
+  if(button.textContent!==label)button.innerHTML=(start?'<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>':icon(15))+label
+  bar.dataset.running=!!start
+  bar.style.setProperty('--elapsed',Math.min(100,n/15)+'%')
+  const note=bar.querySelector('small'),alarm=bar.querySelector('.alarm')
+  const blocked=!('Notification' in window)||Notification.permission==='denied'
+  alarm.hidden=blocked||n>=1500
+  alarm.setAttribute('aria-pressed',bell)
+  alarm.textContent=bell?'✓ Напомнить на 25-й минуте':'Напомнить на 25-й минуте'
+  note.textContent=n>=1500?'Перерыв?':start?'Идёт отсчёт':n?'На паузе':r?.last?'Последнее занятие · '+fmt(r.last):'Время занятия'
+  if(start&&n>=1500&&!notified){
+   notified=true
+   if(bell&&!blocked)try{new Notification('Практикум · 25 минут',{body:'Можно поставить таймер на паузу и размяться.'})}catch{}
+  }
  }
  function toggle(){if(start)pause();else start=time();tick()}
- function finish(){pause(true);tick()}
+ function finish(){pause(true);notified=false;tick()}
  function prepare(){
   const next=current()
-  if(task!==next||owner!==key()){if(start)pause();task=next;owner=key()}
+  if(task!==next||owner!==key()){if(start)pause();task=next;owner=key();notified=false;bell=false}
  }
  function mount(){
-  prepare();if(!task)return
+  prepare()
+  const run=pending&&task===pending;pending=''
+  if(!task)return
   const node=document.querySelector('.workspace')
-  node.insertAdjacentHTML('beforebegin','<div id="clock"><time>0:00</time><button onclick="journal.toggle()"></button><small></small></div>');tick()
+  node.insertAdjacentHTML('beforebegin','<section id="clock" aria-label="Таймер занятия"><div><small></small><time>0:00</time></div><button class="run" onclick="journal.toggle()"></button><button class="alarm" title="Уведомление для текущего задания, пока вкладка открыта" onclick="journal.remind()"></button></section>')
+  const view=document.querySelector('#switchView')
+  if(view)document.querySelector('#clock').append(view)
+  if(run&&!start)start=time()
+  tick()
  }
  function snapshot(){if(start){pause();start=time()}return read()}
  function stats(){
@@ -64,5 +94,5 @@ const journal=(()=>{
  setInterval(()=>{if(start)tick()},1000)
  window.addEventListener('pagehide',()=>{if(start)pause()})
  window.addEventListener('pageshow',tick)
- return {prepare,mount,finish,toggle,normalize,read,stats,snapshot,filter,closet,equip}
+ return {launch,remind,prepare,mount,finish,toggle,normalize,read,stats,snapshot,filter,closet,equip}
 })()
