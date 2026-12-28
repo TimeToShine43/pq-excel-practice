@@ -55,14 +55,15 @@ function landscape(gear){
  return `<div class="scene${advanced.aura()}"><svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${topSky}"/><stop offset=".68" stop-color="${horizon}"/><stop offset="1" stop-color="#edba89"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h180v100H0z"/>${Array.from({length:45},(_,j)=>'<circle cx="'+j*67%178+'" cy="'+j*j*17%47+'" r="'+(j%3===0?.55:.28)+'" fill="#fff5c9"/>').join('')}<circle fill="#fbe8a8" opacity=".1" cx="117" cy="31" r="24"/><circle fill="#fff0b6" cx="117" cy="31" r="18"/><path fill="#376075" d="M0 52L35 25 58 51 84 34 109 57 155 32 180 53V90H0Z"/><path fill="#86b9bb" d="M20 37L35 25 47 39 36 33 32 36 32 32ZM142 39l13-7 11 9-11-4-3 2-1-3Z"/>${trees}<path fill="#142f3b" d="M0 67L40 72 65 79H110L148 72 180 66V100H0Z"/><path fill="#337066" d="M0 85h34v-4h30v-3h55v4h30v3h31v15H0Z"/><path fill="#16383e" d="M0 88h43v-3h16v5h19v3h38v-4h31v-4h33v15H0Z"/>${Array.from({length:25},(_,j)=>'<rect x="'+(j*53%180)+'" y="'+(69+j*j%30)+'" width="1" height="1" fill="#f4d378"/>').join('')}</svg>${fox(gear,-1,true)}</div>`
 }
 function dashboard(st){
- return `<a class="player${advanced.aura()}" href="#${prefix()}hero/0">${fox(dress(st))}<div>${progressOf(st)}${expedition.badge()}</div><b>Герой</b></a>`
+ return `<a class="player${advanced.aura()}" href="#${prefix()}hero/0"><span class="world-player-hero">${world.hero()}</span><div>${progressOf(st)}${expedition.badge()}</div><b>Герой</b></a>`
 }
 function nextLoot(st){
  if(st.wins===12)return st.quiz===12?'Коллекция собрана': 'Повторяй уроки, чтобы открыть всех спутников'
  const c=gates.slice(0,3).findIndex(a=>a.includes(st.wins+1))
  return 'За следующую таблицу · '+items[c][gates[c].indexOf(st.wins+1)+1]
 }
-function profile(){
+function profile(){return world.collection()+'<details class="paper world-legacy" '+(preview!==null?'open':'')+'><summary>Предыдущие награды, испытания и оформление героя</summary>'+legacyProfile()+'</details>'}
+function legacyProfile(){
  const st=totals(),gear=dress(st),look=[...gear],c=category,i=preview??gear[c],ok=openItem(st,c,i)
  look[c]=i
  const collected=gates.reduce((n,a,j)=>n+a.filter((_,k)=>openItem(st,j,k+1)).length,0)

@@ -5,10 +5,10 @@ const paths=['M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20','M9 4V3H15
 'M3 4H9V10H3ZM15 4H21V10H15ZM9 16H15V22H9ZM6 10V13H18V10M12 13V16',
 'M15 12A6 6 0 1 1 3 12A6 6 0 1 1 15 12M21 12A6 6 0 1 1 9 12A6 6 0 1 1 21 12',
 'M3 21V13H7V21ZM10 21V8H14V21ZM17 21V3H21V21Z',
-'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M9 6L15 12L9 18','M4 15V20H20V15M12 3V15M7 10L12 15L17 10','M5 12L10 17L20 6','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12','M7 5L18 12L7 19Z']
+'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M9 6L15 12L9 18','M4 15V20H20V15M12 3V15M7 10L12 15L17 10','M5 12L10 17L20 6','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12','M7 5L18 12L7 19Z','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z']
 const icon=i=>`<svg viewBox="0 0 24 24" fill="${i===15?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[i]}"/></svg>`
 const colors=['dcf5ea148359','e5efff3879cd','f0e9ff8853cd','fff0ddcc7922','def6f6288e95','fce5ebc74b69']
-const names=['Маршрут','Практика','Прогресс','Повторение'],routes=['home','practice','progress','review','lesson','hero','shop','arena','duel','solo'],main=document.querySelector('main')
+const names=['Маршрут','Практика','Прогресс','Персонаж'],routes=['home','practice','progress','review','lesson','hero','shop','arena','duel','solo'],main=document.querySelector('main')
 let data=clean(safeRead(key,blank())),id=0,page=0
 function go(p,i=id){location.hash=prefix()+routes[p]+'/'+i}
 const num=i=>'0'+(i+1),count=()=>data.filter(x=>x.done).length,line=()=>`<div class="line"><div style="width:${count()/6*100}%"></div></div>`,dl=i=>`<a class="btn" href="${excel?'Excel':'Case'}_${num(i)}.xlsx" download>${icon(12)}Скачать данные</a>`,btn=(t,f,c='primary')=>`<button class="btn ${c}" onclick="${f}">${t}</button>`
@@ -26,7 +26,7 @@ function resume(){
 function titleIcon(i){
  const color=colors[i];return `<span class="icon" style="background:#${color.slice(0,6)};color:#${color.slice(6)}">${icon(i+4)}</span>`
 }
-function overview(){return campaign.home()}
+function overview(){return world.home()}
 function headUnit(){
  return `<div class="crumb"><a href="${linkTo(0)}">Все уроки</a>${icon(11)}<span>${campaign.trailLabel()}</span>${icon(11)}<span>${courseTitle()}</span></div><div class="unitTitle"><h1>${lessons[id][0]}</h1></div>
  <div class="stageTabs">${stages.map((p,j)=>`<a href="${linkTo(p)}" class="${page===p?'present':''}" ${page===p?'aria-current="page"':''}><span class="${stageDone(data[id],p)?'passed':''}">${stageDone(data[id],p)?icon(13):j+1}</span>${stageNames[j]}</a>`).join('')}</div>`
@@ -51,8 +51,8 @@ function walkthrough(){
  <div class="prep">${excel?'Скачай книгу и заполни жёлтые ячейки листа «Итог». Формулы приведены для русского Excel 2016.':id&&id!==4?'Скачай книгу, щёлкни внутри таблицы и выбери «Данные» → «Из таблицы» или «Из таблицы/диапазона».':'Скачай книгу и открой её в Excel 2016.'}</div></div>
  <div class="paper steps">${academy.controls()}<div id="stepInfo">${stepInfo()}</div>
  ${parts.map(([name,text,check,formula],j)=>`<section class="instruction ${x.steps[j]?'marked':''}" id="step${j}"><button class="stepTitle" aria-controls="body${j}" aria-expanded="${current===j}" onclick="toggleStep(${j})"><span class="number">${x.steps[j]?icon(13):j+1}</span><span class="grow">${name}</span>${icon(11)}</button>
- <div class="stepBody" id="body${j}" ${current===j?'':'hidden'}><p>${text}</p>${formula?`<details class="formula"><summary>Показать формулу</summary><code>${formula.replaceAll('<','&lt;')}</code><button class="copy" onclick="copyFormula(this)">Скопировать формулу</button></details>`:''}
- ${guide.step(j)}<div class="checkpoint"><b>Сверь результат</b><div>${check}</div></div><button class="btn mark ${x.steps[j]?'':'primary'}" onclick="markStep(${j})">${x.steps[j]?'Снять отметку':icon(13)+'Шаг выполнен'}</button></div></section>`).join('')}
+ <div class="stepBody" id="body${j}" ${current===j?'':'hidden'}>${world.lessonHints(name,text,formula,j)}
+ ${guide.step(j)}<details class="checkpoint"><summary>Сверь результат</summary><div>${check}</div></details><button class="btn mark ${x.steps[j]?'':'primary'}" onclick="markStep(${j})">${x.steps[j]?'Снять отметку':icon(13)+'Шаг выполнен'}</button></div></section>`).join('')}
  <div class="stepEnd"><button onclick="expandSteps()" id="expandSteps">Развернуть все шаги</button>${btn('К проверке','go(1)',current<0?'primary':'')}</div></div>
  <small class="autoNote">Отметки шагов сохраняются ${user?'в аккаунте':'в этом браузере'}. После перерыва откроется первый незавершённый шаг.</small></div></div>`
 }
@@ -142,7 +142,7 @@ function recap(){
 }
 function report(){
  const {list,next}=campaign.state(),rows=mentor.courses()
- return goal.panel()+advanced.panel()+recall.errors()+`${expedition.analytics()}${assessment.panel()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
+ return goal.panel()+`<div id="goalDetails"><h2>Подробности</h2><details class="paper goalFold"><summary>Продвинутые задачи и ошибки</summary>${advanced.panel()}${recall.errors()}</details><details class="paper goalFold"><summary>Аналитика, журнал и диагностика</summary>${expedition.analytics()}${assessment.panel()}${journal.stats()}</details>${mentor.strip()}
  <details class="paper goalFold"><summary>Этапы и ошибки по маршруту</summary>
  ${list.filter(a=>a.parts.length===4&&(a.started||a===next)).map(a=>{
  const r=rows[(a.code[0]==='x'?6:0)+Number(a.code.slice(1))-1]
@@ -185,12 +185,13 @@ refreshHero()
 let [r,i]=location.hash.slice(1+prefix().length).split('/')
 campaign.banner()
 ;page=Math.max(0,routes.indexOf(r));id=/^[0-5]$/.test(i)?+i:0
+document.body.classList.toggle('world-focus',/^#(?:excel\/)?(?:lesson|practice|solo|review)\//.test(location.hash)||/^#(?:lab|pivot|project|advanced|recall)\//.test(location.hash))
 if(page===4&&!data[id].started)start(id)
 document.title=([1,3,4,9].includes(page)?lessons[id][0]:courseTitle())+' · Практикум'
-document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg>Практикум</a><nav></nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
+document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg><span class="brandText">LEARNING WORLD<small>ПУТЬ АНАЛИТИКА</small></span></a><nav></nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
 const nav=document.querySelector('#bar nav')
-const targets=['#home/0','#trainer/home','#progress/0','#trainer/repeat']
-nav.innerHTML=names.map((n,j)=>'<a class="'+(j===(page===2?2:page===3||location.hash==='#trainer/repeat'||recall.route()?3:trainer.route()?1:0)?'on':'')+'" href="'+targets[j]+'">'+icon(j)+n+'</a>').join('')
+const targets=['#home/0','#trainer/home','#progress/0','#hero/0']
+nav.innerHTML=names.map((n,j)=>'<a class="'+(j===world.navIndex()?'on':'')+'" href="'+targets[j]+'">'+icon([0,1,2,16][j])+n+'</a>').join('')
 if(recall.route()){page=15;coach.mount();journal.prepare();main.innerHTML=recall.show();desk.mount();cloudBox();scrollTo(0,0);return}
 if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";coach.mount();main.innerHTML=advanced.show();journal.mount();desk.mount();cloudBox();scrollTo(0,0);return}
 if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}

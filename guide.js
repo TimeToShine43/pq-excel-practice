@@ -104,5 +104,5 @@ const guide=(()=>{
    f.append(d)
   }
  }
- return {route:(i,j)=>routes[i][j].split("|").join(" → "),intermediate,step,auditTable,feedback,escape,table}
+ return {route:(i,j)=>routes[i][j].split("|").join(" → "),explain:(i,j)=>simple[i]?.[j],intermediate,step,auditTable,feedback,escape,table}
 })()

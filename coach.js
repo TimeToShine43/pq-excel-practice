@@ -33,7 +33,7 @@ function paint(){
  const nav=document.querySelector('.focusNav')
  nav.innerHTML=single?`<button class="btn" onclick="coach.move(-1)" ${pos?'':'disabled'}>Назад</button><small aria-live="polite">Шаг ${pos+1} из ${list.length}</small>${pos===list.length-1?btn('К проверке','go(1)'):btn('Далее','coach.move(1)','')}`:''
 }
-function toggle(){single=!single;try{localStorage.setItem('practice.focus',+single)}catch{}document.body.classList.toggle('focused',single);paint()}
+function toggle(){single=!single;if(single){pos=data[id].steps.findIndex(x=>!x);if(pos<0)pos=data[id].steps.length-1}try{localStorage.setItem('practice.focus',+single)}catch{}document.body.classList.toggle('focused',single);paint()}
 function move(delta){pos+=delta;paint();document.getElementById('stepInfo').scrollIntoView({block:'nearest'})}
 function marked(j){
  if(!single)return false
