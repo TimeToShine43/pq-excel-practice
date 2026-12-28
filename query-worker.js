@@ -1,5 +1,5 @@
 importScripts('sql-wasm.js','sql-data.js')
-self.onmessage=async({data:{i,query}})=>{
+self.onmessage=async({data:{i,query,reference}})=>{
  try{
  const SQL=await initSqlJs({locateFile:()=> 'sql-wasm.wasm'})
  const sample=[['P-101','Сборка',0,'А'],['P-102','Ремонт',6,'Б'],['P-101','Ремонт',5,'Б'],['P-108','Резерв',9,'А'],['P-108','Резерв',9,'А'],['P-108','Резерв',18,'Б'],['P-110','Сборка',2,'Б']]
@@ -20,7 +20,7 @@ self.onmessage=async({data:{i,query}})=>{
  }
  let result
  for(const rows of [inventory,sample]){
-  const expected=run(rows,sqlCases[i][4]),actual=run(rows,query)
+  const expected=run(rows,i===-1?reference:sqlCases[i][4]),actual=run(rows,query)
   result??=actual
   const sorted=x=>JSON.stringify(x.values.map(r=>JSON.stringify(r)).sort())
   let issue=''

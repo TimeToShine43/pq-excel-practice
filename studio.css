@@ -55,3 +55,12 @@
 @media(max-width:850px){.zones{grid-template-columns:repeat(2,1fr)}.zones button{padding:9px}.zones button b{font-size:15px}.badgeName{display:none}}
 @media(max-width:450px){.zones button{font-size:12px;gap:4px;padding:6px}.historyBars div{font-size:11px}}
 .briefMail{background:var(--sunken,#f1f8f5);border-left:3px solid var(--g);padding:14px;border-radius:8px}
+.trainer .workTabs{flex-wrap:wrap}
+.studio li{margin:8px 0}
+.studio .actions{flex-wrap:wrap}
+.studio .actions .btn{width:auto}
+.studio label{display:block}
+.studio textarea{max-width:100%;resize:vertical}
+.studio ol{padding-left:22px}
+
+.studio pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;line-height:1.55}.studio .skillLine span{overflow-wrap:anywhere}.deskDialog .studio{margin-top:12px}

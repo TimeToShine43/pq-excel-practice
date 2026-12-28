@@ -21,7 +21,9 @@ const mentor=(()=>{
   valid(Array.isArray(drills)&&drills.length===12&&drills.every(row=>Array.isArray(row)&&row.length===4&&row.every(n=>int(n))))
   const bosses=v.bosses??0,badge=v.badge??0
   valid(int(bosses,255)&&int(badge,8)&&(!badge||bosses&1<<(badge-1)))
-  return {bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  valid(int(v.finalStep??0,5))
+  valid(int(v.extension??0,63))
+  return {extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
@@ -99,7 +101,7 @@ const mentor=(()=>{
   const {v,level,due}=plan(),next=campaign.state().next
   const title=next?.title||'Новое поручение',path=next?.path||'#trainer/office',why=next?.desc||'Попробуй новую выгрузку.'
   return `<section class="paper zone lead"><small>Сегодня · ${dayText(today())}</small><h2>${v.active?'Вариант № '+v.active.seed:title}</h2><p>${v.active?'Вариант сохранён. Открой свою книгу или скачай исходник ещё раз.':guide.escape(why)}</p><a class="btn primary" href="${v.active?'#trainer/'+(v.active.mode===1?'office':'run'):path}">${v.active?'Продолжить':'К заданию'} →</a></section>
-  <div class="toolsGrid">${[['Тренировка','Создай книгу с новыми данными. Рекомендуемый уровень — '+(level+1)+'.','run'],['Рабочее поручение','Сверь выгрузки по письму руководителя за 25 минут.','office'],['Повторение','На сегодня — '+due.length+'. Открой календарь вопросов.','repeat'],['Карта навыков','Проверь точность, время и самостоятельность.','skills']].map(([t,d,p])=>`<a class="paper zone" href="#trainer/${p}"><strong>${t} →</strong><p>${d}</p></a>`).join('')}</div>${room()}`
+  <div class="toolsGrid">${[['Тренировка','Создай книгу с новыми данными. Рекомендуемый уровень — '+(level+1)+'.','run'],['Рабочее поручение','Сверь выгрузки по письму руководителя за 25 минут.','office'],['Повторение','На сегодня — '+due.length+'. Открой календарь вопросов.','repeat'],['Карта навыков','Проверь точность, время и самостоятельность.','skills'],['Выпускной проект','Пять складов · два дня · пять заданий','final']].map(([t,d,p])=>`<a class="paper zone" href="#trainer/${p}"><strong>${t} →</strong><p>${d}</p></a>`).join('')}</div>${extension.panel()}${room()}`
  }
  return {courses,read,write,normalize,record,strip,skills,schedule,home,room,decorate,plan,today,clock,weeklySeed}
 })()

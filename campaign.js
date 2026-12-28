@@ -56,7 +56,7 @@ const campaign=(()=>{
  function launch(){
   const a=state().next
   try{localStorage.setItem(seenKey(),token(a))}catch{}
-  if(!a){location.hash='trainer/office';return}
+  if(!a){location.hash=mentor.read().finalStep===5?'trainer/office':'trainer/final';return}
   journal.openPath(a.path)
  }
  function row(a,next){
@@ -69,9 +69,9 @@ const campaign=(()=>{
   
   return `<div class="flex intro"><h1>Путь аналитика</h1>${goal.small()}</div>
   <section class="hero quest">${landscape(dress(totals()))}<div class="meta"><span class="tag">${a?'Квест '+number(a.i)+' / '+list.length:'Маршрут пройден'}</span>${a?a.stage+' · '+(a.stage==='Повторение'?'2':a.stage==='Проверка'?'5':'20–25')+' мин':''}</div>
-  <h2>${a?a.title:'Все 46 квестов выполнены'}</h2><p>${a?guide.escape(a.desc):'Попробуй новое рабочее поручение на незнакомых данных.'}</p>
+  <h2>${a?a.title:'Все 46 квестов выполнены'}</h2><p>${a?guide.escape(a.desc):'Проверь себя на обновляемом отчёте по пяти складам.'}</p>
   ${a?'<div class="prize">Осталось получить · '+loot(a)+'</div>':''}
-  <div class="actions">${btn(icon(15)+(a?(a.stage==='Повторение'?'Ответить на вопрос':(a.started?'Продолжить':'Начать')+' с таймером'):'К поручению'),'campaign.launch()')}${a?'<a class="btn" href="'+a.path+'">Без таймера</a>':''}</div></section>
+  <div class="actions">${btn(icon(15)+(a?(a.stage==='Повторение'?'Ответить на вопрос':(a.started?'Продолжить':'Начать')+' с таймером'):mentor.read().finalStep===5?'К поручению':'К выпускному проекту'),'campaign.launch()')}${a?'<a class="btn" href="'+a.path+'">Без таймера</a>':''}</div></section>
   <div class="trailHead"><h2>Маршрут · ${count} из ${list.length}</h2><button onclick="campaign.inbox()">Журнал квестов →</button></div>
   <div class="trail">${chapters.map(([name,ids,skin],k)=>{
    const batch=list.filter(t=>t.ch===k),won=batch.filter(t=>t.done).length
