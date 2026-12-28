@@ -17,7 +17,7 @@ let single=false,pos=0
 try{single=localStorage.getItem('practice.focus')==='1'}catch{}
 function help(){const [title,tip]=traps[id+(excel?6:0)];return `<details class="why aid"><summary>Если возникла ошибка</summary><b>${title}</b><p>${tip}</p></details>`}
 function isStep(){return page===4&&!!document.querySelector('.guided .steps')}
-function eligible(){return !!document.querySelector('.workspace')&&([1,4,9,10,11,12,14].includes(page))}
+function eligible(){return !!document.querySelector('.workspace')&&([1,4,9,10,11,12,14,16].includes(page))}
 const attr=v=>guide.escape(v).replaceAll('"','&quot;').replaceAll("'",'&#39;')
 function visuals(step){
  // Optional verified source from Astra, with preserved original route/lesson IDs.
@@ -38,7 +38,7 @@ function mount(){
  if(!enabled)return
  const workspace=document.querySelector('.workspace'),title=document.querySelector('main h1')?.textContent||'Занятие'
  const files=[...workspace.querySelectorAll('.resources a[download],.resources a[data-coach-resource]')].map(a=>'<a href="'+attr(a.getAttribute('href'))+'" '+(a.hasAttribute('download')?'download':'target="_blank" rel="noopener"')+'>'+guide.escape(a.textContent.trim())+'</a>').join('')
- workspace.insertAdjacentHTML('beforebegin','<div class="focusBar coach-bar"><strong>'+guide.escape(title)+'</strong><button type="button" class="btn" id="switchView" onclick="coach.toggle()"></button><span class="coach-files">'+files+'</span><a href="#home/0">Сегодня</a></div>')
+ workspace.insertAdjacentHTML('beforebegin','<div class="focusBar coach-bar"><strong>'+guide.escape(title)+'</strong><button type="button" class="btn" id="switchView" onclick="coach.toggle()"></button><span class="coach-files">'+files+'</span><a href="'+(page===16?'#trainer/home':'#home/0')+'">'+(page===16?'Практика':'Сегодня')+'</a></div>')
  if(steps){
   pos=data[id].steps.findIndex(x=>!x);if(pos<0)pos=data[id].steps.length-1
   const list=document.querySelectorAll('.instruction')

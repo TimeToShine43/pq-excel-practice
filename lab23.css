@@ -1,0 +1,40 @@
+/* Optional working laboratory, same accessible theme and side-by-side mode. */
+.lab23-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:14px 0 22px}
+.lab23-entry h2,.lab23-entry p{margin:4px 0}
+.lab23-entry p:not(.world-eyebrow){color:var(--world-muted)}
+.lab23-shell{min-width:0}
+.lab23-shell .world-page-head{align-items:flex-start}
+.lab23-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.lab23-step{display:flex;align-items:center;gap:8px;min-width:0;min-height:64px;padding:8px;border:1px solid var(--world-line);border-radius:10px;background:var(--world-card);color:var(--world-text);font-size:12px}
+.lab23-step>b{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:6px;background:var(--world-soft);color:var(--world-accent);font-size:12px}
+.lab23-step>span{min-width:0;overflow-wrap:anywhere;font-weight:650}
+.lab23-step small{display:block;color:var(--world-muted);font-size:10px;font-weight:400}
+.lab23-step.current{border-color:var(--world-accent);background:var(--world-soft)}
+.lab23-step.locked{opacity:.63;cursor:default}
+.lab23-work .lessonbody{min-width:0}
+.lab23-work .resources .btn{display:flex;width:100%;margin:7px 0;white-space:normal;overflow-wrap:anywhere}
+.lab23-work .resources .book{display:block}
+.lab23-goal,.lab23-submit,.lab23-review{padding:18px;margin:0 0 16px;min-width:0}
+.lab23-goal h2{margin:10px 0;font-size:clamp(20px,3vw,26px)}
+.lab23-goal p,.lab23-review p,.lab23-submit p{line-height:1.55}
+.lab23-tags,.lab23-columns{display:flex;flex-wrap:wrap;gap:7px}
+.lab23-tags span,.lab23-columns span{background:var(--world-soft);border-radius:6px;padding:4px 8px;font-size:12px;overflow-wrap:anywhere}
+.lab23-columns{margin:10px 0}
+.lab23-hint-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:var(--world-text)}
+.lab23-submit textarea,.lab23-review textarea{display:block;width:100%;min-width:0;resize:vertical;max-height:65vh;white-space:pre-wrap;overflow-wrap:anywhere}
+.lab23-review label:not(.lab23-check),.lab23-submit>label{display:block;margin:10px 0;font-weight:650}
+.lab23-review fieldset{margin:8px 0;padding:10px;border:1px solid var(--world-line);border-radius:9px;min-width:0}
+.lab23-check{display:flex;align-items:flex-start;gap:10px;margin:9px 0;min-height:32px;cursor:pointer}
+.lab23-check input{flex:0 0 18px;width:18px;height:18px;margin:3px 0;accent-color:var(--world-accent)}
+.lab23-check span{overflow-wrap:anywhere}
+#lab23-minutes{max-width:180px;width:100%}
+.lab23-preview ul{padding-left:22px}
+.lab23-preview li{margin:10px 0}
+.lab23-preview small{display:block;color:var(--world-muted)}
+.lab23-next{margin:12px 0 20px}
+.focused .lab23-shell .crumb,.focused .lab23-shell .world-page-head,.focused .lab23-steps{display:none}
+.focused .lab23-work{display:block}
+.focused .lab23-shell .coach-bar{display:flex}
+@media(max-width:768px){.lab23-entry{grid-template-columns:1fr}.lab23-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lab23-work .resources{position:static}.lab23-goal,.lab23-submit,.lab23-review{padding:14px}.lab23-step{min-height:54px}.lab23-shell .world-page-head{gap:8px}}
+@media(max-width:390px){.lab23-steps{grid-template-columns:minmax(0,1fr)}.lab23-step{min-height:42px}.lab23-entry .btn{width:100%}.lab23-review .actions .btn,.lab23-submit .actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.lab23-step,.lab23-entry{transition:none!important}}

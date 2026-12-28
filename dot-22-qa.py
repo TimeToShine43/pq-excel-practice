@@ -131,7 +131,7 @@ try:
   before=snapshot();import_json(malformed,False);assert snapshot()==before
   # Old version-1 JSON lacks the new field; restore original 90 quest records.
   legacy=json.loads(json.dumps(saved));del legacy['mentor']['transferPractice']
-  import_json(legacy);page.wait_for_function("typeof mentor!=='undefined' && typeof world!=='undefined' && Object.keys(mentor.read().transferPractice).length===0")
+  import_json(legacy);page.wait_for_function("typeof mentor!=='undefined' && typeof world!=='undefined' && typeof data!=='undefined' && Object.keys(mentor.read().transferPractice).length===0")
   assert page.evaluate("campaign.state().count+advanced.count()")==90
   assert page.evaluate("localStorage.getItem('learning-world-art:hero:guest')")=='qa-local-art'
   # Inject a mid-transaction storage failure and check every original byte unchanged.
@@ -140,7 +140,7 @@ try:
   page.evaluate("""()=>{window._set=Storage.prototype.setItem;window._calls=0;Storage.prototype.setItem=function(k,v){if(++_calls===2)throw new DOMException('quota','QuotaExceededError');return _set.call(this,k,v)}}""")
   import_json(saved);page.wait_for_function("document.querySelector('#copyStatus').textContent.includes('Замена прервана')")
   page.evaluate("()=>{Storage.prototype.setItem=_set}");assert snapshot()==before
-  import_json(saved);page.wait_for_function("typeof mentor!=='undefined' && typeof world!=='undefined' && Object.keys(mentor.read().transferPractice).length===29")
+  import_json(saved);page.wait_for_function("typeof mentor!=='undefined' && typeof world!=='undefined' && typeof data!=='undefined' && Object.keys(mentor.read().transferPractice).length===29")
   assert page.evaluate("JSON.stringify(mentor.read().transferPractice)")==old
   assert page.evaluate("localStorage.getItem('qa-other')")=='untouched'
   assert page.evaluate("localStorage.getItem('learning-world-art:hero:guest')")=='qa-local-art'
