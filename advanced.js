@@ -73,7 +73,7 @@ const advanced=(()=>{
   if(!s){f.textContent='Сначала введи результат.';return}
   if(c.reference){
    if(!/^(SELECT|WITH)\b/i.test(s)){f.textContent='Введи один запрос SELECT или WITH.';return}
-   stop();const worker=active=new Worker('query-worker.js?v=56'),b=document.querySelector('#advCheck');b.disabled=true;f.textContent='Проверяю обе выгрузки…'
+   stop();const worker=active=new Worker('query-worker.js?v=57'),b=document.querySelector('#advCheck');b.disabled=true;f.textContent='Проверяю обе выгрузки…'
    const finish=()=>{worker.terminate();if(active===worker)active=null;b.disabled=false}
    const timeout=setTimeout(()=>{finish();if(b.isConnected)f.textContent='Запрос выполняется слишком долго. Проверь условия.'},6000)
    worker.onmessage=({data:{issue,result:res}})=>{clearTimeout(timeout);finish();if(!b.isConnected)return;result(i,issue?0:100,!issue,'<b>'+esc(issue||'Верно на обеих выгрузках.')+'</b>'+(res?guide.table([res.columns,...res.values]):''))}

@@ -37,6 +37,7 @@ function filePanel(solo=false){
  return `<aside class="resources"><div class="paper book"><div class="fileTitle">${icon(5)}<strong>${solo?'Новая книга':'Книга урока'}</strong></div><p>${name}</p><a class="btn primary" href="${name}" download>${icon(12)}Скачать XLSX</a>
  <div class="send"><strong>Что сдавать</strong><p>${excel?'Лист «Итог» · <b>'+area+'</b>':'Результат запроса на листе Excel'}<br> Включи заголовки столбцов.</p>
  <small>Строк данных — ${table.length-1} · Столбцов — ${table[0].length}</small></div>
+ ${!excel&&id<3?'<a class="btn" data-coach-resource href="pq-2016.html#q'+(id+1)+'" target="_blank" rel="noopener">Памятка A4 · спринт '+(id+1)+'</a>':''}
  ${page===1?'<a class="back" href="'+linkTo(4)+'">Вернуться к шагам</a>':btn('Печать / PDF','window.print()','outline')}</div>
  ${page===4?`<details class="paper why"><summary>Зачем этот навык?</summary><p>${a.why}</p></details>`:''}</aside>`
 }
@@ -142,7 +143,7 @@ function recap(){
 }
 function report(){
  const {list,next}=campaign.state(),rows=mentor.courses()
- return goal.panel()+`<div id="goalDetails"><h2>Подробности</h2><details class="paper goalFold"><summary>Продвинутые задачи и ошибки</summary>${advanced.panel()}${recall.errors()}</details><details class="paper goalFold"><summary>Аналитика, журнал и диагностика</summary>${expedition.analytics()}${assessment.panel()}${journal.stats()}</details>${mentor.strip()}
+ return product.progress()+`<div id="goalDetails"><h2>Подробности</h2><details class="paper goalFold"><summary>Продвинутые задачи и ошибки</summary>${advanced.panel()}${recall.errors()}</details><details class="paper goalFold"><summary>Аналитика, журнал и диагностика</summary>${expedition.analytics()}${assessment.panel()}${journal.stats()}</details>${mentor.strip()}
  <details class="paper goalFold"><summary>Этапы и ошибки по маршруту</summary>
  ${list.filter(a=>a.parts.length===4&&(a.started||a===next)).map(a=>{
  const r=rows[(a.code[0]==='x'?6:0)+Number(a.code.slice(1))-1]
@@ -185,6 +186,7 @@ refreshHero()
 let [r,i]=location.hash.slice(1+prefix().length).split('/')
 campaign.banner()
 ;page=Math.max(0,routes.indexOf(r));id=/^[0-5]$/.test(i)?+i:0
+document.body.classList.toggle('world-today-page',r==='home'||!r)
 document.body.classList.toggle('world-focus',/^#(?:excel\/)?(?:lesson|practice|solo|review)\//.test(location.hash)||/^#(?:lab|pivot|project|advanced|recall)\//.test(location.hash))
 if(page===4&&!data[id].started)start(id)
 document.title=([1,3,4,9].includes(page)?lessons[id][0]:courseTitle())+' · Практикум'
@@ -192,15 +194,15 @@ document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}hom
 const nav=document.querySelector('#bar nav')
 const targets=['#home/0','#trainer/home','#progress/0','#hero/0']
 nav.innerHTML=names.map((n,j)=>'<a class="'+(j===world.navIndex()?'on':'')+'" href="'+targets[j]+'">'+icon([0,1,2,16][j])+n+'</a>').join('')
-if(recall.route()){page=15;coach.mount();journal.prepare();main.innerHTML=recall.show();desk.mount();cloudBox();scrollTo(0,0);return}
-if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";coach.mount();main.innerHTML=advanced.show();journal.mount();desk.mount();cloudBox();scrollTo(0,0);return}
-if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
-if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
-if(lab.route()){page=11;coach.mount();main.innerHTML=lab.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
-if(pivots.route()){page=10;coach.mount();main.innerHTML=pivots.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(recall.route()){page=15;journal.prepare();main.innerHTML=recall.show();coach.mount();product.mount();desk.mount();cloudBox();scrollTo(0,0);return}
+if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";main.innerHTML=advanced.show();coach.mount();journal.mount();product.mount();desk.mount();cloudBox();scrollTo(0,0);return}
+if(trainer.route()){page=13;journal.prepare();main.innerHTML=trainer.show();coach.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(capstone.route()){page=12;main.innerHTML=capstone.show();coach.mount();journal.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(lab.route()){page=11;main.innerHTML=lab.show();coach.mount();journal.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(pivots.route()){page=10;main.innerHTML=pivots.show();coach.mount();journal.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
 journal.prepare();main.innerHTML=[overview,submitSheet,report,recap,walkthrough,profile,shop,arena,duel,submitSheet][page]()
 if((page===1||page===9)&&scratchAnswers.has(answerKey())){document.getElementById('input').value=scratchAnswers.get(answerKey());draftChanged()}
-coach.mount();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0)}
+coach.mount();journal.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0)}
 if(location.hash.includes("access_token="))history.replaceState(null,"",location.pathname);async function navigate(){
  if(['#lab/0','#pivot/0'].includes(location.hash))history.replaceState(null,'','#home/0')
  preview=null

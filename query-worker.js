@@ -1,4 +1,4 @@
-importScripts('sql-wasm.js','sql-data.js?v=1')
+importScripts('sql-wasm.js','sql-data.js?v=2')
 self.onmessage=async({data:{i,query,reference,practice=false}})=>{
  try{
  const SQL=await initSqlJs({locateFile:()=> 'sql-wasm.wasm'})

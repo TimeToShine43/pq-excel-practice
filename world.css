@@ -315,3 +315,65 @@ h1,h2,h3{letter-spacing:-.035em;line-height:1.22}
 .world-portrait>img{inset:4%;width:92%;height:92%}
 .world-preset.selected .world-select-preset{background:var(--world-accent)!important;color:var(--world-accent-ink)!important}
 @media(max-width:760px){.world-portrait{height:340px}.world-preset-preview{height:175px}.world-companion-art{height:180px}}
+
+/* Learning World 2.2: one recommended sprint, evidence rather than mastery scores. */
+.world-today{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.28fr);gap:22px;padding:24px;margin:0 0 24px;border:1px solid var(--world-line);border-radius:16px;background:var(--world-card)}
+.world-today:not(:has(.today-repeat)){grid-template-columns:1fr}
+.world-today h1{font-size:clamp(28px,4vw,36px);margin:0 0 12px;color:var(--world-text)}
+.world-today h2{margin:8px 0;font-size:clamp(20px,3vw,26px);color:var(--world-text)}
+.today-meta,.today-actions,.today-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.today-meta span,.today-tags span{font-size:12px;padding:4px 8px;border-radius:6px;background:var(--world-soft);color:var(--world-text)}
+.today-main>p:not(.world-eyebrow){color:var(--world-muted);margin:8px 0 12px}
+.today-actions .primary{min-width:166px}
+.today-repeat{align-self:stretch;border-left:1px solid var(--world-line);padding:10px 0 10px 20px;display:grid;gap:8px;align-content:center;min-width:0}
+.today-repeat small{font-size:10px;letter-spacing:.07em;color:var(--world-muted);font-weight:700}
+.today-repeat p{margin:0;color:var(--world-muted)}
+.today-repeat a{color:var(--world-accent);font-weight:700}
+.world-map-heading{margin-top:20px;margin-bottom:14px}
+.world-map-heading h2{margin:0;font-size:22px}
+.product-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:24px;margin:0 0 16px}
+.product-progress h2{margin:0 0 8px;color:var(--world-text)}
+.product-progress progress{width:100%;height:13px;accent-color:var(--world-accent)}
+.product-progress p:not(.world-eyebrow){font-size:14px;color:var(--world-muted);margin:8px 0}
+.product-skills{padding:24px;margin:16px 0}
+.product-skills>h2{margin:0 0 8px}
+.product-skills>p,.skill-group p{font-size:13px;color:var(--world-muted)}
+.skill-group{border-top:1px solid var(--world-line);padding:10px 0}
+.skill-group>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.skill-group>summary::before{content:'›';font-size:20px;color:var(--world-accent)}
+.skill-group[open]>summary::before{transform:rotate(90deg)}
+.skill-group>summary>span:first-of-type{flex:1}
+.skill-group small,.skill-summary span{font-size:12px;color:var(--world-muted);display:block}
+.skill-summary{display:flex;gap:12px;flex-wrap:wrap;justify-content:end;text-align:right}
+.skill-evidence{display:grid;list-style:none;padding:0;margin:8px 0;gap:0}
+.skill-evidence li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px;border-top:1px solid var(--world-line)}
+.skill-evidence li b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.skill-evidence li a{font-size:12px;color:var(--world-accent);white-space:nowrap}
+.coach-bar .coach-files{display:flex;gap:8px;flex-wrap:wrap}
+body:not(.focused) .coach-bar:has(#switchView){display:flex;justify-content:flex-end}
+body:not(.focused) .coach-bar:has(#switchView)>strong,body:not(.focused) .coach-bar:has(#switchView)>.coach-files{display:none}
+.focused .coach-bar{display:flex;position:sticky;top:0;z-index:5;background:var(--canvas);padding:8px 0}
+.focused .guided .aim{display:block}
+.focused .guided .aim .prep{font-size:12px}
+.focused .coach-bar a{font-size:12px}
+.focused .focusNav{z-index:4}
+.where-command,.verified-visual{margin:7px 0;padding:9px 12px;border:1px solid var(--world-line);border-radius:8px;background:var(--world-card);font-size:13px}
+.verified-visual figure{margin:8px 0;display:grid;gap:6px}
+.verified-visual img,.verified-visual-dialog img{width:100%;height:auto;object-fit:contain}
+.verified-visual-dialog{width:min(96vw,1100px);max-height:92vh;overflow:auto;background:var(--world-card);color:var(--world-text)}
+.verified-visual-dialog img{display:block;margin:10px 0}
+.verified-visual-dialog figcaption{font-size:14px}
+@media(max-width:768px){.world-today,.product-progress{grid-template-columns:1fr;padding:16px;gap:12px}.today-repeat{border-left:0;border-top:1px solid var(--world-line);padding:12px 0 0}.product-skills{padding:16px}.skill-group>summary{align-items:flex-start}.skill-summary{display:grid;gap:2px}.coach-bar{gap:7px}.focused .coach-bar strong{width:100%}}
+@media(max-width:390px){.today-actions .btn{width:100%;min-width:0}.skill-group>summary{gap:6px}.skill-summary{max-width:95px}.skill-group small,.skill-summary span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.skill-group>summary::before,.coach-bar{transition:none!important}}
+@media print{.world-today,.coach-bar,.verified-visual [data-visual-zoom]{display:none!important}.verified-visual:not([open])>*:not(summary){display:block!important}}
+.world-today-page .gamebar .questBell{display:none}
+.world-today-page .gamebar{justify-content:space-between}
+.product-progress progress{appearance:none;border:0;border-radius:999px;overflow:hidden;background:var(--world-line)}
+.product-progress progress::-webkit-progress-bar{background:var(--world-line);border-radius:999px}
+.product-progress progress::-webkit-progress-value{background:var(--world-accent);border-radius:999px}
+.product-progress progress::-moz-progress-bar{background:var(--world-accent);border-radius:999px}
+@media(min-width:1000px){.world-today:not(:has(.today-repeat)) .today-main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}.world-today:not(:has(.today-repeat)) .today-main>*{grid-column:1}.world-today:not(:has(.today-repeat)) .today-actions{grid-column:2;grid-row:2/6;align-self:center;justify-content:flex-end}.world-today:not(:has(.today-repeat)) .today-main>p:not(.world-eyebrow){margin-bottom:0}}
+/* Short guidance still keeps the navigation aid when a learner choses
+   "Только ориентиры"; the fully independent option can hide it. */
+.guided[data-help="1"] .stepBody>.ribbonMap,.guided[data-help="1"] .stepBody>.where-command{display:block}

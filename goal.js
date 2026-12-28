@@ -58,7 +58,7 @@ const goal=(()=>{
   else v.goalDays.push([d,diff])
   mentor.write(v)
   const link=document.querySelector('#goalLive')
-  if(link)link.textContent='Цель · '+pct(total)+'  '+change(diff)
+  if(link)link.textContent='Прогресс'
  }
  function change(n){return (n>0?'+':'')+fmt(n)+' п. п.'}
  function daily(){

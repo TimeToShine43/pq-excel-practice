@@ -36,7 +36,7 @@ const extension=(()=>{
    }
    const q=f.querySelector('textarea').value.trim().replace(/;$/,'')
    if(!/^(select|with)\b/i.test(q)||q.includes(';'))return finish(false,'Введи один запрос SELECT или WITH.')
-   worker=new Worker('query-worker.js?v=56');f.querySelector('button').disabled=true
+   worker=new Worker('query-worker.js?v=57');f.querySelector('button').disabled=true
    timer=setTimeout(()=>finish(false,'Проверка заняла больше 10 секунд.'),10000)
    worker.onerror=()=>finish(false,'Проверка не запустилась.')
    worker.onmessage=({data})=>{finish(!data.issue,data.issue||'Итоги верны на двух наборах данных.');if(data.result)out.insertAdjacentHTML('beforeend',guide.table([data.result.columns,...data.result.values]))}

@@ -82,7 +82,7 @@ const lab=(()=>{
   output.innerHTML='';box.className=''
   if(!/^(select|with)\b/i.test(query)||query.includes(';')){box.textContent='Используй один запрос SELECT или WITH.';return}
   button.disabled=true;box.textContent='Проверяю…'
-  const worker=new Worker('query-worker.js?v=56')
+  const worker=new Worker('query-worker.js?v=57')
   const timer=setTimeout(()=>stop('Превышено время ожидания. Проверь соединение и условия запроса.'),10000)
   function stop(message){worker.terminate();clearTimeout(timer);button.disabled=false;if(message)box.textContent=message}
   worker.onerror=()=>stop('Не удалось запустить SQLite. Обнови страницу.')
@@ -94,35 +94,32 @@ const lab=(()=>{
   }
   worker.postMessage({i:i-dax.length,query})
  }
- const practiceState=new Map()
- const ps=i=>{const key=(user||'guest')+':'+i;if(!practiceState.has(key))practiceState.set(key,{attempts:0,hint:false,passed:false,first:false,independent:false});return practiceState.get(key)}
- const psText=r=>r.passed?(r.independent?'Подтверждено без подсказки'+(r.first?' с первой проверки.':' после исправления.'):'Подтверждено с подсказкой.'):(r.hint?'Подсказка открыта.':'Пока без подсказки.')
+ const ps=i=>transferProgress.read('sql',i),psText=transferProgress.status
  function transfer(i){
   if(i<dax.length)return learningTransfer.render('dax',i)
   const k=i-dax.length,a=sqlTransferCases[k],r=ps(k)
-  return `<details class="paper zone" id="sqlTransfer"><summary>Самостоятельный SQL · новая выгрузка${r.passed?' · ✓':''}</summary><h3>${esc(a[0])}</h3><p>${esc(a[1])}</p>${table({columns:['pdm','purpose','qty','base'],values:sqlTransferRows})}<details class="world-level" ontoggle="if(this.open)lab.transferHint(${k})"><summary>Подсказка по методу (учитывается)</summary><p>${esc(a[2])}</p></details><label for="transferQuery">Новый запрос, без исходного шаблона</label><textarea rows="7" id="transferQuery" spellcheck="false" placeholder="SELECT …"></textarea><div class="actions"><button type="button" class="btn primary" id="transferRun" onclick="lab.transferRun(${k})">Проверить самостоятельно</button></div><div id="transferSqlResult" role="status"></div><div id="transferSqlTable"></div><small id="transferSqlStatus">${psText(r)} Попыток: ${r.attempts}. Самопроверка в текущей вкладке; основной прогресс не меняется.</small></details>`
+  return `<details class="paper zone" id="sqlTransfer"><summary>Самостоятельный SQL · новая выгрузка${r.passed?' · ✓':''}</summary><h3>${esc(a[0])}</h3><p>${esc(a[1])}</p>${table({columns:['pdm','purpose','qty','base'],values:sqlTransferRows})}<details class="world-level" ontoggle="if(this.isConnected&&this.open)lab.transferHint(${k})"><summary onclick="if(!this.parentElement.open&&!lab.transferHint(${k}))event.preventDefault()">Подсказка по методу (учитывается)</summary><p>${esc(a[2])}</p></details><label for="transferQuery">Новый запрос, без исходного шаблона</label><textarea rows="7" id="transferQuery" spellcheck="false" placeholder="SELECT …"></textarea><div class="actions"><button type="button" class="btn primary" id="transferRun" onclick="lab.transferRun(${k})">Проверить самостоятельно</button></div><div id="transferSqlResult" role="status"></div><div id="transferSqlTable"></div><small id="transferSqlStatus">${esc(transferProgress.text(r))}</small></details>`
  }
- function transferHint(i){const r=ps(i);if(!r.passed)r.hint=true;transferHintUpdate(r)}
+ function transferHint(i){const r=transferProgress.hint('sql',i,1);if(r)transferHintUpdate(r);else{const n=document.getElementById('transferSqlStatus');if(n)n.textContent='Не удалось сохранить факт открытия помощи. Проверь хранилище.';const d=document.querySelector('#sqlTransfer details.world-level');if(d)d.open=false}return !!r}
  function transferRun(i){
   const area=document.getElementById('transferQuery'),box=document.getElementById('transferSqlResult'),button=document.getElementById('transferRun'),output=document.getElementById('transferSqlTable')
   if(!area||!box||!button)return
   const query=area.value.trim().replace(/;$/,'')
   if(!/^(select|with)\b/i.test(query)||query.includes(';')){box.textContent='Используй один запрос SELECT или WITH.';return}
-  button.disabled=true;box.textContent='Проверяю новую и контрольную выгрузки…';output.innerHTML=''
-  const worker=new Worker('query-worker.js?v=56'),timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
+  const owner=transferProgress.owner();button.disabled=true;box.textContent='Проверяю новую и контрольную выгрузки…';output.innerHTML=''
+  const worker=new Worker('query-worker.js?v=57'),timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
   function close(msg){worker.terminate();clearTimeout(timer);button.disabled=false;if(msg&&box.isConnected)box.textContent=msg}
   worker.onerror=()=>close('Не удалось запустить SQLite. Обнови страницу.')
   worker.onmessage=({data:{issue,result}})=>{
-   close();if(!box.isConnected)return
+   close();if(!box.isConnected||transferProgress.owner()!==owner)return
    if(issue?.includes('wasm')){box.textContent='Не удалось загрузить SQLite.';return}
-   const r=ps(i);r.attempts++
-   if(!issue&&!r.passed){r.passed=true;r.first=r.attempts===1;r.independent=!r.hint}
+   const r=transferProgress.submit('sql',i,issue?0:100,!issue,owner);if(!r){box.className='warn';box.textContent='Запрос проверен, но сохранить отметку не удалось. Освободи место в браузере и повтори проверку.';return}
    box.className=issue?'warn':'check';box.textContent=issue||'Верно на обеих новых выгрузках. '+psText(r)
    if(result)output.innerHTML=table(result)
    transferHintUpdate(r)
   }
   worker.postMessage({i,query,practice:true})
  }
- function transferHintUpdate(r){const node=document.getElementById('transferSqlStatus');if(node)node.textContent=psText(r)+' Попыток: '+r.attempts+'. Самопроверка в текущей вкладке; основной прогресс не меняется.'}
+ function transferHintUpdate(r){const node=document.getElementById('transferSqlStatus');if(node){node.textContent=transferProgress.text(r);const summary=document.querySelector('#sqlTransfer > summary');if(summary)summary.textContent='Самостоятельный SQL · новая выгрузка'+(r.passed?' · ✓':'')}}
  return {cases:[...dax,...sqlCases],read,count,route,show,normalize,mini,daxCheck,run,template,transferRun,transferHint}
 })()

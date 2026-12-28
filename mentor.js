@@ -29,11 +29,11 @@ const mentor=(()=>{
   valid(Array.isArray(advanced)&&advanced.length===44&&advanced.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],1)&&int(r[1])&&int(r[2],1)&&(r[3]===-1||int(r[3],100))&&int(r[4],1e6))&&int(aura,6))
   const recall=v.recall??Array.from({length:44},()=>[0,0,0,0,-1])
   valid(Array.isArray(recall)&&recall.length===44&&recall.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],5)&&int(r[1],1e6)&&int(r[2])&&int(r[3])&&(r[4]===-1||int(r[4],100))))
-  return {world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  return {transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
-  try{localStorage.setItem(key(),JSON.stringify(normalize(v)));if(!user)portable.touch();return true}
+  try{localStorage.setItem(key(),JSON.stringify(normalize(v)));if(!user)try{portable.touch()}catch{}return true}
   catch{const msg=document.getElementById('trainerStatus');if(msg)msg.textContent='Не удалось записать прогресс. Проверь доступ к хранилищу браузера.';return false}
  }
  const idx=()=>id+(excel?6:0)
@@ -83,12 +83,8 @@ const mentor=(()=>{
   return academy.overview()+recall.panel()+`<section class="paper zone"><h2>План повторений</h2><p>После верного ответа возвращайся через 1, 3, 7, 14 и 30 дней. После ошибки вопрос вернётся завтра. Пропуски не отнимают награды.</p>${q.length?q.map(a=>`<a class="scheduleRow" href="${url(a.i,'review')}"><span>${titles()[a.i]}</span><b>${a.due<=today()?'Повторить':dayText(a.due)}</b></a>`).join(''):'<a href="#review/0">Ответить на первый вопрос →</a>'}</section>`
  }
  function skills(){
-  const {topics,v}=plan()
-  const grouped=[['Проверки по ходу маршрута',topics.slice().sort((a,b)=>campaign.position(url(a.i,'lesson'))-campaign.position(url(b.i,'lesson')))]]
-  return academy.overview()+assessment.panel()+`<section class="paper zone"><h2>Карта навыков</h2><p>Баллы отражают выполненные задания внутри практикума. Они не оценивают квалификацию для трудоустройства.</p><details><summary>Как считаются баллы</summary><p>30 за проверенную таблицу, 30 за самостоятельную работу, 15 за решение без подсказки, 10 за вопрос и до 15 за повторения в разные дни. Ошибки и время показаны отдельно.</p></details>
-  ${grouped.map(([name,group])=>`<h3>${name}</h3>${group.map(t=>`<a class="skillLine" href="${url(t.i,!t.x.verified?'lesson':!t.x.transfer?'solo':'review')}"><span>${titles()[t.i]}<small>Ошибок — ${t.errors}${t.time?' · последняя работа '+Math.floor(t.time/60)+' мин '+t.time%60+' с':''}${t.x.transfer?t.x.independent?' · без подсказки':' · с подсказкой':''}</small></span><progress max="100" value="${t.score}"></progress><b>${t.score}%</b></a>`).join('')}`).join('')}
-  <a href="#home/0">К маршруту →</a></section>
-  <section class="paper zone"><h2>История вариантов</h2><p>Хранятся последние 100 решений. Точность — доля совпавших строк при первой проверке с учётом лишних строк.</p>${v.history.map(h=>`<div class="scheduleRow"><span>${assignments.jobs[h.kind][0]} · № ${h.seed} · ${dayText(h.date)}<small>${factory.sizes[h.level]} строк · неудачных попыток — ${h.misses} · ${h.hint?'с подсказкой':'без подсказки'}</small></span><b>${h.first}% · ${clock(h.seconds)}</b></div>`).join('')||'<a href="#trainer/run">Решить первый вариант →</a>'}</section>`
+  const v=read()
+  return product.groupPanel()+`<details class="paper zone"><summary>История вариантов</summary><p>Хранятся последние 100 решений. Точность — доля совпавших строк при первой проверке с учётом лишних строк.</p>${v.history.map(h=>`<div class="scheduleRow"><span>${assignments.jobs[h.kind][0]} · № ${h.seed} · ${dayText(h.date)}<small>${factory.sizes[h.level]} строк · неудачных попыток — ${h.misses} · ${h.hint?'с подсказкой':'без подсказки'}</small></span><b>${h.first}% · ${clock(h.seconds)}</b></div>`).join('')||'<a href="#trainer/run">Решить первый вариант →</a>'}</details>`
  }
  function clock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
  const week=()=>Math.floor((today()+3)/7)

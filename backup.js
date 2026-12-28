@@ -55,15 +55,21 @@ const portable=(()=>{
  }
  function stats(v){
   const all=[...v.pq,...v.xl],n=k=>all.filter(x=>x[k]).length,wins=n('verified'),quiz=n('quiz'),xp=wins*100+quiz*20+campaign.bonus(all,v.pivot,v.labs,v.project)
-  return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Продвинутые задачи':v.mentor.advanced.filter(r=>r[0]).length,'Закреплённые темы':v.mentor.recall.filter(r=>r[0]>0).length,'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
+  return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Доп. самостоятельные упражнения':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess!==null).length,'Без помощи в доп. упражнениях':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess==='independent').length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Продвинутые задачи':v.mentor.advanced.filter(r=>r[0]).length,'Закреплённые темы':v.mentor.recall.filter(r=>r[0]>0).length,'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
  }
  function apply(old,v){
   check(!user&&JSON.stringify(guest())===JSON.stringify(old))
   const before=keys.map(k=>localStorage.getItem(k))
   const values=[JSON.stringify(v.pq),JSON.stringify(v.xl),JSON.stringify({gear:v.gear,pending:false}),JSON.stringify(v.ledger),v.theme,now(),JSON.stringify(v.pivot),JSON.stringify(v.journal),JSON.stringify(v.labs),JSON.stringify(v.project),JSON.stringify(v.mentor)]
-  localStorage.setItem(previous,JSON.stringify(old))
-  try{keys.forEach((k,i)=>localStorage.setItem(k,values[i]))}
-  catch(e){keys.forEach((k,i)=>before[i]===null?localStorage.removeItem(k):localStorage.setItem(k,before[i]));throw e}
+  // Fit shrinking values first. Each setItem is atomic; reverse successful writes
+  // on quota failure, including the previous-copy key. Unrelated/private art keys
+  // are not modified. Restore the exact previous bytes, not re-serialized state.
+  const updates=keys.map((k,i)=>({k,old:before[i],next:values[i]}))
+  updates.push({k:previous,old:localStorage.getItem(previous),next:JSON.stringify(old)})
+  updates.sort((a,b)=>(a.next.length-(a.old?.length??-a.k.length))-(b.next.length-(b.old?.length??-b.k.length)))
+  const written=[]
+  try{for(const r of updates){if(r.old===r.next)continue;localStorage.setItem(r.k,r.next);written.push(r)}}
+  catch(e){for(const r of written.reverse())r.old===null?localStorage.removeItem(r.k):localStorage.setItem(r.k,r.old);throw e}
   try{sessionStorage.setItem('practice.imported','1')}catch{}
   location.reload()
  }
@@ -72,6 +78,7 @@ const portable=(()=>{
   try{
    if(file)check(file.size<=262144)
    const raw=JSON.parse(file?await file.text():localStorage.getItem(previous))
+   check(!user)
    const old=guest(),legacy=raw?.pq===1&&raw.version===undefined&&raw.format===undefined
    const v=legacy?{...old,pq:course(raw.data,pqLessons,true)}:parse({...raw,mentor:raw.mentor===undefined?old.mentor:raw.mentor,project:raw.project===undefined?old.project:raw.project,labs:raw.labs===undefined?old.labs:raw.labs,journal:raw.journal===undefined?old.journal:raw.journal,pivot:raw.pivot===undefined?old.pivot:raw.pivot})
    const a=stats(old),b=stats(v)
@@ -85,7 +92,7 @@ const portable=(()=>{
    <div class="actions"><button class="btn" autofocus>Отмена</button><button class="btn primary">${file?'Заменить прогресс':'Восстановить'}</button></div>`
    document.body.append(d);d.onclose=()=>d.remove()
    d.querySelector('button').onclick=()=>d.close()
-   d.querySelector('.primary').onclick=()=>{d.close();try{apply(old,v)}catch{say('Замена прервана. Обнови страницу и проверь свободное место в браузере.')}}
+   d.querySelector('.primary').onclick=()=>{d.close();try{apply(old,v)}catch{say('Замена прервана. Предыдущий прогресс сохранён. Проверь свободное место в браузере.')}}
    say('');d.showModal()
   }catch{say('Не удалось прочитать копию. Выбери JSON практикума до 256 КБ поддерживаемой версии. Прогресс не изменён.')}
  }
@@ -96,8 +103,8 @@ const portable=(()=>{
    if(sessionStorage.getItem('practice.imported')){msg='Прогресс восстановлен.';sessionStorage.removeItem('practice.imported')}
   }catch{msg='Хранилище браузера недоступно.'}
   return `<section class="paper copyBox"><div class="flex"><h2>Перенос прогресса</h2><small>${user?'Аккаунт':saved?'Сохранено на этом ПК · '+date(saved):'В этом браузере'}</small></div>
-  <p>Один файл для Excel, Power Query, сводных, DAX, SQL, проекта, маршрута и героя. В копию входят отмеченные шаги, продвинутые задачи, повторения, ошибки и награды. Рабочие таблицы и тексты ответов остаются за её пределами.</p>
-  <small>${user?'Сводные, DAX, SQL, проект, маршрут и таймер берутся с этого устройства. Для импорта выйди из аккаунта. Облачные данные останутся без изменений.':'Скачай копию и выбери её на другом ПК. Перед очисткой браузера сохрани свежий файл.'}</small>
+  <p>Один файл для Excel, Power Query, сводных, DAX, SQL, проекта, маршрута и героя. В копию входят отмеченные шаги, продвинутые и дополнительные самостоятельные задачи, повторения, ошибки и награды. Личные изображения не входят в копию. Рабочие таблицы и тексты ответов остаются за её пределами.</p>
+  <small>${user?'Через аккаунт синхронизируются базовые Excel и Power Query. Сводные, DAX, SQL, проекты, продвинутые и дополнительные задания, герой, повторения и таймер берутся из этого браузера для текущего аккаунта. Для импорта выйди из аккаунта: он восстановит гостевой профиль, не облачные данные.':'В гостевом режиме прогресс хранится только здесь. Скачай копию и импортируй её в гостевой профиль другого ПК. Перед очисткой браузера сохрани свежий файл. Личный арт устанавливается отдельным набором.'}</small>
   <div class="actions"><button class="btn primary" onclick="portable.download()">Скачать JSON</button>
   ${user?'':'<input type="file" id="copyFile" hidden accept=".json,application/json" onchange="if(this.files.length)portable.preview(this.files[0]);this.value=\'\'"><button class="btn" onclick="document.getElementById(\'copyFile\').click()">Импортировать</button>'+(undo?'<button class="btn" onclick="portable.preview()">Вернуть предыдущую копию</button>':'')}</div><div role="status" id="copyStatus">${msg}</div></section>`
  }

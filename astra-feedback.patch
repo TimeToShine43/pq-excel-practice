@@ -1,0 +1,12 @@
+--- a/guide.js
++++ b/guide.js
+@@ -99,7 +99,8 @@
+   const v=auditTable(document.getElementById('input').value,a.table,a.key,col)
+   if(!v.problem&&!v.ok){
+    const prev=f.textContent
+-   f.textContent=v.msg+' '+v.advice
++   const tip=page===9?'':workbookAdvice((excel?'excel:':'pq:')+id,v)
++   f.textContent=v.msg+' '+(tip||v.advice)
+    const d=document.createElement('details');d.innerHTML='<summary>Подробный разбор</summary><p></p>';d.querySelector('p').textContent=prev
+    f.append(d)
+   }
