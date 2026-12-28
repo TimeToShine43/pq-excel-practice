@@ -142,7 +142,7 @@ function recap(){
 }
 function report(){
  const {list,next}=campaign.state(),rows=mentor.courses()
- return goal.panel()+advanced.panel()+`${expedition.analytics()}${assessment.panel()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
+ return goal.panel()+advanced.panel()+recall.errors()+`${expedition.analytics()}${assessment.panel()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
  <details class="paper goalFold"><summary>Этапы и ошибки по маршруту</summary>
  ${list.filter(a=>a.parts.length===4&&(a.started||a===next)).map(a=>{
  const r=rows[(a.code[0]==='x'?6:0)+Number(a.code.slice(1))-1]
@@ -190,7 +190,8 @@ document.title=([1,3,4,9].includes(page)?lessons[id][0]:courseTitle())+' · Пр
 document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg>Практикум</a><nav></nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
 const nav=document.querySelector('#bar nav')
 const targets=['#home/0','#trainer/home','#progress/0','#trainer/repeat']
-nav.innerHTML=names.map((n,j)=>'<a class="'+(j===(page===2?2:page===3||location.hash==='#trainer/repeat'?3:trainer.route()?1:0)?'on':'')+'" href="'+targets[j]+'">'+icon(j)+n+'</a>').join('')
+nav.innerHTML=names.map((n,j)=>'<a class="'+(j===(page===2?2:page===3||location.hash==='#trainer/repeat'||recall.route()?3:trainer.route()?1:0)?'on':'')+'" href="'+targets[j]+'">'+icon(j)+n+'</a>').join('')
+if(recall.route()){page=15;coach.mount();journal.prepare();main.innerHTML=recall.show();desk.mount();cloudBox();scrollTo(0,0);return}
 if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";coach.mount();main.innerHTML=advanced.show();journal.mount();desk.mount();cloudBox();scrollTo(0,0);return}
 if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
 if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}

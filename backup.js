@@ -55,7 +55,7 @@ const portable=(()=>{
  }
  function stats(v){
   const all=[...v.pq,...v.xl],n=k=>all.filter(x=>x[k]).length,wins=n('verified'),quiz=n('quiz'),xp=wins*100+quiz*20+campaign.bonus(all,v.pivot,v.labs,v.project)
-  return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
+  return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Продвинутые задачи':v.mentor.advanced.filter(r=>r[0]).length,'Закреплённые темы':v.mentor.recall.filter(r=>r[0]>0).length,'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
  }
  function apply(old,v){
   check(!user&&JSON.stringify(guest())===JSON.stringify(old))
@@ -96,7 +96,7 @@ const portable=(()=>{
    if(sessionStorage.getItem('practice.imported')){msg='Прогресс восстановлен.';sessionStorage.removeItem('practice.imported')}
   }catch{msg='Хранилище браузера недоступно.'}
   return `<section class="paper copyBox"><div class="flex"><h2>Перенос прогресса</h2><small>${user?'Аккаунт':saved?'Сохранено на этом ПК · '+date(saved):'В этом браузере'}</small></div>
-  <p>Один файл для Excel, Power Query, сводных, DAX, SQL, проекта, маршрута и героя. В копию входят отмеченные шаги, ошибки и награды. Рабочие таблицы и тексты ответов остаются за её пределами.</p>
+  <p>Один файл для Excel, Power Query, сводных, DAX, SQL, проекта, маршрута и героя. В копию входят отмеченные шаги, продвинутые задачи, повторения, ошибки и награды. Рабочие таблицы и тексты ответов остаются за её пределами.</p>
   <small>${user?'Сводные, DAX, SQL, проект, маршрут и таймер берутся с этого устройства. Для импорта выйди из аккаунта. Облачные данные останутся без изменений.':'Скачай копию и выбери её на другом ПК. Перед очисткой браузера сохрани свежий файл.'}</small>
   <div class="actions"><button class="btn primary" onclick="portable.download()">Скачать JSON</button>
   ${user?'':'<input type="file" id="copyFile" hidden accept=".json,application/json" onchange="if(this.files.length)portable.preview(this.files[0]);this.value=\'\'"><button class="btn" onclick="document.getElementById(\'copyFile\').click()">Импортировать</button>'+(undo?'<button class="btn" onclick="portable.preview()">Вернуть предыдущую копию</button>':'')}</div><div role="status" id="copyStatus">${msg}</div></section>`

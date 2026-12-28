@@ -27,7 +27,9 @@ const mentor=(()=>{
   valid(Array.isArray(assess)&&assess.length===24&&assess.every(r=>r&&int(r.attempts)&&[r.first,r.latest].every(x=>x===null||int(x,100))&&int(r.day,1e6)&&Array.isArray(r.errors)&&r.errors.length===5&&r.errors.every(x=>int(x))&&Array.isArray(r.open)&&r.open.length<=5&&r.open.every(x=>int(x,4))&&typeof r.method==='boolean'))
   const advanced=v.advanced??Array.from({length:44},()=>[0,0,0,-1,0]),aura=v.aura??0
   valid(Array.isArray(advanced)&&advanced.length===44&&advanced.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],1)&&int(r[1])&&int(r[2],1)&&(r[3]===-1||int(r[3],100))&&int(r[4],1e6))&&int(aura,6))
-  return {advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  const recall=v.recall??Array.from({length:44},()=>[0,0,0,0,-1])
+  valid(Array.isArray(recall)&&recall.length===44&&recall.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],5)&&int(r[1],1e6)&&int(r[2])&&int(r[3])&&(r[4]===-1||int(r[4],100))))
+  return {recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
@@ -78,7 +80,7 @@ const mentor=(()=>{
  }
  function schedule(){
   const {topics}=plan(),q=topics.filter(a=>a.due).sort((a,b)=>a.due-b.due)
-  return academy.overview()+`<section class="paper zone"><h2>План повторений</h2><p>После верного ответа возвращайся через 1, 3, 7, 14 и 30 дней. После ошибки вопрос вернётся завтра. Пропуски не отнимают награды.</p>${q.length?q.map(a=>`<a class="scheduleRow" href="${url(a.i,'review')}"><span>${titles()[a.i]}</span><b>${a.due<=today()?'Повторить':dayText(a.due)}</b></a>`).join(''):'<a href="#review/0">Ответить на первый вопрос →</a>'}</section>`
+  return academy.overview()+recall.panel()+`<section class="paper zone"><h2>План повторений</h2><p>После верного ответа возвращайся через 1, 3, 7, 14 и 30 дней. После ошибки вопрос вернётся завтра. Пропуски не отнимают награды.</p>${q.length?q.map(a=>`<a class="scheduleRow" href="${url(a.i,'review')}"><span>${titles()[a.i]}</span><b>${a.due<=today()?'Повторить':dayText(a.due)}</b></a>`).join(''):'<a href="#review/0">Ответить на первый вопрос →</a>'}</section>`
  }
  function skills(){
   const {topics,v}=plan()

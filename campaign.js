@@ -78,7 +78,7 @@ const campaign=(()=>{
    const batch=list.filter(t=>t.ch===k),won=batch.filter(t=>t.done).length
    return `<details class="paper" ${k===ch?'open':''}><summary><span>Глава ${k+1}</span><strong>${name}</strong><b>${won} / ${batch.length}</b></summary>${batch.map(t=>row(t,a)).join('')}${won===batch.length?'<button class="btn" onclick="expedition.duel('+k+')">Испытание главы · получить титул →</button>':''}<div class="chapterPrize">${won===batch.length?'✓ Открыт':'Награда за главу'} · фон «${skin}»</div></details>`
   }).join('')}</div>
-  ${advanced.routePanel()}${expedition.panel()}${mentor.strip()}<div class="flex footgame"><a href="#hero/0">Мой герой</a><a href="#shop/0">Лавка</a><a href="#arena/0">Арена</a></div>`
+  ${recall.nudge()}${advanced.routePanel()}${expedition.panel()}${mentor.strip()}<div class="flex footgame"><a href="#hero/0">Мой герой</a><a href="#shop/0">Лавка</a><a href="#arena/0">Арена</a></div>`
  }
  const seenKey=()=> 'quest.seen:'+(user||'guest')
  const token=a=>a?a.code:'end'
