@@ -105,7 +105,7 @@ const world=(()=>{
   const ownedCount=companions.filter(a=>st.quiz>=a[3]).length
   const presetCount=presets.filter(x=>st.wins>=x.gate).length
   const art=(p&&asset('outfit-'+choice))||((choice===0||choice===-1)?asset('hero'):null)
-  return '<section class="world-character" id="worldCharacter"><div class="world-page-head"><div><p class="world-eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</p><h1>Твой персонаж</h1><p>Выбирай оформление по мере освоения реальных навыков.</p></div><span class="world-tag">Уровень '+(st.level+1)+' · '+st.xp+' XP</span></div><div class="world-character-grid"><section class="world-card current"><div class="world-portrait">'+hero('large')+'</div><h2>Твой герой</h2><p class="world-hero-current">'+(p?esc(p.name):'Ручная сборка')+' · '+(art?'Личный арт':'Схематичный предпросмотр')+'</p><p>Карта и профиль используют выбранный комплект. Личные изображения сохраняются только в этом браузере, не отправляются в облако и не входят в JSON прогресса.</p><details class="world-legacy-art"><summary>Универсальный арт героя (старый вариант)</summary><p>Используется для стартового образа и ручной сборки, если нет отдельного арта комплекта.</p><label class="world-upload">Загрузить универсальный 2D-образ<input type="file" accept="image/png,image/jpeg,image/webp" onchange="world.loadArt(this,&quot;hero&quot;)"></label><button class="btn" onclick="world.removeArt(&quot;hero&quot;)">Сбросить изображение</button></details><div role="status" id="worldArtStatus">'+esc(artStatus)+'</div></section><section class="world-card"><h2>Гардероб · '+presetCount+' / '+presets.length+' открыто</h2><p>Реальные комплекты из твоего lookbook и стартовый образ. За проверенные таблицы открываются новые комплекты. Собственный рисованный арт можно загрузить отдельно для каждого.</p><div class="world-preset-grid">'+presets.map((x,i)=>outfitCard(x,i,st,choice)).join('')+'</div>'+manualWardrobe(st,v,choice)+'</section></div><section class="world-card world-collection"><div class="world-collection-head"><div><h2>Спутницы</h2><p>Коллекция · '+ownedCount+' из 5 открыто. Только в коллекции, на карту не выводятся.</p></div>'+badge('Награды за повторение')+'</div><div class="world-companions">'+companions.map(([name,source,rarity,gate,color],i)=>{
+  return '<section class="world-character" id="worldCharacter"><div class="world-page-head"><div><p class="world-eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</p><h1>Твой персонаж</h1><p>Выбирай оформление по мере освоения реальных навыков.</p></div><span class="world-tag">Уровень '+(st.level+1)+' · '+st.xp+' XP</span></div><div class="world-character-grid"><section class="world-card current"><div class="world-portrait">'+hero('large')+'</div><h2>Твой герой</h2><p class="world-hero-current">'+(p?esc(p.name):'Ручная сборка')+' · '+(art?'Личный арт':'Схематичный предпросмотр')+'</p><p>Карта и профиль используют выбранный комплект. Личные изображения сохраняются только в этом браузере, не отправляются в облако и не входят в JSON прогресса.</p><div class="world-art-pack"><h3>Личный набор изображений</h3><p>Один JSON-файл устанавливает все 6 образов и 5 портретов спутниц. Заменяются только эти изображения; выбор, открытия и прогресс не меняются.</p><label class="world-upload world-pack-upload">Установить набор изображений<input id="worldArtPackInput" type="file" accept=".json,application/json" aria-label="Установить личный набор изображений" onchange="world.loadArtPack(this)"></label><small>До 3,8 МБ · только в текущем браузере и аккаунте.</small></div><details class="world-legacy-art"><summary>Универсальный арт героя (старый вариант)</summary><p>Используется для стартового образа и ручной сборки, если нет отдельного арта комплекта.</p><label class="world-upload">Загрузить универсальный 2D-образ<input type="file" accept="image/png,image/jpeg,image/webp" onchange="world.loadArt(this,&quot;hero&quot;)"></label><button class="btn" onclick="world.removeArt(&quot;hero&quot;)">Сбросить изображение</button></details><div role="status" aria-live="polite" id="worldArtStatus">'+esc(artStatus)+'</div></section><section class="world-card"><h2>Гардероб · '+presetCount+' / '+presets.length+' открыто</h2><p>Реальные комплекты из твоего lookbook и стартовый образ. За проверенные таблицы открываются новые комплекты. Собственный рисованный арт можно загрузить отдельно для каждого.</p><div class="world-preset-grid">'+presets.map((x,i)=>outfitCard(x,i,st,choice)).join('')+'</div>'+manualWardrobe(st,v,choice)+'</section></div><section class="world-card world-collection"><div class="world-collection-head"><div><h2>Спутницы</h2><p>Коллекция · '+ownedCount+' из 5 открыто. Только в коллекции, на карту не выводятся.</p></div>'+badge('Награды за повторение')+'</div><div class="world-companions">'+companions.map(([name,source,rarity,gate,color],i)=>{
     const art=asset('companion-'+i),open=st.quiz>=gate
     return '<article class="world-companion '+(!open?'locked':'')+'"><div class="world-companion-art" style="--companion:'+color+'">'+(art?'<img src="'+art+'" alt="'+esc(name)+'">':'<span>'+esc(name[0])+'</span>')+'</div><small>'+esc(rarity)+'</small><h3>'+esc(name)+'</h3><p>'+esc(source)+'</p><p class="world-unlock">'+(open?'Открыто':'Повторения: '+st.quiz+' / '+gate)+'</p><button class="btn" '+(open?'onclick="world.chooseCompanion('+i+')"':'disabled')+' aria-pressed="'+(v.companion===i&&open)+'">'+(v.companion===i&&open?'Выбрана':open?'Выбрать':'Закрыто')+'</button><label class="world-upload">Добавить арт<input type="file" accept="image/png,image/jpeg,image/webp" onchange="world.loadArt(this,\'companion-'+i+'\')"></label></article>'
    }).join('')+'</div></section></section>'
@@ -147,6 +147,23 @@ const world=(()=>{
    img.src=reader.result
   }
   reader.readAsDataURL(file)
+ }
+ let packLoading=false
+ async function loadArtPack(input){
+  if(packLoading)return
+  const file=input.files?.[0]
+  if(!file)return
+  const scope=assetKey('hero')
+  function status(msg){if(scope!==assetKey('hero'))return;artStatus=msg;const box=document.getElementById('worldArtStatus');if(box)box.textContent=msg}
+  packLoading=true;input.disabled=true;status('Проверяю набор изображений…')
+  try{
+   const assets=await worldArtPack.validate(file)
+   if(scope!==assetKey('hero'))return
+   worldArtPack.apply(assets,assetKey)
+   status('Готово: установлено 6 образов и 5 портретов. Всё хранится только в этом браузере.')
+   refreshCollection()
+  }catch(e){status(e.message||'Не удалось установить набор.')}
+  finally{packLoading=false;input.disabled=false;input.value=''}
  }
  function removeArt(kind){if(!validKind(kind))return;try{localStorage.removeItem(assetKey(kind));artStatus='Локальное изображение удалено.';refreshCollection()}catch{}}
  function navIndex(){
@@ -201,5 +218,5 @@ const world=(()=>{
  function sqlHints(template,explanation,solution){
   return '<div class="world-hints"><details class="world-level"><summary><span>1</span> Объяснение</summary><p>Определи поля результата и нужный порядок: FROM — источник; WHERE — фильтр строк; GROUP BY — группы; HAVING — фильтр групп. JOIN связывает таблицы по ключам. Применяй только необходимые части.</p></details><details class="world-level"><summary><span>2</span> Как заполнить шаблон</summary><p>'+esc(explanation)+'</p></details><details class="world-level"><summary><span>3</span> Готовый запрос</summary><pre><code>'+esc(solution)+'</code></pre></details></div>'
  }
- return {home,selectDistrict,practice,collection,normalize,wear,wearPreset,useManual,chooseCompanion,loadArt,removeArt,hero,navIndex,lessonHints,formulaHint,sqlHints,argumentsOf}
+ return {home,selectDistrict,practice,collection,normalize,wear,wearPreset,useManual,chooseCompanion,loadArt,loadArtPack,removeArt,hero,navIndex,lessonHints,formulaHint,sqlHints,argumentsOf}
 })()
