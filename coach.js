@@ -17,7 +17,7 @@ let single=false,pos=0
 try{single=localStorage.getItem('practice.focus')==='1'}catch{}
 function help(){const [title,tip]=traps[id+(excel?6:0)];return `<details class="why aid"><summary>Если возникла ошибка</summary><b>${title}</b><p>${tip}</p></details>`}
 function isStep(){return page===4&&!!document.querySelector('.guided .steps')}
-function eligible(){return !!document.querySelector('.workspace')&&([1,4,9,10,11,12,14].includes(page))}
+function eligible(){return !!document.querySelector('.workspace')&&([1,4,9,10,11,12,14,16].includes(page))}
 const attr=v=>guide.escape(v).replaceAll('"','&quot;').replaceAll("'",'&#39;')
 function visuals(step){
  // Optional verified source from Astra, with preserved original route/lesson IDs.
