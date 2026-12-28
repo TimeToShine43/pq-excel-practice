@@ -73,20 +73,16 @@ const pivots=(()=>{
  return {route,show,grade,read,normalize,mini,count}
 })()
 
-// Optional, independent table checks after the original lesson. Session-only:
-// deliberately no change to the shared save/backup schema. Corrected submissions
-// never revoke an already confirmed result.
+// Optional independent table checks share the durable transferPractice records.
 const learningTransfer=(()=>{
- const records=new Map(),e=s=>guide.escape(s)
- const key=(kind,i)=>[user||'guest',kind,i].join(':')
- function read(kind,i){const k=key(kind,i);if(!records.has(k))records.set(k,{attempts:0,hint:false,passed:false,first:null,independent:false});return records.get(k)}
+ const e=s=>guide.escape(s),read=(kind,i)=>transferProgress.read(kind,i)
  const get=(kind,i)=>transferCases[kind]?.[i]
  const domId=(kind,i)=>'transfer-'+kind+'-'+i
- function status(r){return r.passed?(r.independent?'Подтверждено без подсказки'+(r.first===100?' с первой проверки.':' после исправления.'):'Подтверждено с подсказкой.'):(r.hint?'Подсказка открыта.':'Попробуй без подсказки.')}
+ const status=transferProgress.status
  function render(kind,i){
   const c=get(kind,i);if(!c)return ''
   const r=read(kind,i),id=domId(kind,i),method=kind==='dax'?'Если Power Pivot недоступен в твоей редакции Excel 2016, вычисли тот же показатель обычной сводной/Power Query. Это подтвердит расчёт, но не владение DAX.':'Проверяется итоговая таблица, не сама конструкция сводной, её срезы, фильтры, форматирование или обновление.'
-  return '<details class="paper zone transferLesson" id="'+id+'"><summary>Самостоятельная задача · новые данные'+(r.passed?' · ✓':'')+'</summary><p>'+e(c.task)+'</p><p><small>Другая выгрузка. Результат исходного примера здесь не подойдёт. '+e(method)+'</small></p><button class="btn" type="button" onclick="learningTransfer.download(\''+kind+'\','+i+')">Скачать новую книгу XLSX</button><details class="world-level" ontoggle="if(this.open)learningTransfer.hint(\''+kind+'\','+i+')"><summary>Подсказка по методу (учитывается)</summary><p>'+e(c.hint)+'</p></details><p><b>Заголовки для сдачи</b></p>'+guide.table([c.table[0]])+'<label for="'+id+'-input">Таблица с заголовками, без общего итога</label><textarea id="'+id+'-input" rows="6" spellcheck="false" placeholder="Вставь результат из Excel"></textarea>'+book.field(id+'-input')+'<div class="actions"><button type="button" class="btn primary" onclick="learningTransfer.grade(\''+kind+'\','+i+')">Проверить самостоятельно</button></div><div id="'+id+'-feedback" role="status"></div><small id="'+id+'-status">'+e(status(r))+' • Попыток: '+r.attempts+'. Самопроверка в текущей вкладке; основной прогресс не меняется.</small></details>'
+  return '<details class="paper zone transferLesson" id="'+id+'"><summary>Самостоятельная задача · новые данные'+(r.passed?' · ✓':'')+'</summary><p>'+e(c.task)+'</p><p><small>Другая выгрузка. Результат исходного примера здесь не подойдёт. '+e(method)+'</small></p><button class="btn" type="button" onclick="learningTransfer.download(\''+kind+'\','+i+')">Скачать новую книгу XLSX</button><details class="world-level" ontoggle="if(this.isConnected&&this.open)learningTransfer.hint(\''+kind+'\','+i+')"><summary onclick="if(!this.parentElement.open&&!learningTransfer.hint(\''+kind+'\','+i+'))event.preventDefault()">Подсказка по методу (учитывается)</summary><p>'+e(c.hint)+'</p></details><p><b>Заголовки для сдачи</b></p>'+guide.table([c.table[0]])+'<label for="'+id+'-input">Таблица с заголовками, без общего итога</label><textarea id="'+id+'-input" rows="6" spellcheck="false" placeholder="Вставь результат из Excel"></textarea>'+book.field(id+'-input')+'<div class="actions"><button type="button" class="btn primary" onclick="learningTransfer.grade(\''+kind+'\','+i+')">Проверить самостоятельно</button></div><div id="'+id+'-feedback" role="status"></div><small id="'+id+'-status">'+e(transferProgress.text(r))+'</small></details>'
  }
  function download(kind,i){
   const c=get(kind,i);if(!c)return
@@ -94,16 +90,15 @@ const learningTransfer=(()=>{
   a.href=url;a.download='Solo_'+kind+'_'+(i+1)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
  }
  function update(kind,i,r){
-  const node=document.getElementById(domId(kind,i)+'-status');if(node)node.textContent=status(r)+' • Попыток: '+r.attempts+'. Самопроверка в текущей вкладке; основной прогресс не меняется.'
+  const node=document.getElementById(domId(kind,i)+'-status');if(node){node.textContent=transferProgress.text(r);const summary=node.closest('details.transferLesson')?.querySelector(':scope > summary');if(summary)summary.textContent='Самостоятельная задача · новые данные'+(r.passed?' · ✓':'')}
  }
- function hint(kind,i){const r=read(kind,i);if(!r.passed){r.hint=true;update(kind,i,r)}}
+ function hint(kind,i){const r=transferProgress.hint(kind,i,1);if(r)update(kind,i,r);else{const node=document.getElementById(domId(kind,i)+'-status');if(node)node.textContent='Не удалось сохранить факт открытия помощи. Проверь хранилище.';const d=node?.closest('details.transferLesson')?.querySelector('details.world-level');if(d)d.open=false}return !!r}
  function grade(kind,i){
   const c=get(kind,i),id=domId(kind,i),area=document.getElementById(id+'-input'),out=document.getElementById(id+'-feedback');if(!c||!area||!out)return
-  const result=guide.auditTable(area.value,c.table,c.key,-1),r=read(kind,i)
+  const result=guide.auditTable(area.value,c.table,c.key,-1)
   if(result.problem){out.className='warn';out.textContent=result.problem;return}
   const score=Math.round(100*result.matched/Math.max(c.table.length-1,result.matched+result.wrong+result.dup+result.extra+result.bad))
-  r.attempts++;if(r.first===null)r.first=score
-  if(result.ok&&!r.passed){r.passed=true;r.independent=!r.hint}
+  const r=transferProgress.submit(kind,i,result.ok?100:Math.min(99,score),result.ok);if(!r){out.className='warn';out.textContent='Результат проверен, но сохранить отметку не удалось. Освободи место в браузере и повтори проверку.';return}
   out.className=result.ok?'check':'warn'
   out.innerHTML='<b>'+score+'% · '+e(result.msg)+'</b>'+(result.details.length?guide.table([['Тип','Ключ','Разбор'],...result.details]):'')+(result.ok?'<p>Значения совпали на новых данных. '+e(status(r))+'</p>':'<p>Исправь источник или вычисление, а не только отдельный итог.</p>')
   update(kind,i,r)

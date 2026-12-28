@@ -16,35 +16,73 @@ const traps=[
 let single=false,pos=0
 try{single=localStorage.getItem('practice.focus')==='1'}catch{}
 function help(){const [title,tip]=traps[id+(excel?6:0)];return `<details class="why aid"><summary>Если возникла ошибка</summary><b>${title}</b><p>${tip}</p></details>`}
+function isStep(){return page===4&&!!document.querySelector('.guided .steps')}
+function eligible(){return !!document.querySelector('.workspace')&&([1,4,9,10,11,12,14].includes(page))}
+const attr=v=>guide.escape(v).replaceAll('"','&quot;').replaceAll("'",'&#39;')
+function visuals(step){
+ // Optional verified source from Astra, with preserved original route/lesson IDs.
+ // No generated lookalike is represented as a real Excel screenshot.
+ const a=product.item(product.idOfPath(location.hash))
+ return (Array.isArray(a?.visuals)?a.visuals:[]).filter(v=>v&&((step===null&&v.step===null)||v.step===step)&&typeof v.title==='string'&&typeof v.alt==='string'&&typeof v.src==='string'&&/^(?:assets|learning-assets)\/[a-zA-Z0-9/_-]+\.(?:png|webp|jpg|jpeg)$/.test(v.src)).slice(0,4)
+}
+function visualSlot(node,step){
+ if(!node||node.querySelector('.verified-visual'))return
+ const items=visuals(step)
+ if(!items.length)return
+ const d=document.createElement('details');d.className='verified-visual';d.innerHTML='<summary>Где найти команду · иллюстрации</summary>'+items.map(v=>'<figure><img loading="lazy" src="'+attr(v.src)+'" alt="'+attr(v.alt)+'"><figcaption>'+guide.escape(v.title)+(typeof v.path==='string'?'<br>'+guide.escape(v.path):'')+'</figcaption><button class="btn" type="button" data-visual-zoom>Увеличить</button></figure>').join('')
+ node.prepend(d)
+}
 function mount(){
- const enabled=page===4
+ const enabled=eligible(),steps=isStep()
  document.body.classList.toggle('focused',enabled&&single)
  if(!enabled)return
- pos=data[id].steps.findIndex(x=>!x)
- if(pos<0)pos=data[id].steps.length-1
- document.querySelector('.workspace').insertAdjacentHTML('beforebegin',`<div class="focusBar"><strong>${lessons[id][0]}</strong><button class="btn" id="switchView" onclick="coach.toggle()"></button><a href="${sheetName(false)}" download>Скачать XLSX</a><a href="${linkTo(0)}">Все уроки</a></div>`)
- document.querySelector('.steps').insertAdjacentHTML('beforeend',help()+'<div class="focusNav"></div>')
- if(single)paint();else document.getElementById("switchView").textContent="Рядом с Excel"
+ const workspace=document.querySelector('.workspace'),title=document.querySelector('main h1')?.textContent||'Занятие'
+ const files=[...workspace.querySelectorAll('.resources a[download]')].map(a=>'<a href="'+attr(a.getAttribute('href'))+'" download>'+guide.escape(a.textContent.trim())+'</a>').join('')
+ workspace.insertAdjacentHTML('beforebegin','<div class="focusBar coach-bar"><strong>'+guide.escape(title)+'</strong><button type="button" class="btn" id="switchView" onclick="coach.toggle()"></button><span class="coach-files">'+files+'</span><a href="#home/0">Сегодня</a></div>')
+ if(steps){
+  pos=data[id].steps.findIndex(x=>!x);if(pos<0)pos=data[id].steps.length-1
+  const list=document.querySelectorAll('.instruction')
+  list.forEach((s,j)=>{
+   const body=s.querySelector('.stepBody'),ribbon=body.querySelector('.ribbonMap')
+   if(ribbon){ribbon.querySelector('.mapHead strong').textContent='Где нажать · схема (не скриншот)'}
+   else if(!body.querySelector('.where-command'))body.insertAdjacentHTML('afterbegin','<p class="where-command"><b>Где найти:</b> '+guide.escape(guide.route(id+(excel?6:0),j))+'</p>')
+   visualSlot(body,j)
+  })
+  document.querySelector('.steps').insertAdjacentHTML('beforeend',help()+'<div class="focusNav"></div>')
+ }else visualSlot(workspace.querySelector('.lessonbody .paper,.advLesson .paper')||workspace,null)
+ paint(false)
 }
-function paint(){
- const b=document.getElementById('switchView');b.textContent=single?'Весь урок':'Рядом с Excel';b.setAttribute('aria-pressed',single)
+function paint(expand=false){
+ const b=document.getElementById('switchView');if(!b)return
+ b.textContent=single?'Весь урок':'Рядом с Excel';b.setAttribute('aria-pressed',String(single))
+ document.body.classList.toggle('focused',single)
+ if(!isStep())return
  const list=document.querySelectorAll('.instruction')
- list.forEach((s,j)=>{s.hidden=single&&j!==pos;toggleStep(j,single?pos===j:true);s.querySelector('.stepTitle').disabled=single})
+ list.forEach((s,j)=>{s.hidden=single&&j!==pos;if(single||expand)toggleStep(j,single?pos===j:true);s.querySelector('.stepTitle').disabled=single})
  const nav=document.querySelector('.focusNav')
  nav.innerHTML=single?`<button class="btn" onclick="coach.move(-1)" ${pos?'':'disabled'}>Назад</button><small aria-live="polite">Шаг ${pos+1} из ${list.length}</small>${pos===list.length-1?btn('К проверке','go(1)'):btn('Далее','coach.move(1)','')}`:''
 }
-function toggle(){single=!single;if(single){pos=data[id].steps.findIndex(x=>!x);if(pos<0)pos=data[id].steps.length-1}try{localStorage.setItem('practice.focus',+single)}catch{}document.body.classList.toggle('focused',single);paint()}
-function move(delta){pos+=delta;paint();document.getElementById('stepInfo').scrollIntoView({block:'nearest'})}
+function toggle(){single=!single;if(single&&isStep()){pos=data[id].steps.findIndex(x=>!x);if(pos<0)pos=data[id].steps.length-1}try{localStorage.setItem('practice.focus',+single)}catch{}paint(!single)}
+function move(delta){const n=document.querySelectorAll('.instruction').length;pos=Math.max(0,Math.min(n-1,pos+delta));paint();document.getElementById('stepInfo')?.scrollIntoView({block:'nearest'})}
 function marked(j){
- if(!single)return false
+ if(!single||!isStep())return false
  pos=data[id].steps.findIndex(x=>!x)
  const finished=pos<0
  if(finished)pos=data[id].steps.length-1
- if(single)paint();else document.getElementById("switchView").textContent="Рядом с Excel"
+ paint()
  const target=document.querySelector(finished?'.focusNav .primary':'.instruction:not([hidden]) .mark')
- target.focus({preventScroll:true});document.getElementById('stepInfo').scrollIntoView({block:'start'})
+ target?.focus({preventScroll:true});document.getElementById('stepInfo')?.scrollIntoView({block:'start'})
  return true
 }
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-visual-zoom]');if(!button)return
+ const fig=button.closest('figure'),d=document.createElement('dialog');d.className='verified-visual-dialog'
+ d.setAttribute('aria-label','Увеличенная иллюстрация команды')
+ d.innerHTML='<button class="btn" type="button" autofocus>Закрыть ×</button>'
+ const img=fig.querySelector('img').cloneNode();img.loading='eager';d.append(img,fig.querySelector('figcaption').cloneNode(true))
+ d.querySelector('button').onclick=()=>d.close()
+ d.onclose=()=>{d.remove();button.focus()};document.body.append(d);d.showModal()
+})
 function stats(){
  const active=data.map((v,i)=>({i,errors:v.errors+v.misses,ind:v.independent,solved:v.transfer})).filter(x=>x.errors&&!x.ind).sort((a,b)=>b.errors-a.errors)
  const n=data.filter(v=>v.transfer).length,ind=data.filter(v=>v.independent).length
