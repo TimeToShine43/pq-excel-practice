@@ -200,3 +200,55 @@ h1,h2,h3{letter-spacing:-.035em;line-height:1.22}
 }
 @media(prefers-reduced-motion:reduce){.world-location,.world-district{transition:none!important}}
 @media print{.world-hints .world-level:not([open])>*:not(summary){display:block!important}.world-location,.world-map,.world-upload,.world-secondary{display:none!important}.world-level,.world-level code{background:white!important;color:black!important;border-color:#ddd!important}.world-hints{display:block!important}}
+
+/* District art: buildings are the map targets; labels sit beneath the architecture. */
+.world-map{min-height:590px;height:65vh;max-height:780px;background:#102734}
+.world-city-art,.world-city-mobile{color:#405f68}
+.world-map-caption{z-index:2;background:#102734cf;padding:5px 8px;border-radius:6px;top:12px;left:12px}
+.world-district{width:clamp(124px,14.4vw,184px);min-height:0;padding:0;gap:0;background:transparent;border:0;border-radius:12px;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translate(-50%,-49%);font-size:13px;overflow:visible}
+.world-district:hover,.world-district[aria-pressed=true],.world-district.is-open,.world-district.is-done,.world-district.is-locked{background:transparent!important;border:0!important;box-shadow:none;opacity:1}
+.world-district-art{display:block;width:100%;height:auto;max-height:138px;overflow:visible;filter:drop-shadow(0 5px 5px #06141d9c);transition:filter .25s ease,transform .25s ease;transform-origin:50% 76%}
+.world-district.is-locked .world-district-art{filter:saturate(.82) brightness(.91) drop-shadow(0 5px 5px #06141d99)}
+.world-district:hover .world-district-art,.world-district[aria-pressed=true] .world-district-art{filter:drop-shadow(0 0 7px #80f3c14d) drop-shadow(0 5px 5px #06141d9c);transform:translateY(-3px)}
+.world-district.is-done .world-district-art{filter:saturate(1.05) brightness(1.12) drop-shadow(0 0 5px #86f0c04a)}
+.world-district-label{position:relative;display:grid;grid-template-columns:23px minmax(0,1fr);align-items:start;gap:5px 7px;width:calc(100% - 8px);padding:7px 8px 6px;margin-top:-3px;border-radius:9px;border:1px solid #476176;background:#122737f2;color:#d4e2eb;box-shadow:0 6px 12px #06141d68;text-align:left;transition:background .2s,border-color .2s}
+.world-district.is-locked .world-district-label{border-color:#3a5666;color:#b1c6d0;background:#142b38f0}
+.world-district.is-open .world-district-label,.world-district.is-done .world-district-label{border-color:#6bf1bf9c;background:#1a3b3af2;color:#e8f8ef}
+.world-district[aria-pressed=true] .world-district-label,.world-district:hover .world-district-label{background:#214b43;border-color:#86f0c0;color:#eef7f9;box-shadow:0 0 0 1px #86f0c02b,0 6px 12px #06141d68}
+.world-district:focus-visible{outline:none}
+.world-district:focus-visible .world-district-label{outline:2px solid #86f0c0;outline-offset:3px}
+.world-district .world-node-no{font-size:10px;padding:2px 4px;line-height:1.2;text-align:center;border-radius:4px;letter-spacing:.02em;min-width:19px}
+.world-district-name{display:grid;gap:2px;min-width:0}
+.world-district strong{font-size:13px;line-height:1.15;letter-spacing:0;font-weight:650}
+.world-district small{font-size:10px;line-height:1.2;color:#b8cbd3}
+.world-district .world-node-progress{grid-column:1/-1;height:3px;width:100%;background:#34555f}
+.world-location{transform:translate(-50%,-94%);margin-left:-69px;margin-top:3px;z-index:4}
+.world-location .world-hero-art{height:56px;width:41px;filter:drop-shadow(0 4px 2px #07131d)}
+.world-location span{font-size:9px;box-shadow:0 2px 6px #07131d}
+@media(min-width:761px) and (max-width:980px){
+ .world-map{min-height:580px}
+ .world-district{width:122px}
+ .world-district-art{max-height:100px}
+ .world-district-label{width:100%;grid-template-columns:18px minmax(0,1fr);padding:6px;gap:3px 4px}
+ .world-district strong{font-size:11px}
+ .world-district small{font-size:8px}
+ .world-location{margin-left:-46px}
+ .world-location .world-hero-art{height:48px;width:35px}
+}
+@media(max-width:760px){
+ .world-map{min-height:730px;height:auto}
+ .world-district{width:clamp(125px,37vw,154px);min-height:0;left:var(--mx);top:var(--my);transform:translate(-50%,-50%)}
+ .world-district-art{max-height:115px}
+ .world-district-label{width:100%;padding:6px;grid-template-columns:19px minmax(0,1fr);gap:4px 5px}
+ .world-district strong{font-size:11px}
+ .world-district small{font-size:8.5px}
+ .world-location{left:var(--mx);top:var(--my);margin-left:-48px;margin-top:0;transform:translate(-50%,-94%)}
+ .world-location .world-hero-art{height:47px;width:34px}
+}
+@media(max-width:385px){
+ .world-district{width:122px}
+ .world-district-art{max-height:99px}
+ .world-district strong{font-size:10px}
+ .world-map{min-height:690px}
+}
+@media(prefers-reduced-motion:reduce){.world-district-art,.world-district-label{transition:none!important}}
