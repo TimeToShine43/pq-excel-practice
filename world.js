@@ -16,27 +16,44 @@ const world=(()=>{
  ['C.C.','Code Geass','Эпическая',5,'#8bd29a'],
  ['Рин Сима','Yuru Camp','Эпическая',8,'#a5bfda'],
  ['Хитори Гото','Bocchi the Rock!','Легендарная',12,'#f2a4bb']]
+ // The original four slot indexes and unlock thresholds are stable for old saves.
+ // The preset collection follows the verified Lookbook, not invented outfit items.
  const wardrobe=[
- ['Верх',[['Базовый',0,'#548d86'],['Образ 01',2,'#8097ce'],['Образ 02',6,'#a9b5b6']]],
- ['Низ',[['Базовый',0,'#2d4356'],['Образ 01',3,'#56687d'],['Образ 02',7,'#6e7c84']]],
- ['Обувь',[['Базовая',0,'#b0c6d0'],['Образ 01',4,'#648b8a'],['Образ 02',8,'#d4c6a9']]],
- ['Аксессуары',[['Без аксессуара',0,'#264c48'],['Образ 01',5,'#86f0c0'],['Образ 02',10,'#c9b8ed']]]]
- const defaults=()=>({outfit:[0,0,0,0],companion:-1})
+ ['Верх',[['Синяя ветровка + розовое зип-худи',0,'#4277a2'],['Бежевое худи',2,'#bca98d'],['Белая рубашка + серый кардиган',6,'#a9b5b6']]],
+ ['Низ',[['Серые джоггеры',0,'#727f8a'],['Голубые джинсы',3,'#77a4b9'],['Чёрные брюки',7,'#262933']]],
+ ['Обувь',[['Светлые кроссовки',0,'#dfe5e5'],['Серые Puma',4,'#8e9ba1'],['Чёрно-белые кеды',8,'#c7c7c5']]],
+ ['Аксессуары',[['Без аксессуаров',0,'#264c48'],['Прозрачная оправа',5,'#c5e1e2'],['Серая кепка',10,'#7c8790']]]]
+ const presets=[
+  {name:'Blue & Rose',caption:'Стартовый образ · реальный комплект',gate:0,top:'Синяя ветровка + розовое зип-худи',bottom:'Серые джоггеры',shoes:'Светлые кроссовки',accessories:'Прозрачная оправа + серая кепка',colors:['#4779a8','#77838a','#e3e7e5','#cde4e4'],inner:'#c79ca6',glasses:true,cap:true},
+  {name:'Soft street',caption:'01 · Lookbook',gate:1,top:'Бежевое худи',bottom:'Голубые джинсы',shoes:'Светлые кроссовки',accessories:'Без аксессуаров',colors:['#c1ac89','#83a9bf','#e3e7e5','#9eb3b7']},
+  {name:'Grey layers',caption:'05 · Lookbook',gate:3,top:'Белая рубашка + серый кардиган',bottom:'Чёрные брюки',shoes:'Серые Puma',accessories:'Без аксессуаров',colors:['#8e969c','#272d34','#98a1a7','#bac9cd'],inner:'#e2e8e9'},
+  {name:'Monochrome',caption:'06 · Lookbook',gate:5,top:'Белая рубашка + открытая чёрная рубашка',bottom:'Чёрные брюки',shoes:'Чёрно-белые кеды',accessories:'Без аксессуаров',colors:['#31343b','#252a31','#c5c6c4','#9eb3b7'],inner:'#e2e8e9'},
+  {name:'Purple revenge',caption:'09 · Lookbook',gate:8,top:'Белое зип-худи + фиолетовый джерси',bottom:'Чёрные брюки',shoes:'Чёрно-белые кеды',accessories:'Без аксессуаров',colors:['#78609b','#262a34','#c7c8c8','#9eb3b7'],inner:'#e2e8e9'},
+  {name:'Pink zip',caption:'23 · Lookbook',gate:10,top:'Розовое зип-худи',bottom:'Серые джоггеры',shoes:'Светлые кроссовки',accessories:'Без аксессуаров',colors:['#cc9eae','#77838a','#e3e7e5','#9eb3b7']}]
+ const defaults=()=>({outfit:[0,0,0,0],companion:-1,preset:0})
  function normalize(v){
   if(v===undefined)return defaults()
   if(!v||!Array.isArray(v.outfit)||v.outfit.length!==4||!v.outfit.every((x,i)=>Number.isInteger(x)&&x>=0&&x<wardrobe[i][1].length)||!Number.isInteger(v.companion)||v.companion< -1||v.companion>=companions.length)throw Error('world')
-  return {outfit:[...v.outfit],companion:v.companion}
+  // An old non-default outfit remains a manual selection; preserve indexes and the companion.
+  const preset=v.preset===undefined?(v.outfit.some(Boolean)?-1:0):v.preset
+  if(!Number.isInteger(preset)||preset< -1||preset>=presets.length)throw Error('world preset')
+  return {outfit:[...v.outfit],companion:v.companion,preset}
  }
+ const activePreset=(v,wins)=>v.preset<0?-1:presets[v.preset]?.gate<=wins?v.preset:0
  const owned=(a,next)=>a===next||a.done||a.started
  const esc=s=>guide.escape(s)
  const badge=(s)=>'<span class="world-tag">'+esc(s)+'</span>'
  const assetKey=(kind)=>'learning-world-art:'+kind+':'+(user||'guest')
  const asset=kind=>{try{const s=localStorage.getItem(assetKey(kind));return /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s||'')?s:null}catch{return null}}
  function hero(size='small'){
-  const img=asset('hero')
-  if(img)return '<img class="world-hero-art '+size+'" src="'+img+'" alt="Твой герой">'
-  const st=totals(),v=mentor.read().world,o=v.outfit.map((n,i)=>wardrobe[i][1][n][1]<=st.wins?n:0),c=o.map((n,i)=>wardrobe[i][1][n][2])
-  return '<svg class="world-hero-art '+size+'" viewBox="0 0 64 92" role="img" aria-label="Схематичный герой"><ellipse cx="32" cy="85" rx="23" ry="5" fill="#061018" opacity=".65"/><path fill="'+c[1]+'" d="M22 56h20l-1 25H33l-1-16-1 16h-9z"/><path fill="'+c[2]+'" d="M21 79h10v6H17v-3zm12 0h9l5 3v3H33z"/><path fill="'+c[0]+'" stroke="#bce9dd" stroke-width="1" d="M14 37 25 31h14l11 6 4 22-7 2-4-17v15H21V44l-4 17-7-2z"/><path fill="#d9b7a0" d="M25 29h14v8H25z"/><rect x="17" y="12" width="30" height="23" rx="11" fill="#e1c0ae"/><path fill="#3c3540" d="M16 20q-1-16 16-16 16 0 17 15l-6-4-6 2-7-5-7 5z"/><path d="M24 24h3m10 0h3" stroke="#394250" stroke-width="2" stroke-linecap="round"/><path d="M29 30q3 2 6 0" fill="none" stroke="#976c64" stroke-width="1.5"/>'+(o[3]?'<path d="M20 22h10m4 0h10m-14 0h4" stroke="'+c[3]+'" stroke-width="2" stroke-linecap="round"/>':'')+'</svg>'
+  const st=totals(),v=mentor.read().world,choice=activePreset(v,st.wins),p=presets[choice]
+  // Keep the original generic upload for the starter/manual outfit only; other
+  // presets never pretend a generic image depicts their different clothes.
+  const img=(p&&asset('outfit-'+choice))||((choice===0||choice===-1)?asset('hero'):null)
+  if(img)return '<img class="world-hero-art '+size+'" data-outfit="'+choice+'" src="'+img+'" alt="Твой герой'+(p?' · '+esc(p.name):'')+'">'
+  const o=v.outfit.map((n,i)=>wardrobe[i][1][n][1]<=st.wins?n:0),c=p?p.colors:o.map((n,i)=>wardrobe[i][1][n][2])
+  const glasses=p?p.glasses:o[3]===1,cap=p?p.cap:o[3]===2
+  return '<svg class="world-hero-art '+size+'" data-outfit="'+choice+'" viewBox="0 0 64 92" role="img" aria-label="Схематичный герой'+(p?' · '+esc(p.name):'')+'"><ellipse cx="32" cy="85" rx="23" ry="5" fill="#061018" opacity=".65"/><path fill="'+c[1]+'" d="M22 56h20l-1 25H33l-1-16-1 16h-9z"/><path fill="'+c[2]+'" d="M21 79h10v6H17v-3zm12 0h9l5 3v3H33z"/><path fill="'+c[0]+'" stroke="#bce9dd" stroke-width="1" d="M14 37 25 31h14l11 6 4 22-7 2-4-17v15H21V44l-4 17-7-2z"/>'+(p?.inner?'<path fill="'+p.inner+'" d="m25 33 7 6 7-6-4 22h-6z"/>':'')+'<path fill="#d9b7a0" d="M25 29h14v8H25z"/><rect x="17" y="12" width="30" height="23" rx="11" fill="#e1c0ae"/><path fill="#705449" d="M16 20q-1-16 16-16 16 0 17 15l-6-4-6 2-7-5-7 5z"/>'+(cap?'<path fill="#7c8790" stroke="#bbc7cb" stroke-width=".8" d="M16 16q0-12 16-12 12 0 16 12h7v3H16z"/>':'')+'<path d="M24 24h3m10 0h3" stroke="#394250" stroke-width="2" stroke-linecap="round"/><path d="M29 30q3 2 6 0" fill="none" stroke="#976c64" stroke-width="1.5"/>'+(glasses?'<path d="M20 22h10m4 0h10m-14 0h4" stroke="'+c[3]+'" stroke-width="2" stroke-linecap="round"/>':'')+'</svg>'
  }
  function districtState(list,next,k){
   const batch=list.filter(a=>a.ch===k),done=batch.filter(a=>a.done).length
@@ -75,28 +92,63 @@ const world=(()=>{
   const path=active?'#trainer/'+(active.mode===1?'office':'run'):next?.path||extra?.path||'#trainer/final'
   return '<div class="world-page-head"><div><p class="world-eyebrow">УЧЕБНЫЙ ЦЕНТР</p><h1>Практика</h1><p>Выбери формат занятия. Всё обучение в одном месте.</p></div></div><div class="world-practice-grid"><section class="world-card current"><p class="world-eyebrow">ТЕКУЩЕЕ ЗАНЯТИЕ</p><h2>'+esc(active?'Вариант № '+active.seed:next?.title||extra?.title||'Выпускной проект')+'</h2><p>'+esc(active?'Продолжи сохранённую работу.':next?.desc||extra?.desc||'Новая комплексная задача.')+'</p><a class="btn primary" href="'+path+'">Продолжить →</a></section><section class="world-card"><p class="world-eyebrow">ПОВТОРЕНИЕ · 3–5 МИН</p><h2>Закрепи изученное</h2><p>Сегодня к повторению: '+(due.length+v.advanced.filter((a,i)=>a[0]&&(v.recall[i][1]||a[4]+1)<=mentor.today()).length)+'.</p><a class="btn" href="#trainer/repeat">К повторению →</a></section></div><div class="world-practice-modes">'+[['ТРЕНИРОВКА','Новые данные','Создай книгу с новыми данными. Уровень '+(level+1)+'.','run'],['ПОРУЧЕНИЕ','Рабочий кейс','Выполни задачу руководителя за 25 минут.','office'],['ПРОЕКТ','Выпускной проект','Пять складов · два дня · пять заданий.','final']].map(([tag,title,desc,path])=>'<section class="world-card"><p class="world-eyebrow">'+tag+'</p><h2>'+title+'</h2><p>'+desc+'</p><a class="btn" href="#trainer/'+path+'">Открыть →</a></section>').join('')+'</div><details class="paper world-secondary"><summary>Другие возможности практики</summary><p><a href="#trainer/skills">Карта навыков →</a></p>'+extension.panel()+mentor.room()+'</details>'
  }
+ function outfitCard(p,i,st,choice){
+  const art=asset('outfit-'+i),open=st.wins>=p.gate,selected=choice===i
+  const lines=[['Верх',p.top],['Низ',p.bottom],['Обувь',p.shoes],['Аксессуары',p.accessories]]
+  return '<article class="world-preset '+(selected?'selected':'')+(!open?' locked':'')+'"><div class="world-preset-preview">'+(art?'<img src="'+art+'" alt="Личный арт · '+esc(p.name)+'">':'<div class="world-preset-swatches" aria-label="Цветовая схема">'+p.colors.slice(0,3).map(color=>'<i style="background:'+color+'"></i>').join('')+'<span>Арт пока не добавлен</span></div>')+'</div><div class="world-preset-title"><h3>'+esc(p.name)+'</h3><span>'+esc(p.caption)+'</span></div><dl class="world-preset-parts">'+lines.map(([k,t])=>'<dt>'+esc(k)+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl><button class="btn world-select-preset" aria-pressed="'+selected+'" '+(!open?'disabled':'onclick="world.wearPreset('+i+')"')+'>'+(selected?'✓ Надет':open?'Надеть комплект':'Закрыто · '+st.wins+' / '+p.gate+' таблиц')+'</button><label class="world-upload">Загрузить личный арт<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Загрузить арт '+esc(p.name)+'" onchange="world.loadArt(this,&quot;outfit-'+i+'&quot;)"></label><button class="world-remove-preset-art" '+(art?'onclick="world.removeArt(&quot;outfit-'+i+'&quot;)"':'disabled')+'>Удалить арт комплекта</button></article>'
+ }
+ function manualWardrobe(st,v,choice){
+  return '<details class="world-manual-wardrobe" '+(choice===-1?'open':'')+'><summary>Ручная сборка · предыдущие слоты</summary><p>Старые настройки сохранены. Можно вернуться к ручному подбору; изображение комплекта не изменяется автоматически.</p><button class="btn" aria-pressed="'+(choice===-1)+'" onclick="world.useManual()">'+(choice===-1?'✓ Ручная сборка выбрана':'Использовать ручную сборку')+'</button>'+wardrobe.map(([name,options],i)=>'<div class="world-slot"><h3>'+name+'</h3><div class="world-outfits">'+options.map(([label,gate,color],j)=>'<button class="world-outfit" aria-pressed="'+(choice===-1&&v.outfit[i]===j&&st.wins>=gate)+'" '+(st.wins<gate?'disabled':'onclick="world.wear('+i+','+j+')"')+'><i style="background:'+color+'"></i><b>'+label+'</b><small>'+(st.wins<gate?'Таблиц '+gate:choice===-1&&v.outfit[i]===j?'Выбрано':'Доступно')+'</small></button>').join('')+'</div></div>').join('')+'</details>'
+ }
  function collection(){
-  const st=totals(),v=mentor.read().world
+  const st=totals(),v=mentor.read().world,choice=activePreset(v,st.wins),p=presets[choice]
   const ownedCount=companions.filter(a=>st.quiz>=a[3]).length
-  return '<section class="world-character" id="worldCharacter"><div class="world-page-head"><div><p class="world-eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</p><h1>Твой персонаж</h1><p>Выбирай оформление по мере освоения реальных навыков.</p></div><span class="world-tag">Уровень '+(st.level+1)+' · '+st.xp+' XP</span></div><div class="world-character-grid"><section class="world-card current"><div class="world-portrait">'+hero('large')+'</div><h2>Твой герой</h2><p>Место для персонального 2D-портрета. Изображение остаётся на устройстве.</p><label class="world-upload">Загрузить личный 2D-образ<input type="file" accept="image/png,image/jpeg,image/webp" onchange="world.loadArt(this,\'hero\')"></label><button class="btn" onclick="world.removeArt(\'hero\')">Сбросить изображение</button></section><section class="world-card"><h2>Гардероб</h2><p>Слоты готовы к подключению реальных рисованных предметов из личного lookbook. Пока используются условные образы.</p>'+wardrobe.map(([name,options],i)=>'<div class="world-slot"><h3>'+name+'</h3><div class="world-outfits">'+options.map(([label,gate,color],j)=>'<button class="world-outfit" aria-pressed="'+(v.outfit[i]===j)+'" '+(st.wins<gate?'disabled':'onclick="world.wear('+i+','+j+')"')+'><i style="background:'+color+'"></i><b>'+label+'</b><small>'+(st.wins<gate?'Таблиц '+gate: v.outfit[i]===j?'Выбрано':'Доступно')+'</small></button>').join('')+'</div></div>').join('')+'</section></div><section class="world-card world-collection"><div class="world-collection-head"><div><h2>Спутницы</h2><p>Коллекция · '+ownedCount+' из 5 открыто. Только в коллекции, на карту не выводятся.</p></div>'+badge('Награды за повторение')+'</div><div class="world-companions">'+companions.map(([name,source,rarity,gate,color],i)=>{
+  const presetCount=presets.filter(x=>st.wins>=x.gate).length
+  const art=(p&&asset('outfit-'+choice))||((choice===0||choice===-1)?asset('hero'):null)
+  return '<section class="world-character" id="worldCharacter"><div class="world-page-head"><div><p class="world-eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</p><h1>Твой персонаж</h1><p>Выбирай оформление по мере освоения реальных навыков.</p></div><span class="world-tag">Уровень '+(st.level+1)+' · '+st.xp+' XP</span></div><div class="world-character-grid"><section class="world-card current"><div class="world-portrait">'+hero('large')+'</div><h2>Твой герой</h2><p class="world-hero-current">'+(p?esc(p.name):'Ручная сборка')+' · '+(art?'Личный арт':'Схематичный предпросмотр')+'</p><p>Карта и профиль используют выбранный комплект. Личные изображения сохраняются только в этом браузере, не отправляются в облако и не входят в JSON прогресса.</p><details class="world-legacy-art"><summary>Универсальный арт героя (старый вариант)</summary><p>Используется для стартового образа и ручной сборки, если нет отдельного арта комплекта.</p><label class="world-upload">Загрузить универсальный 2D-образ<input type="file" accept="image/png,image/jpeg,image/webp" onchange="world.loadArt(this,&quot;hero&quot;)"></label><button class="btn" onclick="world.removeArt(&quot;hero&quot;)">Сбросить изображение</button></details><div role="status" id="worldArtStatus">'+esc(artStatus)+'</div></section><section class="world-card"><h2>Гардероб · '+presetCount+' / '+presets.length+' открыто</h2><p>Реальные комплекты из твоего lookbook и стартовый образ. За проверенные таблицы открываются новые комплекты. Собственный рисованный арт можно загрузить отдельно для каждого.</p><div class="world-preset-grid">'+presets.map((x,i)=>outfitCard(x,i,st,choice)).join('')+'</div>'+manualWardrobe(st,v,choice)+'</section></div><section class="world-card world-collection"><div class="world-collection-head"><div><h2>Спутницы</h2><p>Коллекция · '+ownedCount+' из 5 открыто. Только в коллекции, на карту не выводятся.</p></div>'+badge('Награды за повторение')+'</div><div class="world-companions">'+companions.map(([name,source,rarity,gate,color],i)=>{
     const art=asset('companion-'+i),open=st.quiz>=gate
     return '<article class="world-companion '+(!open?'locked':'')+'"><div class="world-companion-art" style="--companion:'+color+'">'+(art?'<img src="'+art+'" alt="'+esc(name)+'">':'<span>'+esc(name[0])+'</span>')+'</div><small>'+esc(rarity)+'</small><h3>'+esc(name)+'</h3><p>'+esc(source)+'</p><p class="world-unlock">'+(open?'Открыто':'Повторения: '+st.quiz+' / '+gate)+'</p><button class="btn" '+(open?'onclick="world.chooseCompanion('+i+')"':'disabled')+' aria-pressed="'+(v.companion===i&&open)+'">'+(v.companion===i&&open?'Выбрана':open?'Выбрать':'Закрыто')+'</button><label class="world-upload">Добавить арт<input type="file" accept="image/png,image/jpeg,image/webp" onchange="world.loadArt(this,\'companion-'+i+'\')"></label></article>'
    }).join('')+'</div></section></section>'
  }
- function refreshCollection(){const box=document.getElementById('worldCharacter');if(box)box.outerHTML=collection();refreshHero()}
- function wear(i,j){const st=totals(),v=mentor.read();if(!wardrobe[i]?.[1][j]||wardrobe[i][1][j][1]>st.wins)return;v.world.outfit[i]=j;mentor.write(v);refreshCollection()}
- function chooseCompanion(i){const st=totals(),v=mentor.read();if(!companions[i]||companions[i][3]>st.quiz)return;v.world.companion=v.world.companion===i?-1:i;mentor.write(v);refreshCollection()}
- function validKind(kind){return kind==='hero'||/^companion-[0-4]$/.test(kind)}
+ let artStatus=''
+ function refreshCollection(){const box=document.getElementById('worldCharacter');if(box)box.outerHTML=collection();refreshHero();const loc=document.getElementById('world-location');if(loc){const old=loc.querySelector('.world-hero-art');if(old)old.outerHTML=hero()}}
+ function wearPreset(i){const st=totals(),v=mentor.read();if(!Number.isInteger(i)||!presets[i]||presets[i].gate>st.wins)return;if(v.world.preset!==i){v.world.preset=i;if(mentor.write(v)){artStatus='';refreshCollection()}}}
+ function useManual(){const v=mentor.read();if(v.world.preset!==-1){v.world.preset=-1;if(mentor.write(v)){artStatus='';refreshCollection()}}}
+ function wear(i,j){const st=totals(),v=mentor.read();if(!wardrobe[i]?.[1][j]||wardrobe[i][1][j][1]>st.wins)return;v.world.outfit[i]=j;v.world.preset=-1;if(mentor.write(v)){artStatus='';refreshCollection()}}
+ function chooseCompanion(i){const st=totals(),v=mentor.read();if(!companions[i]||companions[i][3]>st.quiz)return;v.world.companion=v.world.companion===i?-1:i;if(mentor.write(v))refreshCollection()}
+ function validKind(kind){return kind==='hero'||/^companion-[0-4]$/.test(kind)||/^outfit-[0-5]$/.test(kind)}
  function loadArt(input,kind){
   if(!validKind(kind))return
-  const file=input.files?.[0]
-  if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>1500000){input.setCustomValidity('Выбери PNG, JPEG или WebP до 1,5 МБ.');input.reportValidity();return}
+  const file=input.files?.[0],isPreset=kind.startsWith('outfit-')
+  const limit=isPreset?8000000:1500000
+  if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>limit){input.setCustomValidity('Выбери PNG, JPEG или WebP до '+(isPreset?'8':'1,5')+' МБ.');input.reportValidity();return}
   input.setCustomValidity('')
   const reader=new FileReader(),key=assetKey(kind)
-  reader.onload=()=>{try{if(key!==assetKey(kind))return;localStorage.setItem(key,reader.result);refreshCollection()}catch{input.setCustomValidity('Недостаточно места в браузере. Попробуй меньшее изображение.');input.reportValidity()}}
+  function fail(msg){if(key!==assetKey(kind))return;artStatus=msg;const status=document.getElementById('worldArtStatus');if(status)status.textContent=msg;input.setCustomValidity(msg);input.reportValidity()}
+  function save(value){try{if(key!==assetKey(kind))return;if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))throw Error('image');localStorage.setItem(key,value);artStatus='Изображение сохранено только в этом браузере.';refreshCollection()}catch{fail('Недостаточно места в браузере. Попробуй меньшее изображение.')}}
+  reader.onerror=()=>fail('Не удалось прочитать изображение.')
+  reader.onload=()=>{if(key!==assetKey(kind))return;const img=new Image()
+   img.onerror=()=>fail('Файл не является читаемым изображением.')
+   img.onload=()=>{
+    if(key!==assetKey(kind))return
+    if(!isPreset){save(reader.result);return}
+    // Reduce new preset art to a bounded transparent WebP to fit multiple
+    // local images without putting private bytes in learning-progress JSON.
+    try{
+     const scale=Math.min(1,768/img.naturalWidth,1152/img.naturalHeight),canvas=document.createElement('canvas')
+     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height)
+     let data=canvas.toDataURL('image/webp',.86)
+     if(data.length>550000)data=canvas.toDataURL('image/webp',.68)
+     if(data.length>950000){fail('Изображение слишком сложное для хранилища. Попробуй уменьшить размер файла.');return}
+     save(data)
+    }catch{fail('Не удалось обработать изображение.')}
+   }
+   img.src=reader.result
+  }
   reader.readAsDataURL(file)
  }
- function removeArt(kind){if(!validKind(kind))return;try{localStorage.removeItem(assetKey(kind));refreshCollection()}catch{}}
+ function removeArt(kind){if(!validKind(kind))return;try{localStorage.removeItem(assetKey(kind));artStatus='Локальное изображение удалено.';refreshCollection()}catch{}}
  function navIndex(){
   const hash=location.hash
   if(/^#(?:excel\/)?(?:hero|shop|arena|duel)\//.test(hash))return 3
@@ -149,5 +201,5 @@ const world=(()=>{
  function sqlHints(template,explanation,solution){
   return '<div class="world-hints"><details class="world-level"><summary><span>1</span> Объяснение</summary><p>Определи поля результата и нужный порядок: FROM — источник; WHERE — фильтр строк; GROUP BY — группы; HAVING — фильтр групп. JOIN связывает таблицы по ключам. Применяй только необходимые части.</p></details><details class="world-level"><summary><span>2</span> Как заполнить шаблон</summary><p>'+esc(explanation)+'</p></details><details class="world-level"><summary><span>3</span> Готовый запрос</summary><pre><code>'+esc(solution)+'</code></pre></details></div>'
  }
- return {home,selectDistrict,practice,collection,normalize,wear,chooseCompanion,loadArt,removeArt,hero,navIndex,lessonHints,formulaHint,sqlHints,argumentsOf}
+ return {home,selectDistrict,practice,collection,normalize,wear,wearPreset,useManual,chooseCompanion,loadArt,removeArt,hero,navIndex,lessonHints,formulaHint,sqlHints,argumentsOf}
 })()
