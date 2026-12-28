@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверь отчёт перед отправкой — Практика Excel 2016</title>
+<style>
+*{box-sizing:border-box}body{max-width:760px;margin:0 auto;background:#eef3f6;color:#152f42;font:16px/1.48 Arial,sans-serif}
+article{background:white;padding:clamp(16px,5vw,36px)}header{color:#145c63;border-bottom:2px solid;padding-bottom:10px;font-weight:bold}
+h1{font-size:1.75em;line-height:1.12;margin:.6em 0}h2{font-size:1.1em;margin:1.2em 0 .4em}
+p{margin:.5em 0}aside{background:#edf6f5;padding:12px;border-left:3px solid #19716e}a{color:#125963}ul{padding:0;list-style:none}li{margin:.45em 0;padding-left:1.6em;position:relative}li:before{content:"";position:absolute;left:0;top:.28em;width:.8em;height:.8em;border:1px solid}
+footer{color:#445b69;font-size:.9em;margin-top:1.5em;border-top:1px solid;padding-top:.7em}
+@page{size:A4;margin:16mm}@media print{body{background:white;font-size:11pt}article{padding:0}a{color:inherit;text-decoration:none}.screen{display:none}.line{height:8mm;border-bottom:1px solid #b0bec6}}
+</style>
+<article><header>Сверка запасов　 /　 05 из 05　 /　 20 минут</header>
+<h1>Проверь отчёт перед отправкой</h1>
+<p>Коллега прислал черновик второй недели без исчезнувших позиций. Найди причину расхождения с источниками. Сдай только ошибочные строки с исправленными числами. Поправка равна верной разнице Б − А минус разница из черновика для той же пары. Затем напиши руководителю четыре короткие фразы по памятке. Числа проверяются отдельно, текст оцениваешь сам.</p>
+<h2>Учебные файлы</h2>
+<div><a download href="draft.csv">draft.csv</a> — Черновик за неделю 2</div>
+<div><a download href="a2.csv">a2.csv</a> — Подразделение А · неделя 2</div>
+<div><a download href="b2.csv">b2.csv</a> — Подразделение Б · неделя 2</div>
+<div><a download href="purposes.csv">purposes.csv</a> — Справочник назначений</div>
+<p>Схема Excel 2016 → Данные → Создать запрос → Из файла → Из CSV. В окне импорта выбери UTF-8 (65001) и разделитель «точка с запятой». Первая строка содержит заголовки.</p>
+<h2>Сдай таблицу с заголовками</h2>
+<aside>ПДМ　/　Назначение　/　А　/　Б　/　Разница　/　Поправка</aside>
+<p>Порядок строк свободный. Вставь целые числа без единиц измерения. Не добавляй строку итога.</p>
+<h2>Сообщение руководителю</h2>
+<p>Причина ошибки — … . Это видно по … . Из-за этого итог изменился с … до … шт. Предлагаю … .</p>
+<ul><li>Причина. Я назвал ошибку расчёта и отделил её от возможной недостачи на складе.</li><li>Доказательство. Я указал конкретные позиции и показал суммы до и после исправления.</li><li>Влияние. Я указал, на сколько штук и в какую сторону искажена общая разница Б − А.</li><li>Действие. Я назвал исправление и проверку перед следующей отправкой.</li></ul>
+<div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+<footer>Учебные данные. Рубрика предназначена для самооценки текста. <span class="screen">Ctrl + P → печать или сохранение в PDF.</span></footer>
+</article></html>
