@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 300">
+<defs>
+<linearGradient id="a"><stop stop-color="#349f76"/><stop offset="1" stop-color="#08764e"/></linearGradient>
+<linearGradient id="b"><stop stop-color="#72c4b8"/><stop offset="1" stop-color="#2aa395"/></linearGradient>
+<linearGradient id="c"><stop stop-color="#12875e"/><stop offset=".35" stop-color="#21ac76"/><stop offset=".85" stop-color="#077850"/><stop offset="1" stop-color="#065d45"/></linearGradient>
+<filter id="shadow" x="-60%" y="-80%" width="220%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+<g id="sheet">
+<rect x="3" y="13" width="147" height="103" rx="9" filter="url(#shadow)" fill="#197557" opacity=".23"/>
+<rect width="150" height="106" y="6" rx="9" fill="#9dcfc0"/>
+<rect width="150" height="106" y="3" rx="9" fill="#d0ebe1"/>
+<rect width="150" height="106" rx="9" fill="white"/>
+<path d="M0 26V9Q0 0 9 0H141Q150 0 150 9V26Z"/>
+<path d="M0 46H150M0 66H150M0 86H150M43 26V106M100 26V106" fill="none" stroke="#bfded4" stroke-width="2"/>
+<path d="M13 13H31M54 13H85M110 13H133" stroke="#fff" opacity=".8" stroke-linecap="round" stroke-width="5"/>
+<path d="M12 36H30M54 36H85M112 36H132M12 56H24M54 56H77M112 56H127M12 76H31M54 76H88M112 76H135M12 96H26M54 96H76M112 96H129" stroke="#add4c4" stroke-linecap="round" stroke-width="5"/>
+</g>
+<g id="disk"><path d="M-65 0V29A65 28 0 0 0 65 29V0" fill="url(#c)" stroke="#06684d"/><ellipse rx="65" ry="28" fill="#57ce99" stroke="#c3ffdf" stroke-width="2"/><circle cx="-42" cy="33" r="3" fill="#bcffcb"/><circle cx="-32" cy="36" r="3" fill="#bcffcb"/></g>
+</defs>
+<path d="M195 93L345 173M195 221L336 145" stroke="#198e66" stroke-width="2.6" stroke-dasharray="6 5" fill="none"/>
+<use xlink:href="#sheet" transform="matrix(.92 .44 -.79 .5 125 15)" fill="url(#a)"/>
+<use xlink:href="#sheet" transform="matrix(.92 .44 -.79 .5 125 138)" fill="url(#b)"/>
+<ellipse cx="361" cy="219" rx="79" ry="31" filter="url(#shadow)" fill="#147852" opacity=".25"/>
+<g transform="translate(357 103)"><use xlink:href="#disk" y="64"/><use xlink:href="#disk" y="32"/><use xlink:href="#disk"/><ellipse rx="58" ry="23" fill="none" stroke="#8ae6b2"/></g>
+<path d="M42 130h16m-8-8v16M286 41h14m-7-7v14M285 251h12m-6-6v12M438 67h12m-6-6v12" stroke="#50ae8b" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,107 @@
+const guide=(()=>{
+ const routes=[
+ ['Данные|Из таблицы','Главная|Закрыть и загрузить в…|Только подключение','Главная|Добавить запросы','Главная|Закрыть и загрузить'],
+ ['Заголовок|Двойной щелчок','Преобразование|Формат|Обрезать','Преобразование|Формат|ВЕРХНИЙ РЕГИСТР'],
+ ['Операция ▾|По возрастанию','Главная|Удалить строки|Удалить дубликаты','ПДМ ▾|P-101|Снять фильтр'],
+ ['Значок типа|Целое число','Главная|Группировать по|Дополнительно','Операция|Сумма|Количество'],
+ ['Данные|Из таблицы','Главная|Объединить запросы|Полное внешнее','Добавление столбца|Настраиваемый столбец','Преобразование|Заменить значения'],
+ ['ПДМ|Удалить столбцы','Преобразование|Сводный столбец|Сумма','Добавление столбца|Настраиваемый столбец'],
+ ['База|ПДМ ▾|P-101','Итог|C2|СУММЕСЛИМН','Итог|D2|СЧЁТЕСЛИМН'],
+ ['Итог|B2|ПОИСКПОЗ','Итог|B2|ИНДЕКС','Итог|B2|ЕСЛИОШИБКА'],
+ ['Итог|B2|ПОДСТАВИТЬ','Итог|B2|ПРОПИСН','Итог|C2|ЗНАЧЕН'],
+ ['Итог|Операция|T02','Итог|D2|СЧЁТЕСЛИ','Итог|E2|ЕСЛИ'],
+ ['Итог|E2|Остаток − Резерв','Итог|F2|МАКС','Итог|G2|ЕСЛИ'],
+ ['Данные|Удалить дубликаты','Итог|C2 и D2|СУММЕСЛИМН','Итог|E2|А − Б','Итог|F2|СЧЁТЕСЛИМН']
+ ]
+ const simple=[
+ ['Открой первую таблицу в редакторе. Пока ничего в ней не меняй.','Оставь первую таблицу доступной редактору. Так же подключи вторую.','Поставь строки одной таблицы под строками другой. Заголовки должны совпасть.','Верни результат на лист и сложи числа для контроля.'],
+ ['Дай одинаковым полям одинаковые имена.','Убери пробелы по краям, не трогая середину кода.','Сделай буквы кода заглавными. Назначение оставь как есть.'],
+ ['Поставь соседние номера рядом, чтобы заметить копии.','Удаляй строку, только если все её поля повторяются.','Сохрани разные операции с одним и тем же товаром. Убери временный фильтр.'],
+ ['Коды оставь текстом. Складывать будем только числа.','Один товар для ремонта и для сборки — две разные группы.','В каждой группе сложи единицы товара. Считать строки здесь нельзя.'],
+ ['Назови количество по имени базы, чтобы различать источники.','Оставь все пары с обеих сторон. Нажимай поля в одном порядке.','Когда слева пусто, возьми код и назначение справа.','Отсутствующее количество считай нулём. Вычитай Б из А.'],
+ ['Оставь только признаки, которые нужны в отчёте.','Значения поля База должны стать названиями столбцов.','Сложи остатки двух столбцов внутри каждой строки.'],
+ ['Один код встречается с разными целями. Сначала выбери цель.','Сложи только строки, где совпали и код, и цель.','Проверь, сколько строк подошло. Нулевая сумма бывает и у реальной записи.'],
+ ['Сначала выясни номер строки кода внутри списка.','На той же позиции в соседнем столбце возьми название.','Покажи понятную надпись, если кода нет в каталоге.'],
+ ['Замени особый пробел обычным и убери его по краям.','Все буквы станут заглавными.','Остаток нужно превратить из текста в число. Сам ПДМ оставь текстом.'],
+ ['Две покупки одного товара могут быть разными операциями. Сверяй номер.','Считай номер от начала таблицы до текущей строки.','При повторной встрече номера поставь ноль.'],
+ ['Вычти уже занятый товар. Отрицательный ответ пока сохрани.','До нормы не хватает разницы. Если товара достаточно, заказ равен нулю.','Сначала отметь ошибки резерва. Заказывать по таким строкам рано.'],
+ ['Выпиши все пары из двух баз и убери повторные пары.','Для каждой пары получи два числа, по одному для каждого склада.','Положительная разница означает, что в А больше.','Сначала выясни, есть ли запись с каждой стороны. Потом проверяй равенство сумм.']
+ ]
+ const escape=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const table=rows=>'<div class="guideTable"><table>'+rows.map((r,j)=>'<tr>'+r.map(v=>j?'<td>'+escape(v)+'</td>':'<th>'+escape(v)+'</th>').join('')+'</tr>').join('')+'</table></div>'
+ function intermediate(k,j){
+  const r=results[id],source=samples[k][0][1],part=(n,limit=4)=>r.slice(0,limit).map(a=>a.slice(0,n))
+  if(j===routes[k].length-1)return r.slice(0,5)
+  switch(k){
+   case 0:return j<2?samples[0][j][1]:[r[0],r[6],r[7],r[8]]
+   case 1:return [r[0],...source.slice(1).map(a=>a.map(v=>j&&typeof v==='string'?v.trim():v))]
+   case 2:return j?[r[0],r[1],r[2],r[3]]:[r[0],r[1],r[2],r[2],r[3]]
+   case 3:return j?[['Ключ 1','Ключ 2','Операция'],['ПДМ','Назначение','Сумма']]:[source[0],source[1],['P-101','Резерв',3],['P-101','Сборка',8]]
+   case 4:return j===0?[['Источник','Поле','Строк'],['База_А','А',5],['База_Б','Б',6]]:j===1?[['ПДМ','А','База_Б.ПДМ','База_Б.Б'],['P-101',20,'P-101',18],['P-104',9,'null','null'],['null','null','P-105',6]]:[r[0].slice(0,4),['P-104','Ремонт',9,'null'],['P-105','Сборка','null',6]]
+   case 5:return j?part(3):source.map(a=>a.slice(1))
+   case 6:return j?part(3):[source[0],source[1],['P-101','Сборка',8],['P-101','Резерв',3]]
+   case 7:return j?[r[0],r[1],r[2],['P-109','#Н/Д']]:[['ПДМ','Позиция'],['P-104',4]]
+   case 8:return [r[0].slice(0,2),...source.slice(1).map(([v],i)=>[i+1,j?v.trim().toUpperCase():v.trim()])]
+   case 9:return part(j?4:3,5)
+   case 10:return part(j?6:5)
+   case 11:return part([2,4,5][j])
+  }
+ }
+ function step(j){
+  const k=id+(excel?6:0),path=routes[k][j].split('|')
+  return `<details class="guide"><summary>Не понимаю · показать пример</summary><small>${excel?'Excel 2016':(k===0||k===4)&&!j?'Excel 2016':'Редактор Power Query'} · схема действий</small>
+  <div class="ribbon">${path.map(t=>'<span>'+t+'</span>').join('<i>›</i>')}</div>
+  <p>${simple[k][j]}</p><b>После этого шага · фрагмент</b>${table(intermediate(k,j))}<details><summary>Исходник и образец результата</summary>${samples[k].map(([n,r])=>'<b>'+n+' · первые строки</b>'+table(r)).join('')}<b>После всех шагов</b>${table(results[id].slice(0,4))}</details></details>`
+ }
+ const num=s=>{const n=String(s).trim().replace(/[ \u00a0\u202f]/g,'').replace(',','.').replace('−','-');return /^-?\d+(\.\d+)?$/.test(n)?Number(n):NaN}
+ function auditTable(text,expected,keys,measure){
+  const lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(v=>v.trim())
+  if(!lines.length)return {problem:'Вставь результат с заголовками.'}
+  const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':','
+  const [head,...rows]=lines.map(l=>l.split(sep).map(v=>v.replace(/^"(.*)"$/,'$1')))
+  const [hdr,...target]=expected,idx=hdr.map(t=>head.indexOf(t))
+  if(head.length!==hdr.length||idx.includes(-1))return {problem:'Сверь заголовки. Нужны '+hdr.join(' · ')}
+  const numeric=hdr.map((_,j)=>typeof target[0][j]==='number')
+  const key=r=>JSON.stringify(keys.map(j=>r[j]))
+  const correct=new Map()
+  for(const r of target){const k=key(r);if(!correct.has(k))correct.set(k,[]);correct.get(k).push(r)}
+  let matched=0,dup=0,extra=0,wrong=0,bad=0,total=0
+  const notes=[],seen=new Set(),pending=[]
+  const note=s=>{if(notes.length<3)notes.push(s)}
+  const label=r=>keys.map(j=>r[j]).join(' / ').slice(0,70)
+  for(const raw of rows){
+   const r=idx.map((i,j)=>numeric[j]?num(raw[i]):raw[i])
+   if(raw.length!==hdr.length||r.some(Number.isNaN)){bad++;note('Проверь число полей и числовой формат у '+label(r));continue}
+   if(measure>=0)total+=r[measure]
+   const group=correct.get(key(r)),n=group?.findIndex(x=>x.every((v,j)=>v===r[j]))
+   if(n>=0){group.splice(n,1);matched++}else pending.push(r)
+  }
+  for(const r of pending){
+   const k=key(r),group=correct.get(k)
+   if(group?.length){const x=group.shift(),j=x.findIndex((v,i)=>v!==r[i]);wrong++;note(label(r)+' · '+hdr[j]+' — получено '+String(r[j]).slice(0,40)+', ожидается '+x[j]+'.')}
+   else if(group||seen.has(k)){dup++;note('Повтор ключа '+label(r))}
+   else{extra++;note('Лишняя строка '+label(r))}
+   seen.add(k)
+  }
+  const missing=Array.from(correct.values()).flat()
+  if(missing.length)notes.unshift('Пропущено, например, '+label(missing[0])+'.')
+  const delta=measure>=0&&!bad?total-target.reduce((s,r)=>s+r[measure],0):null
+  const msg=['Совпало '+matched+' из '+target.length+'.',missing.length?'Пропущено — '+missing.length+'.':'',dup?'Дублей — '+dup+'.':'',extra?'Лишних — '+extra+'.':'',wrong?'С расхождениями — '+wrong+'.':'',bad?'Некорректных — '+bad+'.':'',delta?'Поле «'+hdr[measure]+'» · разница суммы '+(delta>0?'+':'')+delta+'.':'',...notes].filter(Boolean)
+  const advice=dup?'Проверь, сгруппированы ли данные по ключу перед соединением.':missing.length&&extra?'Проверь пробелы, регистр и состав ключа.':missing.length?'Проверь фильтры и строки без пары во второй базе.':delta>0?'Проверь, не учтена ли операция дважды.':''
+  return {ok:matched===target.length&&rows.length===target.length,matched,delta,dup,missing:missing.length,wrong,extra,bad,msg:msg.join(' '),advice}
+ }
+ function feedback(){
+  const f=document.getElementById('feedback')
+  if(!f?.classList.contains('warn'))return
+  const a=page===9?exercise():{table:results[id],key:[[0,1,3],[0,1],[0],[0,1],[0,1],[0],[0,1],[0],[0],[0,3],[0],[0,1]][id+(excel?6:0)]}
+  const col=a.table[0].findIndex(x=>['Всего','Количество','Разница','Сумма','Доступно','Остаток','Изменение','Отклонение'].includes(x))
+  const v=auditTable(document.getElementById('input').value,a.table,a.key,col)
+  if(!v.problem&&!v.ok){
+   const prev=f.textContent
+   f.textContent=v.msg+' '+v.advice
+   const d=document.createElement('details');d.innerHTML='<summary>Подробный разбор</summary><p></p>';d.querySelector('p').textContent=prev
+   f.append(d)
+  }
+ }
+ return {step,auditTable,feedback,escape,table}
+})()

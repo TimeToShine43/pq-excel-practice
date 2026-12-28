@@ -1,0 +1,25 @@
+.gamebar{max-width:1120px;width:90%;margin:16px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#courses{width:auto;margin:0;border:0;border-radius:12px;background:#e6eeea;padding:4px}#courses a{border-radius:9px}
+.player{background:#192d3c;color:white;font-size:14px;padding:4px 16px 4px 7px;border-radius:14px;gap:12px}
+.player:hover,.portrait{background:#122539}.player .foxy{width:55px;height:58px}.player>b{padding:7px 12px;border-radius:8px;color:#ffe1a3;background:#33404b}
+.rank{display:flex;align-items:center;justify-content:space-between;gap:15px}.rank span{color:#ffdc91;white-space:nowrap}
+.gauge{width:100%;margin-top:7px;height:6px;border-radius:8px;background:#ffffff24;overflow:hidden}.gauge div{background:#ffcf74;height:100%}
+.scene{position:relative;overflow:hidden;background:#1a4354;min-height:290px}
+.scene>svg{position:absolute;width:100%;height:100%;inset:0}.scene>.foxy{width:90%;height:83%;left:5%;top:7%;filter:drop-shadow(0 6px 6px #0e233545)}
+.quest{background:#14273b;color:#fff;border:0;padding:30px 36px}
+.quest:before,.quest:after{display:none}.quest .scene{position:absolute;inset:0 0 0 51%;min-height:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 29%)}.quest .scene>.foxy{left:10%}
+.quest p,.quest .meta{color:#d8e6e9}.quest h2,.quest p{max-width:53%}.quest .tag{background:#294956;color:#a6f6cf}
+.quest .btn{color:#fff;background:#ffffff0b;border-color:#587181}.quest .primary{background:#ffd085;color:#332410;border-color:#ffd085}.quest .btn:hover{filter:brightness(1.13)}
+.prize{color:#ffdc99;justify-content:start;margin-top:18px;font-size:14px;width:fit-content}.prize:hover{text-decoration:underline}
+.gamegrid{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr);gap:20px;margin-top:20px}
+.portrait,.closet{border-radius:20px;overflow:hidden}.portrait{color:white;display:flex;flex-direction:column}.portrait .scene{flex:1}
+.caption{padding:18px 22px}.caption p{margin-top:9px;color:#c2d6dc;font-size:14px}.closet{background:white;border:1px solid var(--l);padding:24px}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{border-radius:8px;padding:9px 10px;font-size:14px;background:#f2f5f4}.tabs .active{background:#136e50;color:white}
+.loot{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0}
+.loot button{background:#233c4e;border-radius:12px;position:relative;border:3px solid transparent;aspect-ratio:1;min-width:0}
+.loot button:hover{background:#35556b}.loot button.picked{border-color:#ffbf55;box-shadow:0 0 0 2px #f7ae4b44}.loot svg{width:76%;height:73%}.loot b,.loot small{position:absolute;right:1px;bottom:1px;font-size:12px;color:#fff5da;border-radius:5px;background:#122134;padding:0 4px}.loot b{background:#107252}.info p,.badges p{color:#50625c;margin-top:5px}.closet small{display:block;margin-top:16px}
+.branch,.badges{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.branch a{display:grid;justify-items:center;gap:4px;background:#f1f5f4;border-radius:10px;padding:12px 4px;font-size:14px}.branch a:hover{outline:2px solid #36957a}.branch .cleared,.won{background:#dcf7ea;color:#086443}.branch b{font-size:13px}.branch a:last-child{box-shadow:inset 0 0 0 2px #eeba68}.medals{margin-top:24px}.badges{grid-template-columns:repeat(4,1fr)}.badges .panel{padding:18px}.badges p{font-size:14px}
+.reward{margin-top:12px;padding:15px;background:#182f42;color:#ffdf9c;border-radius:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.reward a{color:white;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){.buddy{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-1.5px)}}}
+@media(max-width:940px){.gamegrid{grid-template-columns:2fr 3fr}.closet{padding:16px}.gamebar{flex-wrap:wrap}.branch{grid-template-columns:repeat(3,1fr)}.badges{grid-template-columns:1fr 1fr}.quest{padding:24px}.quest .scene{left:55%}.quest h2,.quest p{max-width:61%}}
+@media(max-width:760px){.gamegrid{grid-template-columns:1fr;gap:12px}.gamebar{display:grid;grid-template-columns:1fr;gap:10px}.player{justify-content:space-between}.player>div{flex:1}.player .foxy{width:43px;height:49px}.player .rank{gap:4px;font-size:13px}.player>b{padding:5px 7px}.quest{padding:21px 19px 212px}.quest .scene{inset:auto 0 0;height:215px;mask-image:linear-gradient(transparent,black 21%)}.quest .scene>.foxy{left:5%;top:11%}.quest h2,.quest p{max-width:none}.quest .actions{margin-top:14px}.quest .btn{font-size:13px;padding:9px}.portrait .scene{min-height:225px}.loot{gap:5px;margin:15px 0}.tabs button{font-size:13px;padding:8px;flex-grow:1}.branch a{font-size:13px}.prize{font-size:13px}.badges .panel{padding:12px;margin:0}.badges{margin-top:14px}}
+@media print{.gamebar,.scene{display:none}}

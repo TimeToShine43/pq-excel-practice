@@ -1,0 +1,72 @@
+.focusBar,.focusNav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.focusBar a,.insights a,.focusNav small{color:var(--g);font-weight:600;font-size:14px}
+.focusBar a,.focusNav{display:none}
+.focused .focusBar a,.focused .focusNav{display:flex}
+.focused .focusNav{justify-content:space-between;margin-bottom:0}
+.focused :is(.gamebar,header,.crumb,.stageTabs,.change,.resources,.stepEnd,.stepTitle>svg){display:none}
+.focused .workspace{display:block}
+.focused main{max-width:760px;padding-top:10px}
+.focused .unitTitle h1{font-size:23px}
+.focused .stepTitle:disabled{opacity:1;cursor:default}
+.focused .stepBody{padding-left:0}
+.focused .aim{padding:14px 18px}
+.focused .focusBar{border-bottom:1px solid var(--l);padding-bottom:12px;justify-content:space-between}
+.focused #stepInfo{scroll-margin:20px}
+.aid{margin-top:16px;border-top:1px solid var(--l);padding:14px 0 0}
+.aid b{display:block;margin:10px 0 4px}
+.insights{padding:20px;margin-top:18px}
+.insights h2,.insights p{margin:0 0 8px}
+.instruction[hidden]{display:none!important}
+@media(max-width:780px){.workspace{display:flex;flex-direction:column}.workspace>*{width:100%;min-width:0}.workspace .resources{position:static}.focusBar .btn,.focusNav .btn{width:auto;padding:9px 11px}.focused .steps{padding:14px}.focusBar{gap:8px}.focusBar a{font-size:13px}}
+@media print{.focusBar,.focusNav{display:none!important}.focused .instruction[hidden],.focused .stepBody[hidden]{display:block!important}}
+.gamebar{flex-wrap:wrap}
+.pivotLine,.pivotMini{display:flex;align-items:center;gap:15px;padding:17px 20px;justify-content:space-between;color:inherit}
+.pivotMini{margin-top:18px;flex-wrap:wrap}
+.pivotLine strong{flex:1}
+.pivotLine+.pivotLine{border-top:1px solid var(--l)}
+.pivotLine:hover,.pivotMini:hover{background:var(--raised,#f0faf6)}
+.pivotLine span,.pivotMini span,.pivotPart small,.pivotNext small{color:var(--g);font-weight:600;font-size:14px}
+.pivotNext,.pivotPart{padding:22px;margin:18px 0}
+.pivotPart h2,.pivotNext h2{margin:5px 0 10px}
+.pivotPart li+li{margin-top:10px}
+.pivotPart ol{padding-left:22px}
+.pivotPart input{font:inherit;padding:11px;width:150px;min-width:0;border-radius:10px;border:1px solid var(--l);background:var(--sunken,white);color:inherit}
+.pivotPart label{font-weight:bold}
+.pivotPart .actions{flex-wrap:wrap}
+.pivotPart:has(:disabled){opacity:.72}
+.pivotWork .lessonbody{display:block}
+@media(max-width:680px){.gamebar #courses{width:100%;gap:2px}.gamebar #courses a{padding:10px 3px;font-size:13px;white-space:nowrap;justify-content:center}.pivotLine{gap:9px;padding:14px 12px}.pivotPart{padding:16px}}
+@media print{.pivotPart .actions,#pivotEnd,.pivotWork button{display:none}.pivotPart{break-inside:avoid;opacity:1!important}}
+.pivotPart,.pivotWork,.lessonbody{overflow-wrap:anywhere;min-width:0}
+#clock,.timing{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;padding:8px 0}
+#clock time{font-weight:bold;font-variant-numeric:tabular-nums}
+#clock button{color:var(--g);border:1px solid var(--l);border-radius:8px;padding:6px 12px;font-size:14px}
+.timing{justify-content:space-between;border-top:1px solid var(--l)}
+.insights summary{cursor:pointer;font-weight:600}
+.insights .actions{flex-wrap:wrap;margin-bottom:12px}
+.insights button:disabled{opacity:.55}
+@media print{#clock{display:none}}
+.labWork .pivotPart{margin-top:0}
+#query{width:100%;margin-top:10px;font:15px/1.6 Consolas,monospace;background:var(--sunken,#f4f7f6);color:inherit;border:1px solid var(--l);border-radius:12px;padding:14px;resize:vertical}
+.labWork .scroll{overflow:auto;max-height:380px;margin:12px 0}
+.labWork td,.labWork th{text-align:left;padding:7px;border-bottom:1px solid var(--l);font-size:14px}
+.labWork .formula code{white-space:pre-wrap;overflow-wrap:anywhere}
+.labWork .why{margin:12px 0}
+@media(max-width:500px){.gamebar #courses{display:grid;grid-template-columns:1fr 1fr}.gamebar #courses a{padding:7px 3px}}
+.projectLink{padding:9px 0;font-size:14px;border-top:1px solid var(--l)}
+.projectLink[aria-current]{color:var(--g);font-weight:bold}
+#finalAnswer{display:block;width:100%;margin:12px 0;max-width:100%;padding:10px;font:inherit;background:var(--sunken,white);color:inherit;border:1px solid var(--l);border-radius:8px}
+.labWork .book,.pivotWork .book{display:block;overflow-wrap:anywhere}
+.labWork .book p,.pivotWork .book p{margin:10px 0}
+.labWork .book .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.labWork .book .actions a{padding:9px 5px;font-size:13px}
+.labWork .resources{position:static}
+.labWork .projectLink{display:block}
+#clock button{background:var(--card,white)}
+.copyBox .flex{flex-wrap:wrap}
+.copyBox .btn{min-width:0}
+.routeLink{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--g);margin:14px 0}
+@media(max-width:850px){.labWork .book:has(.projectLink) .projectLink:not([aria-current]){display:none}.labWork .book:has(.projectLink) .projectLink[aria-current]{display:none}.labWork .book .actions{margin:4px 0 0}.labWork .book,.pivotWork .book{padding:15px}.pivotWork .book .btn:not(.primary){margin-top:5px}}
+@media print{.labWork .book .projectLink,.labWork .actions,.pivotPart button{display:none!important}.pivotPart{break-inside:auto}}
+.routeLink a.btn{width:auto;min-height:32px;padding:5px 9px}
+@media(min-width:851px),print{.routeLink{display:none}}

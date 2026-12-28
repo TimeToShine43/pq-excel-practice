@@ -1,0 +1,59 @@
+.mentorEntry,.trainerHead,.scheduleRow,.skillLine,.workTimer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mentorEntry{padding:14px 18px;background:var(--card,#fff);border:1px solid var(--l);border-left:4px solid var(--g);border-radius:14px;flex-wrap:wrap;margin:15px 0;color:inherit}
+.mentorEntry b,.trainer a:not(.btn),.trainerHead a{color:var(--g)}
+.mentorEntry small,.trainer small,.skillLine small,.scheduleRow small{display:block;color:var(--m);line-height:1.55;font-size:14px;margin-top:3px}
+.trainer{max-width:960px;margin:auto}
+.trainerHead{flex-wrap:wrap;background:none;border:0}
+.trainerHead h1{margin:0}
+.zone{margin:18px 0;padding:clamp(16px,3vw,26px);min-width:0;overflow-wrap:anywhere}
+.zone h2{margin:7px 0 12px}
+.zone p{margin:8px 0 14px}
+.zone .actions,.zone .flex,.workTabs,.fieldChips,.ribbon{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.workTabs{border-bottom:1px solid var(--l);margin-top:16px;gap:4px 15px}
+.trainer .workTabs a{color:var(--m);padding:10px 0;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+.trainer .workTabs a[aria-current]{color:var(--g);border-color:currentColor}
+.trainer .lead{background:linear-gradient(112deg,var(--card,white),var(--raised,#dcf6e8));border-left:4px solid var(--g)}
+.trainer .lead .btn{display:inline-flex}
+.toolsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.toolsGrid a.zone{display:block;margin:0}
+.toolsGrid .zone p{color:var(--body,#425e54);margin-bottom:0}
+.toolsGrid .zone:hover,.mentorEntry:hover{border-color:var(--g)}
+.skillLine,.scheduleRow{padding:15px 0;border-top:1px solid var(--l);font-size:15px}
+.skillLine span,.scheduleRow span{flex:1}
+.skillLine progress{width:26%;height:10px;accent-color:var(--g)}
+.skillLine b{width:44px;text-align:right}
+.zone label{display:block;font-weight:600;margin-top:16px}
+#difficulty,#workInput{width:100%;padding:12px;font:inherit;color:inherit;background:var(--sunken,#f6faf8);border:1px solid var(--l);border-radius:10px;margin:10px 0;max-width:100%}
+#workInput{resize:vertical;font:14px/1.6 Consolas,monospace}
+#bookStatus,#trainerStatus,.zone [role=status]{margin-top:8px;white-space:pre-line}
+.guide{margin:14px 0;padding:12px 14px;border:1px solid var(--l);border-radius:10px;min-width:0}
+.guide summary,.zone summary,#feedback summary{color:var(--g);cursor:pointer;font-weight:600}
+.guide[open] summary{margin-bottom:10px}
+.guideTable{overflow:auto;max-width:100%;margin:7px 0 16px}
+.guideTable table{border-collapse:collapse;white-space:pre;font-size:14px}
+.guideTable :is(th,td){border:1px solid var(--l);padding:6px 9px;text-align:left}
+.guideTable th{background:#08794f;color:white}
+.ribbon{margin-top:8px;background:var(--sunken,#f3f6f5);border:1px solid var(--l);border-radius:8px;padding:10px}
+.ribbon span,.fieldChips span{font-size:14px;font-weight:600;background:var(--raised,#e9f1ed);border-radius:6px;padding:6px 9px}
+.ribbon span:last-child{background:#72e4ba;color:#073d2d;box-shadow:0 0 0 2px #149d7270}
+.office{position:relative;overflow:hidden;border-radius:14px;height:180px;background:#102338;margin:16px 0}
+.office .scene{position:absolute;inset:0;width:100%;height:100%;mask:none;overflow:hidden}
+.office .scene>.foxy{position:absolute;left:5%;top:8%;width:90%;height:86%}
+.office.decor1 .scene>svg:first-child{filter:hue-rotate(35deg) saturate(1.7)}
+.office.decor2 .scene>svg:first-child{filter:hue-rotate(90deg) brightness(.72)}
+.office.decor3 .scene>svg:first-child{filter:sepia(.9) saturate(2)}
+.office:after{content:'';position:absolute;bottom:0;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#ac7448 0 32px,#764e35 32px 35px);border-top:5px solid #e4ad68}
+.zone button:disabled{opacity:.55}
+@media(max-width:620px){.toolsGrid{grid-template-columns:1fr}.skillLine,.scheduleRow{gap:7px;flex-wrap:wrap}.skillLine progress{width:15%}.workTabs{gap:0 12px}.trainer .workTabs a{font-size:14px}.workTimer{width:100%}.workTimer .btn{width:auto}.zone .btn{white-space:normal}.guide{padding:10px}.scheduleRow b{font-size:13px}.mentorEntry{padding:12px;gap:5px}.trainerHead h1{font-size:24px}}
+@media print{.mentorEntry,.workTabs,.trainerHead,.zone .actions,.office,.workTimer,#workInput{display:none!important}.zone{break-inside:auto}}
+.office .scene{min-height:0}
+.trainer header.trainerHead{background:transparent}
+.toolsGrid .zone p{font-weight:400}
+.trainer .zone .workTimer button{width:auto}
+.trainer .zone .workTimer{flex-wrap:wrap}
+.guideTable td{white-space:pre}
+.guideTable tbody tr:nth-child(even){background:var(--sunken,#f1f7f5)}
+.office.decor1:before,.office.decor2:before,.office.decor3:before{content:'';position:absolute;z-index:2;bottom:15px;left:8%;width:30px;height:40px;background:linear-gradient(90deg,#063955 33%,#54e0f9 34% 64%,#067090 65%);clip-path:polygon(50% 0,95% 30%,75% 100%,25% 100%,5% 30%)}
+.office.decor2:before{background:#ffdf8a;clip-path:polygon(50% 0,66% 33%,100% 38%,72% 61%,82% 100%,50% 78%,18% 100%,28% 61%,0 38%,34% 33%)}
+.office.decor3:before{background:#ffd379;width:50px;height:68px;clip-path:polygon(0 0,20% 0,20% 14%,40% 14%,40% 0,60% 0,60% 14%,80% 14%,80% 0,100% 0,100% 25%,86% 30%,86% 100%,14% 100%,14% 30%,0 25%)}
+#workKind{width:100%;padding:12px;font:inherit;color:inherit;background:var(--sunken,#f6faf8);border:1px solid var(--l);border-radius:10px;margin:10px 0;max-width:100%}

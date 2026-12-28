@@ -1,0 +1,89 @@
+#appearance{position:relative;z-index:20}
+#mode{height:43px;width:43px;background:white;border:1px solid #c9d8d2;border-radius:11px;color:#245645}
+#modes{position:absolute;right:0;top:calc(100% + 8px);padding:8px;min-width:215px;border-radius:15px;background:#fff;border:1px solid var(--l);box-shadow:0 12px 40px #0e252425}
+#modes strong{display:block;color:var(--m);font-size:13px;font-weight:600;margin:6px 10px 8px}
+#modes button{justify-content:start;padding:10px 11px;width:100%;border-radius:8px;font-size:15px;font-weight:500}
+#modes button[aria-pressed=true]:after{content:"✓";margin-left:auto;font-weight:700}
+#mode:hover,#modes button:hover,#modes button[aria-pressed=true]{background:#e5f4ed;color:#086447}
+@media(min-width:761px) and (max-width:835px){.rightTools{gap:7px}.player .rank{gap:8px}.player .rank strong{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#courses a{padding:9px 13px}}
+@media(max-width:760px){#mode{height:37px;width:37px}.rightTools{gap:6px}#modes{right:-55px}.rightTools #account{padding:8px 9px}}
+@media(max-width:385px){.brand{font-size:15px;gap:4px}.brand svg{width:24px}.rightTools{gap:4px}.gamebar .rightTools .player{padding:0 2px}.rightTools #account{font-size:12px;padding:8px 5px}}
+@media screen{
+html[data-theme=dark]{color-scheme:dark;background:#0e151e;--canvas:#0e151e;--card:#18232f;--sunken:#101a25;--raised:#22313f;--edge:#344658;--text:#edf3f7;--body:#cedae4;--dim:#a4b7c8;--accent:#69e0b7;--positive:#173d36;--gold:#ffda92}
+[data-theme=dark] body{--g:var(--accent);--m:var(--dim);--l:#2e3e4d;background:var(--canvas);color:var(--text)}
+[data-theme=dark] ::selection{background:#306859;color:white}
+[data-theme=dark] :is(button,a,summary,input,textarea,select):focus-visible{outline-color:#80f4cb}
+[data-theme=dark] header{background:#131e29;border-color:var(--l)}
+[data-theme=dark] :is(.panel,.paper,.closet,.product,#accountBox,#modes){background:var(--card);box-shadow:0 5px 16px #02091124}
+[data-theme=dark] :is(nav a,.excel,.legend,.topicEnd,.stageTabs a,.meta,.outline,.manual,.autoNote,.sample small,.stepTitle>svg,:where(#cloudStatus)){color:var(--dim)}
+[data-theme=dark] :is(nav a:hover,nav a.on,.stageTabs a:hover,.stageTabs a.present,.stepTitle[aria-expanded=true],.now .topicEnd,.topic a:hover,.footgame){color:var(--accent)}
+[data-theme=dark] :is(.paper p,.pad p,.rules,.info p,.badges p,.prep,.change:before){color:var(--body)}
+[data-theme=dark] :is(.topic+.topic,.reportRow+.reportRow,.stageTabs,.sample,.sample span+span,.gameMenu,.prep,.book .outline){border-color:var(--edge)}
+[data-theme=dark] .prep{border-left-color:#48987f}
+[data-theme=dark] :is(:where(#mode),:where(#account),.dismiss,.btn,.tabs button,.branch a,.shortcuts a,.reportLinks a,.stageTabs span,.number){background:var(--raised);border-color:var(--edge);color:var(--body)}
+[data-theme=dark] :is(.btn:hover,.tabs button:hover,:where(#account):hover,.dismiss:hover,.branch a:hover,:where(#mode):hover,.row:hover,.player:hover,:where(#modes) button:hover){color:var(--text);background:#304657}
+[data-theme=dark] #courses{background:#1b2936;box-shadow:inset 0 0 0 1px var(--l)}
+[data-theme=dark] #courses a{color:var(--body)}
+[data-theme=dark] #courses a:hover:not(.selected){color:var(--text);background:#2b3f4e}
+[data-theme=dark] :is(#courses a.selected,.btn.primary,.tabs .active,.stageTabs .present span,.stepTitle[aria-expanded=true] .number,.gameMenu .current,.gameMenu a:hover){color:#06281e;background:#69dfb4;border-color:#69dfb4}
+[data-theme=dark] :is(.btn.primary:hover,.tabs .active:hover,#courses a.selected:hover){color:#06281e;background:#8becc9;border-color:#8becc9}
+[data-theme=dark] :is(.stageTabs span.passed,.instruction.marked .number,.shortcuts .complete,.reportLinks a.complete,.branch .cleared,.won,.check,.checkpoint,.btn.solo,.pill,#modes button[aria-pressed=true]){background:var(--positive);color:#abf2d6;border-color:#367a65}
+[data-theme=dark] .checkpoint b{color:var(--g)}
+[data-theme=dark] .check p{color:#d5f3e7}
+[data-theme=dark] .warn{background:#48291f;color:#ffc8a7;border:1px solid #885039}
+[data-theme=dark] .topic.now{background:#162f32}
+[data-theme=dark] .topic .icon{background:#253949!important;color:#9ebde3!important}
+[data-theme=dark] .topic:nth-child(3n) .icon{background:#362d50!important;color:#c5b2ff!important}
+[data-theme=dark] .topic:nth-child(4n) .icon{background:#443627!important;color:#ffca84!important}
+[data-theme=dark] .topic.now .icon,[data-theme=dark] .topic:nth-child(5n) .icon{background:#1a493e!important;color:#86e8c7!important}
+[data-theme=dark] :is(.track,.line){background:#304456}
+[data-theme=dark] :is(.track div,.line div){background:var(--accent)}
+[data-theme=dark] :is(.aim .why,.answerTable){background:var(--sunken)}
+[data-theme=dark] :is(textarea,select,input,:where(#cloud) input,.change option){background-color:var(--sunken);border-color:#43596a!important;color:var(--text)}
+[data-theme=dark] :is(input,textarea)::placeholder{opacity:1;color:#92a7b9}
+[data-theme=dark] .change select{color:transparent!important}
+[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23b3c9d9' stroke-width='2'/%3E%3C/svg%3E")}
+[data-theme=dark] :is(.sample,th){background:#1b3938;color:#b9f1d9}
+[data-theme=dark] .sample span{color:#c9f3e1}
+[data-theme=dark] .formula code{background:#102031;color:#b7d9ff;border:1px solid #324c68}
+[data-theme=dark] .player{box-shadow:inset 0 0 0 1px #334a5f}
+[data-theme=dark] .quest{box-shadow:0 0 0 1px #354758}
+[data-theme=dark] .quest :is(p,.meta){color:#d8e6e9}
+[data-theme=dark] .quest .btn{color:white;background:#20374c;border-color:#527188}
+[data-theme=dark] :is(.quest .primary,.market .caption .btn){color:#302410;background:#ffd085;border-color:#ffd085}
+[data-theme=dark] .gameMenu>span,[data-theme=dark] .t3{background:#4b3521;color:var(--gold)}
+[data-theme=dark] .t2{background:#44335e;color:#e5c4ff}
+[data-theme=dark] .t1{background:#234565;color:#b9dcff}
+[data-theme=dark] .t0{background:#2b443f;color:#c3e3da}
+[data-theme=dark] .product small{color:var(--gold)}
+[data-theme=dark] .loot button:not(.picked){border-color:#3a5062}
+[data-theme=dark] .choice:focus{box-shadow:0 0 0 2px var(--accent)}
+[data-theme=dark] .strike input[aria-invalid=true]{border-color:#ff997c!important}
+[data-theme=dark] #accountBox::backdrop{background:#02090fba}
+}
+@media print{#appearance{display:none!important}html,body{color-scheme:light;background:white;color:#111}}
+@media screen{
+[data-theme=dark] .change:before{color:var(--body)}
+[data-theme=dark] nav a.on,[data-theme=dark] nav a:hover,[data-theme=dark] .stageTabs a.present,[data-theme=dark] .stageTabs a:hover,[data-theme=dark] .topic.now .topicEnd{color:var(--accent)!important}
+[data-theme=dark] .shortcuts a.complete,[data-theme=dark] .reportLinks a.complete,[data-theme=dark] .branch .cleared,[data-theme=dark] .instruction.marked .number,[data-theme=dark] .stageTabs .passed{background:#1b493f!important;color:#a6f2d5!important}
+[data-theme=dark] .hero.quest .btn.primary{background:#ffd085;color:#302410;border-color:#ffd085}
+[data-theme=dark] .quest .meta{color:#d8e6e9!important}
+}
+@media screen{
+[data-theme=dark] :is(#mode,#account){background:var(--raised);border-color:var(--edge);color:var(--body)}
+[data-theme=dark] :is(#mode,#account):hover{background:#304657;color:var(--text)}
+[data-theme=dark] #cloudStatus{color:var(--dim)}
+[data-theme=dark] .change option{color:var(--text)}
+[data-theme=dark] .market .caption .btn{color:#302410;background:#ffd085;border-color:#ffd085}
+}
+
+.copyBox{margin:20px auto;padding:20px;border:1px solid var(--l);border-radius:16px;color:inherit;background:var(--card,white);font:inherit}
+.copyBox h2,.copyBox p{margin:0 0 8px}
+.copyBox small{color:var(--m)}
+.copyBox .actions{flex-wrap:wrap;gap:8px}
+dialog.copyBox{margin:auto;width:min(94vw,540px);max-height:90dvh}
+dialog.copyBox::backdrop{background:#030e1db5}
+.copyBox table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+.copyBox th,.copyBox td{text-align:right;border-bottom:1px solid var(--l);padding:5px 2px}
+.copyBox th:first-child{text-align:left}
+.copyBox [role=status]:not(:empty){margin-top:12px;font-weight:600}
