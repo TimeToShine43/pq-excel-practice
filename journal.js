@@ -28,7 +28,8 @@ const journal=(()=>{
   v.log[task]=r
   try{write(v,owner)}catch{const t=document.querySelector('#clock');if(t)t.textContent='Не удалось сохранить время.'}
  }
- let pending='',bell=false,notified=false
+ let pendingPath='',pending='',bell=false,notified=false
+ function openPath(path){pendingPath=path;location.hash=path}
  function launch(p,i){pending=(excel?'e':'x')+(p===9?'s':'a')+i;go(p,i)}
  async function remind(){
   if(!('Notification' in window))return
@@ -67,7 +68,7 @@ const journal=(()=>{
  }
  function mount(){
   prepare()
-  const run=pending&&task===pending;pending=''
+  const run=(pending&&task===pending)||(pendingPath&&pendingPath===location.hash);pending='';pendingPath=''
   if(!task)return
   const node=document.querySelector('.workspace')
   node.insertAdjacentHTML('beforebegin','<section id="clock" aria-label="Таймер занятия"><div><small></small><time>0:00</time></div><button class="run" onclick="journal.toggle()"></button><button class="alarm" title="Уведомление для текущего задания, пока вкладка открыта" onclick="journal.remind()"></button></section>')
@@ -90,11 +91,11 @@ const journal=(()=>{
  function filter(){return paint[skin()]}
  function closet(){
   const n=pivots.count(pivots.read())
-  return `<section class="paper insights"><h2>Палитры героя</h2><p>Пройдено сводных — ${n} из 16. Каждые четыре занятия открывают новый цветовой стиль.</p><div class="actions">${themes.map((s,i)=>`<button class="btn ${skin()===i?'primary':''}" onclick="journal.equip(${i})" ${n<i*4?'disabled':''}>${s}${n<i*4?' · '+i*4+'/16':''}</button>`).join('')}</div><a href="#pivot/0">К сводным таблицам →</a></section>`
+  return `<section class="paper insights"><h2>Палитры героя</h2><p>Пройдено сводных — ${n} из 16. Каждые четыре занятия открывают новый цветовой стиль.</p><div class="actions">${themes.map((s,i)=>`<button class="btn ${skin()===i?'primary':''}" onclick="journal.equip(${i})" ${n<i*4?'disabled':''}>${s}${n<i*4?' · '+i*4+'/16':''}</button>`).join('')}</div><a href="#home/0">К маршруту →</a></section>`
  }
  function equip(i){if(i*4>pivots.count(pivots.read()))return;const v=read();v.skin=i;write(v);refreshHero();main.innerHTML=profile()}
  setInterval(()=>{if(start)tick()},1000)
  window.addEventListener('pagehide',()=>{if(start)pause()})
  window.addEventListener('pageshow',tick)
- return {launch,remind,prepare,mount,finish,toggle,normalize,read,stats,snapshot,filter,closet,equip}
+ return {openPath,launch,remind,prepare,mount,finish,toggle,normalize,read,stats,snapshot,filter,closet,equip}
 })()

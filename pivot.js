@@ -35,13 +35,13 @@ const pivots=(()=>{
  }
  function lesson(rows,i){
   const a=pivotCases[i],x=rows[i],[file,sheet,n]=books[a[0]]
-  return `<div class="flex"><a href="#pivot/0">← Все сводные</a><small>Занятие ${i+1} из 16 · 20–25 мин</small></div>
+  return `<div class="flex"><a href="#home/0">← Маршрут</a><small>${campaign.trailLabel()} · Сводная таблица · 20–25 мин</small></div>
   <h1>${a[1]}</h1><div class="workspace pivotWork"><aside class="resources"><div class="paper book"><strong>Свежая копия для занятия</strong><p>${sheet} · ${n} строк</p><a class="btn primary" href="${file}.xlsx" download>Скачать XLSX</a><p>Используй только исходные данные книги. Задание выполняй по этой странице.</p><button class="btn" onclick="window.print()">Печать / PDF</button></div></aside>
   <div class="lessonbody"><section class="paper aim"><h2>Задача</h2><p>${a[2]}</p>${i&&i!==15?'<details class="why"><summary>Как создать сводную</summary><p>Щёлкни внутри исходной таблицы. На вкладке «Вставка» выбери «Сводная таблица» и новый лист. Справа перетаскивай названия в нужные области. Если списка нет, щёлкни внутри сводной и включи список полей на вкладке «Анализ».</p></details>':''}</section>
   ${question(a,i,0,x)}${question(a,i,1,x)}
   <div id="pivotEnd">${x.steps===2?end(i):''}</div><small>Сверяются два числа, а не устройство отчёта. Ошибок за все попытки — <span id="errCount">${x.errors}</span>.</small></div></div>`
  }
- function end(i){return `<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions"><a class="btn primary" href="${i===15?'#pivot/0':link(i+1)}">${i===15?'К итогам курса':'Следующее занятие'} →</a></div>`}
+ function end(i){return `<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions">${campaign.nextLink()}</div>`}
  function grade(e,i,j){
   e.preventDefault()
   const score=goal.before(),rows=read(),x=rows[i],a=pivotCases[i],f=e.target,out=f.querySelector('[role=status]')
@@ -66,7 +66,7 @@ const pivots=(()=>{
   const i=Number(location.hash.split('/')[1])-1
   document.title=(i<0?'Сводные таблицы':pivotCases[i][1])+' · Практикум'
   document.querySelector('.gamebar #courses .selected')?.classList.remove('selected')
-  document.querySelector('#pivotLink').classList.add('selected')
+
   const rows=read()
   return i<0?home(rows):lesson(rows,i)
  }

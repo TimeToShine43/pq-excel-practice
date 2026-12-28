@@ -1,0 +1,57 @@
+.gamebar #courses{display:block;flex:1;min-width:0;background:none;box-shadow:none;padding:0;width:auto}
+[data-theme=dark] .gamebar #courses{background:none;box-shadow:none}
+.questBell{width:100%;border:1px solid var(--l);border-radius:13px;background:var(--card,#fff);padding:10px 14px;justify-content:start;gap:12px;font-size:14px;text-align:left}
+.questBell svg{color:var(--g)}
+.questBell svg:last-child{margin-left:auto;width:16px}
+.questBell span{color:var(--g);white-space:nowrap;display:flex;align-items:center;gap:7px}
+.questBell i{background:#ffb44c;width:8px;height:8px;border-radius:100%;box-shadow:0 0 0 4px #ffb44c22}
+.questBell strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prize{color:#ffd085;font-weight:650;font-size:15px}
+.hero.quest .actions{max-width:57%}
+.questDialog{width:min(94vw,540px);padding:24px;color:inherit;background:var(--card,#fff);border:1px solid var(--l);border-radius:18px;max-height:88dvh}
+.questDialog::backdrop{background:#071021b8}
+.questDialog h2,.questDialog h3,.trailHead h2{margin:0}
+.questDialog p,.qPart,.chapterPrize,.trailRow small{font-size:14px;color:var(--m)}
+.nowQuest{border:1px solid var(--l);padding:16px;border-radius:12px;background:var(--sunken,#f5faf7)}
+.nowQuest h3{margin-top:5px}
+.nowQuest small,.bonusLinks a,.trailHead button{color:var(--g);font-weight:600}
+.qPart{padding:3px 0}
+.bonusLinks,.skyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bonusLinks{margin:16px auto;font-size:14px}
+.bonusLinks a{justify-content:start}
+.questDialog summary{cursor:pointer}
+.trailHead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 14px;gap:10px;flex-wrap:wrap}
+.trailHead button{font-size:15px}
+.trail .paper{margin:10px 0;padding:0 20px;overflow:hidden}
+.trail summary,.trailRow{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:14px;font-size:16px;padding:14px 0}
+.trail summary{cursor:pointer}
+.trail summary::-webkit-details-marker{display:none}
+.trail summary span,.trail summary b{color:var(--m);font-size:14px;font-weight:500}
+.trail summary b::after{content:" ＋";color:var(--g)}
+.trail details[open] summary b::after{content:" −"}
+.trailRow{border-top:1px solid var(--l);font-weight:500}
+.trailRow>b{font-size:13px;border:1px solid var(--l);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.trailRow.active>b{background:var(--g);color:var(--card,#fff)}
+.trailRow.active,.trailRow.active small,.trailRow.won b,a.trailRow:hover{color:var(--g);font-weight:650}
+div.trailRow,a[aria-disabled=true]{color:var(--m);cursor:default}
+.chapterPrize{padding:10px 0 14px;border-top:1px solid var(--l)}
+.skyGrid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+.skyGrid button{border:2px solid var(--l);border-radius:12px;font-size:14px;display:grid;gap:4px;padding:9px;justify-content:stretch;text-align:left}
+.skyGrid button::before{content:"";height:42px;border-radius:7px;background:var(--sky)}
+.skyGrid button[aria-pressed=true]{border-color:var(--g)}
+.skyGrid button:disabled{opacity:.57}
+.skyGrid small{color:var(--m)}
+.questPop{position:fixed;right:24px;bottom:24px;z-index:24;max-width:min(400px,90vw);border-radius:16px;border:1px solid #649c9b;background:#162c3b;color:white;box-shadow:0 8px 32px #0004;padding:16px 38px 16px 18px;font-size:15px}
+.questPop b{color:#ffd085}
+.questPop a{justify-content:start;color:#96f0d0;margin-top:6px}
+.questPop button{position:absolute;top:6px;right:12px;font-size:22px}
+.goalList .contrib{display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:9px 0;font-size:15px}
+main .actions a.btn{white-space:normal;text-align:center;overflow-wrap:anywhere}
+@media(max-width:960px){.questBell{gap:7px;padding:10px}.questBell strong{max-width:32vw}.hero.quest .actions{max-width:62%}}
+@media(max-width:780px){
+.gamebar #courses{width:100%}.questBell strong{max-width:none;white-space:normal;font-size:13px}.questBell{font-size:13px}
+.hero.quest .actions{max-width:100%}.trail .paper{padding:0 13px}.trail summary,.trailRow{font-size:14px;gap:9px}.trailRow small,.trail summary span,.trail summary b{font-size:12px}
+.questPop{right:5vw;bottom:12px}.questDialog{padding:15px}.trailHead h2{font-size:20px}
+}
+@media(max-width:520px){.questBell{display:grid;grid-template-columns:auto 1fr auto;gap:2px 9px}.questBell svg{grid-row:1/3}.questBell svg:last-child{grid-column:3}.questBell span,.questBell strong{grid-column:2}.questBell span{font-size:12px}.trailRow{grid-template-columns:auto 1fr}.trailRow b{grid-row:1/3}.trailRow small{grid-column:2}.trail summary b{white-space:nowrap}.intro h1{font-size:22px}.questDialog .bonusLinks{grid-template-columns:1fr}}
+@media print{.questPop,.questBell{display:none}}

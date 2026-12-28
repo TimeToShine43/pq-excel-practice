@@ -29,9 +29,9 @@ const lab=(()=>{
   const row=read()[i],d=i<dax.length,a=d?dax[i]:sqlCases[i-dax.length]
   document.title=(a?a[0]:'Power Pivot и SQL')+' · Практикум'
   document.querySelector('#courses .selected')?.classList.remove('selected')
-  document.querySelector('#labLink').classList.add('selected')
+
   if(!a)return home()
-  return `<div class="flex"><a href="#lab/0">← Power Pivot и SQL</a><small>${d?'DAX':'SQLite'} · 20–25 мин</small></div><h1>${a[0]}</h1>
+  return `<div class="flex"><a href="#home/0">← Маршрут</a><small>${campaign.trailLabel()} · ${d?'DAX':'SQLite'} · 20–25 мин</small></div><h1>${a[0]}</h1>
   <div class="workspace labWork"><aside class="resources"><div class="paper book">${d?'<strong>Остатки · 5 000 строк</strong><a class="btn primary" download href="Boss_XL.xlsx">Скачать XLSX</a><p>Щёлкни в таблице и добавь её в модель данных. Открой Power Pivot → «Меры» → «Создать меру». Введи название отдельно от формулы.</p><small>Если Excel отклоняет точку с запятой, попробуй запятую между аргументами.</small>':'<strong>Таблица stock</strong><p>pdm — код<br>purpose — назначение<br>qty — количество<br>base — база (А или Б)</p><small>Представления a и b содержат по шесть строк. В значениях базы используются кириллические буквы.</small>'}</div></aside>
   <div class="lessonbody"><section class="paper pivotPart"><h2>Задача</h2><p>${a[1]}</p>
   ${d?`<div class="formula"><code>${esc(a[2])}</code><button class="copy" onclick="copyFormula(this)">Скопировать формулу</button></div><p>${a[3]}</p><label for="daxAnswer">${a[4]}</label><form class="actions" onsubmit="lab.daxCheck(event,${i})"><input id="daxAnswer" required placeholder="Число"><button class="btn primary">Проверить</button></form><small>Проверяется числовой результат меры.</small>`:`<details class="why"><summary>Посмотреть 12 исходных строк</summary>${table({columns:['pdm','purpose','qty','base'],values:inventory})}</details><label for="query">Замени многоточия в запросе</label><textarea spellcheck="false" id="query" rows="8" maxlength="4000">${esc(a[2])}</textarea><details class="why"><summary>Подсказка</summary><p>${a[3]}</p></details><div class="actions"><button id="runQuery" class="btn primary" onclick="lab.run(${i})">Выполнить и проверить</button><button class="btn" onclick="document.getElementById('query').value=document.getElementById('query').defaultValue">Вернуть шаблон</button></div><small>Один SELECT или WITH. Проверяем на двух наборах данных. Текст запроса не сохраняется.</small>`}
@@ -42,8 +42,8 @@ const lab=(()=>{
   if(issue)v[i].errors++;else {v[i].passed=true;journal.finish()}
   box.className=issue?'warn':'check'
   box.textContent=issue|| (i<dax.length?'Результат совпал.':'Запрос прошёл обе проверки.')
-  if(!issue)box.insertAdjacentHTML('beforeend',`<div class="actions"><a class="btn" href="${i===v.length-1||i===dax.length-1?'#lab/0':to(i+1)}">${i===v.length-1||i===dax.length-1?'К списку занятий':'Следующее занятие'} →</a></div>`)
-  try{localStorage.setItem(key(),JSON.stringify(v));if(!user)portable.touch();goal.record(score)}catch{box.append(' Отметку сохранить не удалось.')}
+  try{localStorage.setItem(key(),JSON.stringify(v));if(!user)portable.touch();goal.record(score)}catch{box.append(' Отметку сохранить не удалось.');return}
+  if(!issue)box.insertAdjacentHTML('beforeend',`<div class="actions">${campaign.nextLink()}</div>`)
  }
  function daxCheck(e,i){
   e.preventDefault()
@@ -68,5 +68,5 @@ const lab=(()=>{
   }
   worker.postMessage({i:i-dax.length,query})
  }
- return {read,count,route,show,normalize,mini,daxCheck,run}
+ return {cases:[...dax,...sqlCases],read,count,route,show,normalize,mini,daxCheck,run}
 })()

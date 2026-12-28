@@ -8,7 +8,7 @@ const paths=['M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20','M9 4V3H15
 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M9 6L15 12L9 18','M4 15V20H20V15M12 3V15M7 10L12 15L17 10','M5 12L10 17L20 6','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12','M7 5L18 12L7 19Z']
 const icon=i=>`<svg viewBox="0 0 24 24" fill="${i===15?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[i]}"/></svg>`
 const colors=['dcf5ea148359','e5efff3879cd','f0e9ff8853cd','fff0ddcc7922','def6f6288e95','fce5ebc74b69']
-const names=['Уроки','Практика','Прогресс','Повторение'],routes=['home','practice','progress','review','lesson','hero','shop','arena','duel','solo'],main=document.querySelector('main')
+const names=['Маршрут','Практика','Прогресс','Повторение'],routes=['home','practice','progress','review','lesson','hero','shop','arena','duel','solo'],main=document.querySelector('main')
 let data=clean(safeRead(key,blank())),id=0,page=0
 function go(p,i=id){location.hash=prefix()+routes[p]+'/'+i}
 const num=i=>'0'+(i+1),count=()=>data.filter(x=>x.done).length,line=()=>`<div class="line"><div style="width:${count()/6*100}%"></div></div>`,dl=i=>`<a class="btn" href="${excel?'Excel':'Case'}_${num(i)}.xlsx" download>${icon(12)}Скачать данные</a>`,btn=(t,f,c='primary')=>`<button class="btn ${c}" onclick="${f}">${t}</button>`
@@ -26,26 +26,9 @@ function resume(){
 function titleIcon(i){
  const color=colors[i];return `<span class="icon" style="background:#${color.slice(0,6)};color:#${color.slice(6)}">${icon(i+4)}</span>`
 }
-function overview(){
- const i=resume(),x=data[i],p=nextStage(i),[title,desc,m]=lessons[i],steps=x.steps.filter(Boolean).length
- const done=data.every(v=>v.verified&&v.transfer&&v.quiz)
- let lead=done?'Весь курс пройден':p===9?'Самостоятельная работа':p===3?'Повторение':p===1?'Проверка таблицы':x.started?'Продолжить урок':'Начать урок'
- let t=done?'Все шесть тем пройдены':p===9?exercise(i).name:title
- let d=done?'Можно повторить любую тему или проверить себя на арене.':p===9?'Реши похожую задачу на новых данных. Попробуй начать без подсказки.':p===1?'Вставь готовую таблицу из книги урока. Проверь строки и итоговые значения.':p===3?'Ответь на короткий вопрос, чтобы закрепить материал.':desc
- return `<div class="flex intro"><h1>Мои уроки</h1>${goal.small()}</div>
- <section class="hero quest">${landscape(dress(totals()))}<div class="meta"><span class="tag">${courseTitle()} · ${done?'Финиш':'Урок '+num(i)}</span>${done?'':icon(10)+(p===3?'2 мин':p===1?'5 мин':p===9?'20–25 мин':m+' мин')}</div><h2>${t}</h2><p>${d}</p>
- <div class="actions">${btn((done?'':icon(15))+(done?'Мой прогресс':lead+(p===3?'':' с таймером')),done?'go(2)':(p===3?'go':'journal.launch')+'('+p+','+i+')')}${done?btn('На арену','go(7)',''):p===4?dl(i):btn('К уроку','go(4,'+i+')','')}</div></section>
- ${mentor.strip()}<div class="flex"><h2>План курса</h2><span class="muted">6 тем · 12 занятий</span></div>
- <div class="panel syllabus">${lessons.map(([name,_,min],j)=>{
- const a=data[j],active=j===i&&!done,doneAll=a.verified&&a.transfer&&a.quiz,stage=nextStage(j)
- return `<div class="topic ${active?'now':''}"><a href="${linkTo(4,j)}">${titleIcon(j)}<span class="grow"><small>Урок ${num(j)} · ${min} мин</small><strong>${name}</strong></span></a>
- <div class="shortcuts">${stages.map((s,k)=>`<a href="${linkTo(s,j)}" class="${stageDone(a,s)?'complete':''}" title="${stageNames[k]} · ${name}" aria-label="${stageNames[k]}, урок ${num(j)}${stageDone(a,s)?', выполнено':''}">${icon(stageDone(a,s)?13:[0,1,5,3][k])}<span>${['Урок','Проверка','Самостоятельно','Повторение'][k]}</span></a>`).join('')}</div>
- <a class="topicEnd" href="${linkTo(doneAll?4:stage,j)}"><span>${doneAll?'Завершено':a.done?stageNames[stages.indexOf(stage)]:a.started? 'Шаги '+a.steps.filter(Boolean).length+'/'+(lessons[j].length-4):active?'Начать':'Открыть'}</span>${icon(11)}</a></div>`
- }).join('')}</div><div class="legend">${stageNames.map((t,k)=>'<span>'+icon([0,1,5,3][k])+t+'</span>').join('')}</div>
- ${capstone.mini()}<div class="flex footgame"><a href="${linkTo(5)}">Мой герой</a><a href="${linkTo(6)}">Лавка</a><a href="${linkTo(7)}">Арена</a></div>`
-}
+function overview(){return campaign.home()}
 function headUnit(){
- return `<div class="crumb"><a href="${linkTo(0)}">Все уроки</a>${icon(11)}<span>${courseTitle()}</span>${icon(11)}<span>Урок ${num(id)}</span></div><div class="unitTitle"><h1>${lessons[id][0]}</h1><div class="change">${select()}</div></div>
+ return `<div class="crumb"><a href="${linkTo(0)}">Все уроки</a>${icon(11)}<span>${campaign.trailLabel()}</span>${icon(11)}<span>${courseTitle()}</span></div><div class="unitTitle"><h1>${lessons[id][0]}</h1></div>
  <div class="stageTabs">${stages.map((p,j)=>`<a href="${linkTo(p)}" class="${page===p?'present':''}" ${page===p?'aria-current="page"':''}><span class="${stageDone(data[id],p)?'passed':''}">${stageDone(data[id],p)?icon(13):j+1}</span>${stageNames[j]}</a>`).join('')}</div>`
 }
 function sheetName(solo){return solo?exercise().file:(excel?'Excel':'Case')+'_'+num(id)+'.xlsx'}
@@ -155,20 +138,21 @@ function validateSheet(){
 }
 function recap(){
  const q=lessons[id].at(-1)
- return headUnit()+`<section class="paper recap"><div class="meta">${data[id].quiz?'Уже пройдено':'Повторение · 2 минуты'}</div><h2>${q[0]}</h2>${(id%2?[1,2]:[2,1]).map(n=>btn(q[n],'answer('+n+')','choice')).join('')}<div id="feedback" aria-live="polite"></div><div class="actions">${btn('Вернуться к уроку','go(4)','')}${btn('Другой вопрос','go(3,(id+1)%6)','')}</div></section>${mentor.schedule()}`
+ return headUnit()+`<section class="paper recap"><div class="meta">${data[id].quiz?'Уже пройдено':'Повторение · 2 минуты'}</div><h2>${q[0]}</h2>${(id%2?[1,2]:[2,1]).map(n=>btn(q[n],'answer('+n+')','choice')).join('')}<div id="feedback" aria-live="polite"></div><div class="actions">${btn('Вернуться к уроку','go(4)','')}</div></section>${mentor.schedule()}`
 }
 function report(){
- return goal.panel()+`<div id="goalDetails"><h2>Подробности · ${courseTitle()}</h2>${journal.stats()}${mentor.strip()}
- <details class="paper goalFold"><summary>Этапы и ошибки · ${courseTitle()}</summary>${coach.stats()}<p class="muted">Выбери этап, чтобы продолжить. Зелёным отмечены выполненные этапы.</p>
- <div class="panel">${lessons.map(([t],i)=>{
- const v=data[i];return `<div class="reportRow"><div><strong>${num(i)} · ${t}</strong><small>Ошибок в уроке — ${v.errors} · В новой задаче — ${v.misses||0}</small></div><div class="reportLinks">${stages.map((p,k)=>`<a class="${(p===4?v.done:stageDone(v,p))?'complete':''}" href="${linkTo(p,i)}">${(p===4?v.done:stageDone(v,p))?icon(13):''}${k===2&&v.transfer?v.independent?'Без подсказки':'С подсказкой':stageNames[k]}</a>`).join('')}</div></div>`
- }).join('')}</div><p class="autoNote">Ручная отметка завершает урок. Проверка засчитывается только при совпадении таблицы с эталоном.</p></details></div>${portable.panel()}
- <details class="paper why"><summary>Объединить отметки одного курса по коду</summary>${transferPanel()}</details>`
+ const {list,next}=campaign.state(),rows=mentor.courses()
+ return goal.panel()+`<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
+ <details class="paper goalFold"><summary>Этапы и ошибки по маршруту</summary>
+ ${list.filter(a=>a.parts.length===4&&(a.started||a===next)).map(a=>{
+ const r=rows[(a.code[0]==='x'?6:0)+Number(a.code.slice(1))-1]
+ return `<div class="reportRow"><div><strong>${a.i+1} · ${a.title}</strong><small>Ошибок в уроке — ${r.errors} · В новой задаче — ${r.misses||0}</small></div><div class="reportLinks">${stages.map((s,k)=>`<a class="${a.parts[k]?'complete':''}" href="${a.base.replace('lesson',routes[s])}">${a.parts[k]?icon(13):''}${stageNames[k]}</a>`).join('')}</div></div>`
+ }).join('')}<p>Ручная отметка завершает инструкцию. Для проверки нужна верная таблица.</p></details></div>${portable.panel()}
+ <details class="paper why"><summary>Объединить старые отметки по коду · ${courseTitle()}</summary>${transferPanel()}</details>`
 }
 
-const select=()=>'<select aria-label="Выбор урока" onchange="go(page,+this.value)">'+lessons.map((l,i)=>`<option value="${i}" ${i===id?'selected':''}>${num(i)} · ${l[0]}</option>`).join('')+'</select>'
 function start(i){data[i].started=true;save()}
-function finishButton(){return data[id].done?btn(id<5?'Следующий урок':'К прогрессу',id<5?'go(4,id+1)':'go(2)',''):btn('Отметить выполненным','finish(false)','')}
+function finishButton(){return campaign.nextLink('Дальше')}
 function finish(verified){const score=goal.before();let x=data[id];x.done=true;x.verified=verified||x.verified;save();goal.record(score);if(!verified)render()}
 async function upload(el){let file=el.files[0];if(!file)return
 let origin=location.hash;let a=await file.arrayBuffer(),s=new TextDecoder().decode(a)
@@ -192,34 +176,34 @@ if(errors.length)errors.push(excel?xlTips[i]:['Проверь добавлени
 return errors}
 function check(){const before=totals();let f=document.querySelector('#feedback'),s=document.querySelector('#input').value,e=compare(s,id)
 if(e.length){if(s.trim()){data[id].errors++;start(id)}f.className='warn';f.innerText=e.join('\n')}
-else{finish(true);f.className='check';f.innerHTML='Все строки и значения совпадают. Урок пройден.<div class="actions">'+soloLink()+finishButton()+'</div>';award(before)}}
-function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .zone');if(schedule)schedule.outerHTML=mentor.schedule();if(n===1){const score=goal.before();data[id].quiz=true;save();goal.record(score);updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+(data[id].transfer?finishButton():soloLink())+'</div>')}}
+else{finish(true);f.className='check';f.innerHTML='Все строки и значения совпадают. Урок пройден.<div class="actions">'+finishButton()+'</div>';award(before)}}
+function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .zone');if(schedule)schedule.outerHTML=mentor.schedule();if(n===1){const score=goal.before();data[id].quiz=true;save();goal.record(score);updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+finishButton()+'</div>')}}
 function render(){
+document.querySelector(".questPop")?.remove()
 trainer.leave()
 refreshHero()
 let [r,i]=location.hash.slice(1+prefix().length).split('/')
-document.querySelector('#courses').innerHTML=['Power Query','Excel 2016'].map((name,k)=>`<a href="#${k?'excel/':''}home/0" class="${excel===!!k?'selected':''}">${icon(k?5:4)}${name}</a>`).join('')
-document.querySelector('#courses').insertAdjacentHTML('beforeend','<a id="pivotLink" href="#pivot/0">Сводные</a><a id="labLink" href="#lab/0">DAX и SQL</a>')
+campaign.banner()
 ;page=Math.max(0,routes.indexOf(r));id=/^[0-5]$/.test(i)?+i:0
 if(page===4&&!data[id].started)start(id)
 document.title=([1,3,4,9].includes(page)?lessons[id][0]:courseTitle())+' · Практикум'
-document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg>Практикум</a><nav>${names.map((n,j)=>`<a class="${page===j||page===9&&j===1||page===4&&!j?'on':''}" href="#${prefix()}${routes[j]}/${page===0?resume():id}">${icon(j)}${n}</a>`).join('')}</nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
-if(trainer.route()||capstone.route()||pivots.route()||lab.route()){
- const nav=document.querySelector('#bar nav')
- nav.innerHTML=[['Курсы',pivots.route()?'pivot/0':lab.route()?'lab/0':'home/0'],['Проект','project/'+(capstone.read().includes(0)?capstone.read().indexOf(0)+1:5)],['Прогресс','progress/0'],['Герой','hero/0']].map(([label,path],j)=>'<a class="'+(j===(capstone.route()?1:0)?'on':'')+'" href="#'+path+'">'+icon(j)+label+'</a>').join('')
-}
-if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();cloudBox();scrollTo(0,0);return}
-if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();cloudBox();scrollTo(0,0);return}
-if(lab.route()){page=11;coach.mount();main.innerHTML=lab.show();journal.mount();cloudBox();scrollTo(0,0);return}
-if(pivots.route()){page=10;coach.mount();main.innerHTML=pivots.show();journal.mount();cloudBox();scrollTo(0,0);return}
+document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg>Практикум</a><nav></nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
+const nav=document.querySelector('#bar nav')
+const targets=['#home/0','#trainer/home','#progress/0','#trainer/repeat']
+nav.innerHTML=names.map((n,j)=>'<a class="'+(j===(page===2?2:page===3||location.hash==='#trainer/repeat'?3:trainer.route()?1:0)?'on':'')+'" href="'+targets[j]+'">'+icon(j)+n+'</a>').join('')
+if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();cloudBox();scrollTo(0,0);return}
+if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0);return}
+if(lab.route()){page=11;coach.mount();main.innerHTML=lab.show();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0);return}
+if(pivots.route()){page=10;coach.mount();main.innerHTML=pivots.show();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0);return}
 journal.prepare();main.innerHTML=[overview,submitSheet,report,recap,walkthrough,profile,shop,arena,duel,submitSheet][page]()
 if((page===1||page===9)&&scratchAnswers.has(answerKey())){document.getElementById('input').value=scratchAnswers.get(answerKey());draftChanged()}
-coach.mount();journal.mount();cloudBox();scrollTo(0,0)}
+coach.mount();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0)}
 if(location.hash.includes("access_token="))history.replaceState(null,"",location.pathname);async function navigate(){
+ if(['#lab/0','#pivot/0'].includes(location.hash))history.replaceState(null,'','#home/0')
  preview=null
  if(user&&excel!==location.hash.startsWith('#excel/'))await chain
  const next=location.hash.startsWith('#excel/')
  if(excel!==next)setCourse(next)
  render()
 }
-window.onhashchange=navigate;render()
+window.onhashchange=navigate;navigate()

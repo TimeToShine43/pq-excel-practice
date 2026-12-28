@@ -42,7 +42,7 @@ const goal=(()=>{
   })
   groups.forEach(g=>g.earned=round(g.earned))
   const total=round(groups.reduce((a,b)=>a+b.earned,0))
-  const next=groups.find(g=>g.actions.length)?.actions[0]
+  const next=groups.flatMap(g=>g.actions).sort((a,b)=>campaign.position(a.path)-campaign.position(b.path))[0]
   return {groups,total,next,evidence,partial,solo:rows.filter(r=>r.transfer&&r.independent).length}
  }
  // Record changes only inside a graded or marked action. Loading, syncing and importing are neutral.
@@ -50,6 +50,7 @@ const goal=(()=>{
  function record(old){
   const total=model().total,diff=round(total-old)
   if(!diff)return
+  campaign.changed(diff)
   const v=mentor.read(),d=mentor.today()
   v.goalDays=v.goalDays.filter(([day])=>day>d-7&&day<=d)
   const entry=v.goalDays.find(([day])=>day===d)
@@ -71,7 +72,7 @@ const goal=(()=>{
  }
  function panel(){
   const {groups,total,next,evidence,partial,solo}=model(),[today,week]=daily()
-  const links=['#home/0','#excel/home/0','#pivot/0','#lab/0','#lab/0','#project/1']
+
   const shown=evidence.length?evidence:partial
   return `<div class="goalTop"><h1>Мой прогресс</h1><button onclick="document.getElementById('goalDetails').scrollIntoView()">Статистика и копия ↓</button></div>
   <section class="paper goalHero"><div class="goalDial" style="--amount:${total}%"><div><b>${pct(total)}</b><span>от цели</span></div></div>
@@ -80,7 +81,7 @@ const goal=(()=>{
   <div class="goalDeltas"><span>Сегодня <b>${change(today)}</b></span><span>За 7 дней <b>${change(week)}</b></span></div></div>
   <div class="goalNext">${next?`<small>Следующий шаг · ${next.group}</small><h3>${next.title}</h3><p>${next.action} · <b>+${fmt(next.value)} п. п.</b></p><a class="btn primary" href="${next.path}">Продолжить до ${pct(total+next.value)} →</a>`:'<small>Все этапы пройдены</small><h3>Цель программы достигнута</h3><a class="btn primary" href="#trainer/office">Новое поручение →</a>'}</div></section>
   <div class="goalCols"><section class="paper goalList"><h2>Из чего складывается цель</h2>
-  ${groups.map((g,i)=>`<a href="${g.actions[0]?.path||links[i]}"><span>${g.name}</span><b>${fmt(g.earned)} <small>из ${g.weight}</small></b><i><b style="width:${100*g.earned/g.weight}%"></b></i></a>`).join('')}</section>
+  ${groups.map((g,i)=>`<div class="contrib"><span>${g.name}</span><b>${fmt(g.earned)} <small>из ${g.weight}</small></b><i><b style="width:${100*g.earned/g.weight}%"></b></i></div>`).join('')}</section>
   <section class="paper goalProof"><h2>${!evidence.length&&partial.length?'В процессе':'Что уже получается'}</h2><p>Новых задач без подсказок · <b>${solo} из 12</b></p>
   ${shown.length?`<div class="earnedSkills">${shown.map(([t,label,path])=>`<a href="${path}">${icon(evidence.length?13:10)}<span>${t}<small>${label}</small></span></a>`).join('')}</div>`:'<p>Здесь появятся навыки, когда проверка подтвердит результат. Каждый отмеченный шаг приближает тебя к цели.</p>'}
   <details><summary>Как считается процент</summary><p>100% — все задания программы. По этой шкале нельзя определить квалификацию или готовность к работе аналитиком.</p>

@@ -40,7 +40,7 @@ const capstone=(()=>{
   const v=read(),i=+location.hash.slice(-1)-1,a=stages[i]
   document.title=a[0]+' · Сверка'
   document.querySelector('#courses .selected')?.classList.remove('selected')
-  return `<div class="flex"><a href="#progress/0">← Прогресс</a><small>Проект · 5 занятий по 20–25 минут</small></div><h1>Сверка плана и факта</h1>
+  return `<div class="flex"><a href="#home/0">← Маршрут</a><small>${campaign.trailLabel()} · Проект · 5 занятий по 20–25 минут</small></div><h1>Сверка плана и факта</h1>
   <div class="routeLink">Этапы проекта ${stages.map((s,j)=>'<a class="btn '+(j===i?'primary':'')+'" href="#project/'+(j+1)+'" title="'+s[0]+'">'+(v[j]?'✓ ':'')+(j+1)+'</a>').join('')}</div><div class="workspace labWork"><aside class="resources"><div class="paper book"><strong>Одна книга на пять занятий</strong><p>Храни обе выгрузки рядом со своей книгой. В JSON сохраняются отметки, сами файлы переноси отдельно.</p><div class="actions"><a class="btn" href="Boss_PQ.xlsx" download>План · XLSX</a><a class="btn" href="Boss_XL.xlsx" download>Факт · XLSX</a></div>
   ${stages.map(([title],j)=>`<a class="projectLink" href="#project/${j+1}" ${j===i?'aria-current="step"':''}>${v[j]?'✓':j+1} · ${title}</a>`).join('')}</div></aside>
   <div class="lessonbody"><section class="paper pivotPart"><small>Этап ${i+1} из 5</small><h2>${a[0]}</h2><ol>${a[1].map(t=>'<li>'+t.replaceAll('<','&lt;')+'</li>').join('')}</ol>
@@ -77,7 +77,7 @@ const capstone=(()=>{
   const score=goal.before();v[i]=1;journal.finish()
   try{localStorage.setItem(path(),JSON.stringify(v));if(!user)portable.touch()}catch{out.textContent='Не удалось сохранить результат в браузере.';return}
   goal.record(score);document.querySelectorAll('.routeLink a')[i].textContent='✓ '+(i+1);document.querySelectorAll('.projectLink')[i].textContent='✓ · '+a[0]
-  out.innerHTML=(i===3?'Все 300 пар совпадают. ':'Верно. ')+(count(v)===5?'Проект завершён. Ты сверил две выгрузки и подготовил отчёт.<a href="#progress/0">К результатам →</a>':'<a href="#project/'+next(v)+'">К следующему этапу →</a>')
+  out.innerHTML=(i===3?'Все 300 пар совпадают. ':'Верно. ')+campaign.nextLink()
  }
  return {route,read,normalize,count,mini,show,grade,compareTable,stages}
 })()

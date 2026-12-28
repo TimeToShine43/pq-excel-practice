@@ -54,7 +54,7 @@ const portable=(()=>{
   }catch{say('Не удалось создать копию. Проверь хранилище браузера и синхронизацию.')}
  }
  function stats(v){
-  const all=[...v.pq,...v.xl],n=k=>all.filter(x=>x[k]).length,wins=n('verified'),quiz=n('quiz'),xp=wins*100+quiz*20
+  const all=[...v.pq,...v.xl],n=k=>all.filter(x=>x[k]).length,wins=n('verified'),quiz=n('quiz'),xp=wins*100+quiz*20+campaign.bonus(all,v.pivot,v.labs,v.project)
   return {'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
  }
  function apply(old,v){

@@ -16,7 +16,8 @@ const mentor=(()=>{
   }
   const goalDays=v.goalDays??[]
   valid(Array.isArray(goalDays)&&goalDays.length<=7&&goalDays.every(x=>Array.isArray(x)&&x.length===2&&int(x[0],1e6)&&Number.isFinite(x[1])&&Math.abs(x[1])<=100))
-  valid(int(v.unlocked??0,7));return {goalDays,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  valid(int(v.unlocked??0,7));valid(int(v.sky??0,8))
+  return {goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
@@ -63,7 +64,7 @@ const mentor=(()=>{
  }
  function strip(){
   const {v,due}=plan()
-  return `<a class="mentorEntry" href="#trainer/home"><span><strong>Мой маршрут</strong><small>${v.active?'Продолжить вариант № '+v.active.seed:due.length?'К повторению · '+due.length:'Новые выгрузки и рабочие поручения'}</small></span><b>Открыть →</b></a>`
+  return `<a class="mentorEntry" href="#trainer/home"><span><strong>Дополнительная практика</strong><small>${v.active?'Продолжить вариант № '+v.active.seed:due.length?'К повторению · '+due.length:'Новые выгрузки и рабочие поручения'}</small></span><b>Открыть →</b></a>`
  }
  function schedule(){
   const {topics}=plan(),q=topics.filter(a=>a.due).sort((a,b)=>a.due-b.due)
@@ -71,10 +72,10 @@ const mentor=(()=>{
  }
  function skills(){
   const {topics,v}=plan()
-  const grouped=[['Power Query',topics.slice(0,6)],['Excel 2016',topics.slice(6)]]
+  const grouped=[['Проверки по ходу маршрута',topics.slice().sort((a,b)=>campaign.position(url(a.i,'lesson'))-campaign.position(url(b.i,'lesson')))]]
   return `<section class="paper zone"><h2>Карта навыков</h2><p>Баллы отражают выполненные задания внутри практикума. Они не оценивают квалификацию для трудоустройства.</p><details><summary>Как считаются баллы</summary><p>30 за проверенную таблицу, 30 за самостоятельную работу, 15 за решение без подсказки, 10 за вопрос и до 15 за повторения в разные дни. Ошибки и время показаны отдельно.</p></details>
   ${grouped.map(([name,group])=>`<h3>${name}</h3>${group.map(t=>`<a class="skillLine" href="${url(t.i,!t.x.verified?'lesson':!t.x.transfer?'solo':'review')}"><span>${titles()[t.i]}<small>Ошибок — ${t.errors}${t.time?' · последняя работа '+Math.floor(t.time/60)+' мин '+t.time%60+' с':''}${t.x.transfer?t.x.independent?' · без подсказки':' · с подсказкой':''}</small></span><progress max="100" value="${t.score}"></progress><b>${t.score}%</b></a>`).join('')}`).join('')}
-  <h3>Дополнительная практика</h3>${pivots.mini()}${lab.mini()}${capstone.mini()}</section>
+  <a href="#home/0">К маршруту →</a></section>
   <section class="paper zone"><h2>История вариантов</h2><p>Хранятся последние 100 решений. Точность — доля совпавших строк при первой проверке с учётом лишних строк.</p>${v.history.map(h=>`<div class="scheduleRow"><span>${['По складам','По назначениям','Сверка'][h.kind]} · № ${h.seed} · ${dayText(h.date)}<small>${factory.sizes[h.level]} строк · неудачных попыток — ${h.misses} · ${h.hint?'с подсказкой':'без подсказки'}</small></span><b>${h.first}% · ${clock(h.seconds)}</b></div>`).join('')||'<a href="#trainer/run">Решить первый вариант →</a>'}</section>`
  }
  function clock(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
@@ -91,8 +92,9 @@ const mentor=(()=>{
  }
  function decorate(i){const v=read();if(!rewards()[i]?.[1])return;v.decor=i;write(v);document.querySelector('.office').closest('section').outerHTML=room()}
  function home(){
-  const {v,title,path,why,level,due}=plan()
-  return `<section class="paper zone lead"><small>Сегодня · ${dayText(today())}</small><h2>${v.active?'Вариант № '+v.active.seed:title}</h2><p>${v.active?'Вариант сохранён. Открой свою книгу или скачай исходник ещё раз.':why}</p><a class="btn primary" href="${v.active?'#trainer/'+(v.active.mode===1?'office':'run'):path}">${v.active?'Продолжить':'К заданию'} →</a></section>
+  const {v,level,due}=plan(),next=campaign.state().next
+  const title=next?.title||'Новое поручение',path=next?.path||'#trainer/office',why=next?.desc||'Попробуй новую выгрузку.'
+  return `<section class="paper zone lead"><small>Сегодня · ${dayText(today())}</small><h2>${v.active?'Вариант № '+v.active.seed:title}</h2><p>${v.active?'Вариант сохранён. Открой свою книгу или скачай исходник ещё раз.':guide.escape(why)}</p><a class="btn primary" href="${v.active?'#trainer/'+(v.active.mode===1?'office':'run'):path}">${v.active?'Продолжить':'К заданию'} →</a></section>
   <div class="toolsGrid">${[['Тренировка','Создай книгу с новыми данными. Рекомендуемый уровень — '+(level+1)+'.','run'],['Рабочее поручение','Сверь выгрузки по письму руководителя за 25 минут.','office'],['Повторение','На сегодня — '+due.length+'. Открой календарь вопросов.','repeat'],['Карта навыков','Проверь точность, время и самостоятельность.','skills']].map(([t,d,p])=>`<a class="paper zone" href="#trainer/${p}"><strong>${t} →</strong><p>${d}</p></a>`).join('')}</div>${room()}`
  }
  return {courses,read,write,normalize,record,strip,skills,schedule,home,room,decorate,plan,today,clock,weeklySeed}
