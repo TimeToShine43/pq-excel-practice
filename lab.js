@@ -38,12 +38,12 @@ const lab=(()=>{
   <div id="labResult" role="status">${row.passed?'Уже пройдено.':''}</div><div id="labTable"></div></section></div></div>`
  }
  function finish(i,issue){
-  const v=read(),box=document.getElementById('labResult')
+  const score=goal.before(),v=read(),box=document.getElementById('labResult')
   if(issue)v[i].errors++;else {v[i].passed=true;journal.finish()}
   box.className=issue?'warn':'check'
   box.textContent=issue|| (i<dax.length?'Результат совпал.':'Запрос прошёл обе проверки.')
   if(!issue)box.insertAdjacentHTML('beforeend',`<div class="actions"><a class="btn" href="${i===v.length-1||i===dax.length-1?'#lab/0':to(i+1)}">${i===v.length-1||i===dax.length-1?'К списку занятий':'Следующее занятие'} →</a></div>`)
-  try{localStorage.setItem(key(),JSON.stringify(v));if(!user)portable.touch()}catch{box.append(' Отметку сохранить не удалось.')}
+  try{localStorage.setItem(key(),JSON.stringify(v));if(!user)portable.touch();goal.record(score)}catch{box.append(' Отметку сохранить не удалось.')}
  }
  function daxCheck(e,i){
   e.preventDefault()

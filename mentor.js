@@ -14,7 +14,9 @@ const mentor=(()=>{
    valid(a.kind===undefined||int(a.kind,2))
    return {kind:a.kind||0,seed:a.seed,level:a.level,misses:a.misses,seconds:a.seconds,mode:a.mode,hint:a.hint,date:a.date,first:int(a.first,100)?a.first:null}
   }
-  valid(int(v.unlocked??0,7));return {unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  const goalDays=v.goalDays??[]
+  valid(Array.isArray(goalDays)&&goalDays.length<=7&&goalDays.every(x=>Array.isArray(x)&&x.length===2&&int(x[0],1e6)&&Number.isFinite(x[1])&&Math.abs(x[1])<=100))
+  valid(int(v.unlocked??0,7));return {goalDays,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
@@ -93,5 +95,5 @@ const mentor=(()=>{
   return `<section class="paper zone lead"><small>Сегодня · ${dayText(today())}</small><h2>${v.active?'Вариант № '+v.active.seed:title}</h2><p>${v.active?'Вариант сохранён. Открой свою книгу или скачай исходник ещё раз.':why}</p><a class="btn primary" href="${v.active?'#trainer/'+(v.active.mode===1?'office':'run'):path}">${v.active?'Продолжить':'К заданию'} →</a></section>
   <div class="toolsGrid">${[['Тренировка','Создай книгу с новыми данными. Рекомендуемый уровень — '+(level+1)+'.','run'],['Рабочее поручение','Сверь выгрузки по письму руководителя за 25 минут.','office'],['Повторение','На сегодня — '+due.length+'. Открой календарь вопросов.','repeat'],['Карта навыков','Проверь точность, время и самостоятельность.','skills']].map(([t,d,p])=>`<a class="paper zone" href="#trainer/${p}"><strong>${t} →</strong><p>${d}</p></a>`).join('')}</div>${room()}`
  }
- return {read,write,normalize,record,strip,skills,schedule,home,room,decorate,plan,today,clock,weeklySeed}
+ return {courses,read,write,normalize,record,strip,skills,schedule,home,room,decorate,plan,today,clock,weeklySeed}
 })()

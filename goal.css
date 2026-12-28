@@ -1,0 +1,70 @@
+.goalTop,.goalDeltas,.goalMini{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.goalTop{margin-bottom:20px}
+.goalTop button,.goalMore,.goalMini,#goalLive{font-size:14px;color:var(--g)}
+.goalHero,.goalCols{display:grid;align-items:stretch;gap:20px}
+.goalHero{grid-template-columns:172px 1fr 32%;align-items:center;padding:26px;margin:0}
+.goalDial{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;background:conic-gradient(var(--g) var(--amount),var(--l) 0);width:100%;max-width:172px}
+.goalDial div{border-radius:50%;background:var(--card,#fff);width:86%;aspect-ratio:1;display:grid;align-content:center;justify-items:center}
+.goalDial b{font-size:32px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.goalDial span,.goalHero p,.goalCols p,.goalList small,.earnedSkills small,.goalMini span{color:var(--m);font-size:14px;font-weight:400}
+.goalHero h2,.goalCols h2,.goalHero h3,#goalDetails h2{margin:6px 0;line-height:1.26;font-size:21px}
+.goalHero h2{font-size:clamp(21px,2vw,26px)}
+.goalHero small,.goalDeltas b,.goalNext b{color:var(--g);font-weight:600;font-size:14px}
+.goalHero p,.goalCols p{margin:8px 0 14px;line-height:1.5}
+.goalDeltas{justify-content:start;font-size:14px;gap:8px 20px}
+.goalNext{background:var(--sunken,#eef7f3);border:1px solid var(--l);border-radius:14px;padding:17px}
+.goalNext .btn{font-size:14px;padding:11px 8px;text-align:center}
+.goalCols{grid-template-columns:1.15fr 1fr;margin:18px 0 28px}
+.goalCols .paper{margin:0;padding:20px 24px;min-width:0}
+.goalList a,.goalMini{display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:9px 0;font-size:15px}
+.goalList a:hover,.earnedSkills a:hover{color:var(--g)}
+.goalList i,.goalMini i{display:block;grid-column:1/-1;background:var(--l);height:7px;border-radius:6px;overflow:hidden}
+.goalList i b,.goalMini i b{display:block;background:var(--g);height:100%;border-radius:inherit}
+.goalMini{min-width:168px;padding:0;text-align:right}
+.goalMini span{font-size:13px}
+.goalProof details{margin:16px 0;border-top:1px solid var(--l);padding-top:14px}
+.goalProof summary,.goalFold summary{cursor:pointer;font-weight:600;font-size:15px}
+.goalMore{justify-content:start}
+.earnedSkills{max-height:210px;overflow:auto}
+.earnedSkills a{justify-content:start;padding:9px 0;font-size:15px}
+.earnedSkills svg{color:var(--g)}
+.earnedSkills small{display:block}
+#goalDetails .goalFold{padding:18px 22px;margin:16px 0}
+#goalLive{margin-left:auto;white-space:nowrap}
+#clock #goalLive+#switchView{margin-left:0}
+@media(max-width:1050px){
+.goalHero{grid-template-columns:155px 1fr}
+.goalNext{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center}
+.goalNext .btn{grid-column:2;grid-row:1/4;padding:12px}
+.goalNext p,.goalNext h3{margin:2px 0}
+#clock .alarm{font-size:12px;padding:2px}
+}
+@media(max-width:880px){
+.goalCols{grid-template-columns:1fr}
+#goalLive{font-size:12px;white-space:normal;max-width:110px;text-align:center}
+#clock .alarm{order:5;width:100%}
+}
+@media(max-width:650px){
+.goalHero{grid-template-columns:90px 1fr;gap:13px;padding:16px}
+.goalAim{display:contents}
+.goalAim small{display:none}
+.goalAim h2{font-size:18px}
+.goalDial b{font-size:18px}
+.goalDial span{font-size:12px}
+.goalAim p,.goalDeltas{grid-column:1/-1;margin:0}
+.goalDeltas{font-size:12px;gap:8px;justify-content:space-between}
+.goalDeltas b{display:block}
+.goalNext{display:block;padding:13px}
+.goalNext h3{font-size:17px;margin:5px 0}
+.goalNext .btn{margin-top:12px}
+.goalCols .paper{padding:14px}
+.goalCols h2{font-size:18px}
+.goalMini{min-width:100px;display:flex;flex-direction:column;gap:2px;align-items:end}
+.goalMini i{width:100%}
+.goalMini span{display:none}
+#clock #goalLive{order:6;max-width:none;flex:1}
+#clock .alarm{width:auto;flex:1;line-height:1.2}
+#clock #goalLive+#switchView{margin-left:auto}
+}
+@media(max-width:480px){#clock #goalLive{flex-basis:40%}#clock .alarm{flex-basis:46%}}
+@media print{.goalDial,.goalList i{print-color-adjust:exact}.earnedSkills{max-height:none}.goalTop button{display:none}}

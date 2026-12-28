@@ -72,7 +72,9 @@ const journal=(()=>{
   const node=document.querySelector('.workspace')
   node.insertAdjacentHTML('beforebegin','<section id="clock" aria-label="Таймер занятия"><div><small></small><time>0:00</time></div><button class="run" onclick="journal.toggle()"></button><button class="alarm" title="Уведомление для текущего задания, пока вкладка открыта" onclick="journal.remind()"></button></section>')
   const view=document.querySelector('#switchView')
-  if(view)document.querySelector('#clock').append(view)
+  const clock=document.querySelector('#clock')
+  clock.insertAdjacentHTML('beforeend',`<a id="goalLive" href="${linkTo(2)}">Цель · ${goal.before().toLocaleString('ru-RU')}%</a>`)
+  if(view)clock.append(view)
   if(run&&!start)start=time()
   tick()
  }

@@ -32,7 +32,7 @@ function overview(){
  let lead=done?'Весь курс пройден':p===9?'Самостоятельная работа':p===3?'Повторение':p===1?'Проверка таблицы':x.started?'Продолжить урок':'Начать урок'
  let t=done?'Все шесть тем пройдены':p===9?exercise(i).name:title
  let d=done?'Можно повторить любую тему или проверить себя на арене.':p===9?'Реши похожую задачу на новых данных. Попробуй начать без подсказки.':p===1?'Вставь готовую таблицу из книги урока. Проверь строки и итоговые значения.':p===3?'Ответь на короткий вопрос, чтобы закрепить материал.':desc
- return `<div class="flex intro"><h1>Мои уроки</h1><div class="meter">${count()} из 6 пройдено ${line()}</div></div>
+ return `<div class="flex intro"><h1>Мои уроки</h1>${goal.small()}</div>
  <section class="hero quest">${landscape(dress(totals()))}<div class="meta"><span class="tag">${courseTitle()} · ${done?'Финиш':'Урок '+num(i)}</span>${done?'':icon(10)+(p===3?'2 мин':p===1?'5 мин':p===9?'20–25 мин':m+' мин')}</div><h2>${t}</h2><p>${d}</p>
  <div class="actions">${btn((done?'':icon(15))+(done?'Мой прогресс':lead+(p===3?'':' с таймером')),done?'go(2)':(p===3?'go':'journal.launch')+'('+p+','+i+')')}${done?btn('На арену','go(7)',''):p===4?dl(i):btn('К уроку','go(4,'+i+')','')}</div></section>
  ${mentor.strip()}<div class="flex"><h2>План курса</h2><span class="muted">6 тем · 12 занятий</span></div>
@@ -80,7 +80,7 @@ function toggleStep(j,open){
 }
 function expandSteps(){const open=!!document.querySelector('.stepBody[hidden]');lessons[id].slice(3,-1).forEach((_,i)=>toggleStep(i,open))}
 function markStep(j){
- const val=!data[id].steps[j];data[id].steps[j]=val;start(id)
+ const score=goal.before(),val=!data[id].steps[j];data[id].steps[j]=val;start(id);goal.record(score)
  const root=document.getElementById('step'+j)
  root.classList.toggle('marked',val);root.querySelector('.number').innerHTML=val?icon(13):j+1
  const b=root.querySelector('.mark');b.classList.toggle('primary',!val);b.innerHTML=val?'Снять отметку':icon(13)+'Шаг выполнен'
@@ -158,19 +158,18 @@ function recap(){
  return headUnit()+`<section class="paper recap"><div class="meta">${data[id].quiz?'Уже пройдено':'Повторение · 2 минуты'}</div><h2>${q[0]}</h2>${(id%2?[1,2]:[2,1]).map(n=>btn(q[n],'answer('+n+')','choice')).join('')}<div id="feedback" aria-live="polite"></div><div class="actions">${btn('Вернуться к уроку','go(4)','')}${btn('Другой вопрос','go(3,(id+1)%6)','')}</div></section>${mentor.schedule()}`
 }
 function report(){
- const metrics=[['Уроки',count()],['Проверки',data.filter(x=>x.verified).length],['Самостоятельно',data.filter(x=>x.transfer).length],['Повторение',data.filter(x=>x.quiz).length]]
- return `<div class="flex"><h1>Прогресс</h1><b>${courseTitle()}</b></div><div class="metrics">${metrics.map(([n,v])=>`<div class="paper"><small>${n}</small><strong>${v} <small>из 6</small></strong><div class="track"><div style="width:${v/6*100}%"></div></div></div>`).join('')}</div>
- ${mentor.strip()}${pivots.mini()}${lab.mini()}${capstone.mini()}${coach.stats()}${journal.stats()}${portable.panel()}<h2>Результаты по темам</h2><p class="muted">Выбери этап, чтобы продолжить. Зелёным отмечены выполненные этапы.</p>
+ return goal.panel()+`<div id="goalDetails"><h2>Подробности · ${courseTitle()}</h2>${journal.stats()}${mentor.strip()}
+ <details class="paper goalFold"><summary>Этапы и ошибки · ${courseTitle()}</summary>${coach.stats()}<p class="muted">Выбери этап, чтобы продолжить. Зелёным отмечены выполненные этапы.</p>
  <div class="panel">${lessons.map(([t],i)=>{
  const v=data[i];return `<div class="reportRow"><div><strong>${num(i)} · ${t}</strong><small>Ошибок в уроке — ${v.errors} · В новой задаче — ${v.misses||0}</small></div><div class="reportLinks">${stages.map((p,k)=>`<a class="${(p===4?v.done:stageDone(v,p))?'complete':''}" href="${linkTo(p,i)}">${(p===4?v.done:stageDone(v,p))?icon(13):''}${k===2&&v.transfer?v.independent?'Без подсказки':'С подсказкой':stageNames[k]}</a>`).join('')}</div></div>`
- }).join('')}</div><p class="autoNote">Ручная отметка завершает урок. Проверка засчитывается только при совпадении таблицы с эталоном.</p>
+ }).join('')}</div><p class="autoNote">Ручная отметка завершает урок. Проверка засчитывается только при совпадении таблицы с эталоном.</p></details></div>${portable.panel()}
  <details class="paper why"><summary>Объединить отметки одного курса по коду</summary>${transferPanel()}</details>`
 }
 
 const select=()=>'<select aria-label="Выбор урока" onchange="go(page,+this.value)">'+lessons.map((l,i)=>`<option value="${i}" ${i===id?'selected':''}>${num(i)} · ${l[0]}</option>`).join('')+'</select>'
 function start(i){data[i].started=true;save()}
 function finishButton(){return data[id].done?btn(id<5?'Следующий урок':'К прогрессу',id<5?'go(4,id+1)':'go(2)',''):btn('Отметить выполненным','finish(false)','')}
-function finish(verified){let x=data[id];x.done=true;x.verified=verified||x.verified;save();if(!verified)render()}
+function finish(verified){const score=goal.before();let x=data[id];x.done=true;x.verified=verified||x.verified;save();goal.record(score);if(!verified)render()}
 async function upload(el){let file=el.files[0];if(!file)return
 let origin=location.hash;let a=await file.arrayBuffer(),s=new TextDecoder().decode(a)
 if(file.name.toLowerCase().endsWith('.xlsx')||s.startsWith('PK\x03\x04')){el.value='';const f=document.getElementById('feedback');f.className='warn';f.textContent='Открой XLSX и скопируй диапазон из Excel или сохрани активный лист в CSV.';return}if(s.includes('�'))s=new TextDecoder('windows-1251').decode(a)
@@ -194,7 +193,7 @@ return errors}
 function check(){const before=totals();let f=document.querySelector('#feedback'),s=document.querySelector('#input').value,e=compare(s,id)
 if(e.length){if(s.trim()){data[id].errors++;start(id)}f.className='warn';f.innerText=e.join('\n')}
 else{finish(true);f.className='check';f.innerHTML='Все строки и значения совпадают. Урок пройден.<div class="actions">'+soloLink()+finishButton()+'</div>';award(before)}}
-function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .zone');if(schedule)schedule.outerHTML=mentor.schedule();if(n===1){data[id].quiz=true;save();updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+(data[id].transfer?finishButton():soloLink())+'</div>')}}
+function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .zone');if(schedule)schedule.outerHTML=mentor.schedule();if(n===1){const score=goal.before();data[id].quiz=true;save();goal.record(score);updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+(data[id].transfer?finishButton():soloLink())+'</div>')}}
 function render(){
 trainer.leave()
 refreshHero()

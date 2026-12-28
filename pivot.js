@@ -44,7 +44,7 @@ const pivots=(()=>{
  function end(i){return `<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions"><a class="btn primary" href="${i===15?'#pivot/0':link(i+1)}">${i===15?'К итогам курса':'Следующее занятие'} →</a></div>`}
  function grade(e,i,j){
   e.preventDefault()
-  const rows=read(),x=rows[i],a=pivotCases[i],f=e.target,out=f.querySelector('[role=status]')
+  const score=goal.before(),rows=read(),x=rows[i],a=pivotCases[i],f=e.target,out=f.querySelector('[role=status]')
   if(x.steps<j)return
   let value=f.querySelector('input').value.trim().replace('−','-').replace(',','.')
   if(i===5&&j)value=value.replace(/%$/,'').trim()
@@ -53,7 +53,7 @@ const pivots=(()=>{
   const ok=Number(value)===a[j?10:6]
   if(ok)x.steps=Math.max(x.steps,j+1);else x.errors++
   try{localStorage.setItem(path(),JSON.stringify(rows));if(!user)portable.touch()}catch{out.textContent='Хранилище недоступно. Разреши сохранение данных в браузере.';return}
-  document.getElementById('errCount').textContent=x.errors
+  goal.record(score);document.getElementById('errCount').textContent=x.errors
   out.className=ok?'check':'warn';out.textContent=ok?'Верно. '+(j?'Итог совпал.':'Переходи ко второй проверке.'):a[j?11:7]
   if(!ok)return
   f.parentElement.querySelector('small').textContent='✓ Проверено'

@@ -52,6 +52,6 @@ function checkSolo(){
  if(issue.text){x.misses=(x.misses||0)+1;save()}
  return
  }
- x.transfer=true;if(!x.hinted)x.independent=true;save()
+ const score=goal.before();x.transfer=true;if(!x.hinted)x.independent=true;save();goal.record(score)
  f.className='check';f.innerHTML='<strong>Все строки и значения совпадают.</strong><p>'+a.why+'</p><div class="actions">'+btn('Закрепить вопросом','go(3)')+btn(id===5?'К прогрессу':'Следующий урок',id===5?'go(2)':'go(4,id+1)','')+'</div>'
 }

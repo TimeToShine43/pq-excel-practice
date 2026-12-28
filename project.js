@@ -74,9 +74,9 @@ const capstone=(()=>{
   const issue=i===3?compareTable(t):Number(t.replace(/[ \u00a0\u202f]/g,''))===a[3]?'':a[4]
   out.className=issue?'warn':'check'
   if(issue){out.textContent=issue;return}
-  v[i]=1;journal.finish()
+  const score=goal.before();v[i]=1;journal.finish()
   try{localStorage.setItem(path(),JSON.stringify(v));if(!user)portable.touch()}catch{out.textContent='Не удалось сохранить результат в браузере.';return}
-  document.querySelectorAll('.routeLink a')[i].textContent='✓ '+(i+1);document.querySelectorAll('.projectLink')[i].textContent='✓ · '+a[0]
+  goal.record(score);document.querySelectorAll('.routeLink a')[i].textContent='✓ '+(i+1);document.querySelectorAll('.projectLink')[i].textContent='✓ · '+a[0]
   out.innerHTML=(i===3?'Все 300 пар совпадают. ':'Верно. ')+(count(v)===5?'Проект завершён. Ты сверил две выгрузки и подготовил отчёт.<a href="#progress/0">К результатам →</a>':'<a href="#project/'+next(v)+'">К следующему этапу →</a>')
  }
  return {route,read,normalize,count,mini,show,grade,compareTable,stages}
