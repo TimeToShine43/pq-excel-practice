@@ -22,12 +22,12 @@ function mount(){
  if(!enabled)return
  pos=data[id].steps.findIndex(x=>!x)
  if(pos<0)pos=data[id].steps.length-1
- document.querySelector('.workspace').insertAdjacentHTML('beforebegin',`<div class="focusBar"><button class="btn" id="switchView" onclick="coach.toggle()"></button><a href="${sheetName(false)}" download>Скачать XLSX</a><a href="${linkTo(0)}">Все уроки</a></div>`)
+ document.querySelector('.workspace').insertAdjacentHTML('beforebegin',`<div class="focusBar"><strong>${lessons[id][0]}</strong><button class="btn" id="switchView" onclick="coach.toggle()"></button><a href="${sheetName(false)}" download>Скачать XLSX</a><a href="${linkTo(0)}">Все уроки</a></div>`)
  document.querySelector('.steps').insertAdjacentHTML('beforeend',help()+'<div class="focusNav"></div>')
- if(single)paint();else document.getElementById("switchView").textContent="По одному шагу"
+ if(single)paint();else document.getElementById("switchView").textContent="Рядом с Excel"
 }
 function paint(){
- const b=document.getElementById('switchView');b.textContent=single?'Все шаги':'По одному шагу';b.setAttribute('aria-pressed',single)
+ const b=document.getElementById('switchView');b.textContent=single?'Весь урок':'Рядом с Excel';b.setAttribute('aria-pressed',single)
  const list=document.querySelectorAll('.instruction')
  list.forEach((s,j)=>{s.hidden=single&&j!==pos;toggleStep(j,single?pos===j:true);s.querySelector('.stepTitle').disabled=single})
  const nav=document.querySelector('.focusNav')
@@ -40,7 +40,7 @@ function marked(j){
  pos=data[id].steps.findIndex(x=>!x)
  const finished=pos<0
  if(finished)pos=data[id].steps.length-1
- if(single)paint();else document.getElementById("switchView").textContent="По одному шагу"
+ if(single)paint();else document.getElementById("switchView").textContent="Рядом с Excel"
  const target=document.querySelector(finished?'.focusNav .primary':'.instruction:not([hidden]) .mark')
  target.focus({preventScroll:true});document.getElementById('stepInfo').scrollIntoView({block:'start'})
  return true

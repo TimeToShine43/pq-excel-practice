@@ -49,7 +49,7 @@ function walkthrough(){
  const current=parts.findIndex((v,i)=>!x.steps[i])
  return headUnit()+`<div class="workspace guided">${filePanel()}<div class="lessonbody"><div class="paper aim"><div class="flex"><h2>Задача</h2><span class="meta">${icon(10)}${m} минут</span></div><p>${d}</p>
  <div class="prep">${excel?'Скачай книгу и заполни жёлтые ячейки листа «Итог». Формулы приведены для русского Excel 2016.':id&&id!==4?'Скачай книгу, щёлкни внутри таблицы и выбери «Данные» → «Из таблицы» или «Из таблицы/диапазона».':'Скачай книгу и открой её в Excel 2016.'}</div></div>
- <div class="paper steps"><div id="stepInfo">${stepInfo()}</div>
+ <div class="paper steps">${academy.controls()}<div id="stepInfo">${stepInfo()}</div>
  ${parts.map(([name,text,check,formula],j)=>`<section class="instruction ${x.steps[j]?'marked':''}" id="step${j}"><button class="stepTitle" aria-controls="body${j}" aria-expanded="${current===j}" onclick="toggleStep(${j})"><span class="number">${x.steps[j]?icon(13):j+1}</span><span class="grow">${name}</span>${icon(11)}</button>
  <div class="stepBody" id="body${j}" ${current===j?'':'hidden'}><p>${text}</p>${formula?`<details class="formula"><summary>Показать формулу</summary><code>${formula.replaceAll('<','&lt;')}</code><button class="copy" onclick="copyFormula(this)">Скопировать формулу</button></details>`:''}
  ${guide.step(j)}<div class="checkpoint"><b>Сверь результат</b><div>${check}</div></div><button class="btn mark ${x.steps[j]?'':'primary'}" onclick="markStep(${j})">${x.steps[j]?'Снять отметку':icon(13)+'Шаг выполнен'}</button></div></section>`).join('')}
@@ -97,7 +97,7 @@ function submitSheet(){
  <details class="why" ontoggle="recordHint(this)"><summary>Подсказка по методу</summary><p>${a.hint}</p></details><small id="hintStatus">${x.transfer?x.independent?'Решено без подсказки':'Решено с подсказкой':x.hinted?'Подсказка уже открывалась.':'Открытие подсказки учитывается в прогрессе.'}</small></section>`:''}
  <section class="paper submitCard"><h2>${solo?'Проверить самостоятельную работу':'Проверить таблицу урока'}</h2><p>${excel?'Скопируй '+(solo?a.area:xlAreas[id])+' с листа «Итог».':'В редакторе нажми «Закрыть и загрузить». Скопируй таблицу с листа Excel.'} Заголовки должны совпадать с образцом.</p>
  <div class="sample">${table[0].map((h,i)=>'<span><small>'+String.fromCharCode(i+65)+'</small>'+h+'</span>').join('')}</div>
- <div class="noprint"><textarea id="input" rows="5" spellcheck="false" aria-label="Таблица из Excel" placeholder="Вставь сюда таблицу вместе с заголовками" oninput="draftChanged()"></textarea>
+ <div class="noprint">${book.field("input")}<textarea id="input" rows="5" spellcheck="false" aria-label="Таблица из Excel" placeholder="Вставь сюда таблицу вместе с заголовками" oninput="draftChanged()"></textarea>
  <div class="flex"><small id="summaryRows">Можно вставить данные через Ctrl + V</small><button class="erase" onclick="document.getElementById('input').value='';draftChanged()">Очистить</button></div>
  <div class="actions">${btn('Проверить решение','validateSheet()')}<label class="btn filePick">Загрузить CSV<input type="file" accept=".csv,.tsv,.txt" onchange="upload(this)"></label></div>
  <div id="feedback" aria-live="polite"></div><small>Проверяются значения, а не формулы. Таблица остаётся в этой вкладке.</small>
@@ -177,7 +177,7 @@ return errors}
 function check(){const before=totals();let f=document.querySelector('#feedback'),s=document.querySelector('#input').value,e=compare(s,id)
 if(e.length){if(s.trim()){data[id].errors++;start(id)}f.className='warn';f.innerText=e.join('\n')}
 else{finish(true);f.className='check';f.innerHTML='Все строки и значения совпадают. Урок пройден.<div class="actions">'+finishButton()+'</div>';award(before)}}
-function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .zone');if(schedule)schedule.outerHTML=mentor.schedule();if(n===1){const score=goal.before();data[id].quiz=true;save();goal.record(score);updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+finishButton()+'</div>')}}
+function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .studio');if(schedule){schedule.nextElementSibling?.remove();schedule.outerHTML=mentor.schedule()}if(n===1){const score=goal.before();data[id].quiz=true;save();goal.record(score);updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+finishButton()+'</div>')}}
 function render(){
 document.querySelector(".questPop")?.remove()
 trainer.leave()
@@ -191,13 +191,13 @@ document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}hom
 const nav=document.querySelector('#bar nav')
 const targets=['#home/0','#trainer/home','#progress/0','#trainer/repeat']
 nav.innerHTML=names.map((n,j)=>'<a class="'+(j===(page===2?2:page===3||location.hash==='#trainer/repeat'?3:trainer.route()?1:0)?'on':'')+'" href="'+targets[j]+'">'+icon(j)+n+'</a>').join('')
-if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();cloudBox();scrollTo(0,0);return}
-if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0);return}
-if(lab.route()){page=11;coach.mount();main.innerHTML=lab.show();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0);return}
-if(pivots.route()){page=10;coach.mount();main.innerHTML=pivots.show();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0);return}
+if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(lab.route()){page=11;coach.mount();main.innerHTML=lab.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
+if(pivots.route()){page=10;coach.mount();main.innerHTML=pivots.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
 journal.prepare();main.innerHTML=[overview,submitSheet,report,recap,walkthrough,profile,shop,arena,duel,submitSheet][page]()
 if((page===1||page===9)&&scratchAnswers.has(answerKey())){document.getElementById('input').value=scratchAnswers.get(answerKey());draftChanged()}
-coach.mount();journal.mount();campaign.restrict();cloudBox();scrollTo(0,0)}
+coach.mount();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0)}
 if(location.hash.includes("access_token="))history.replaceState(null,"",location.pathname);async function navigate(){
  if(['#lab/0','#pivot/0'].includes(location.hash))history.replaceState(null,'','#home/0')
  preview=null

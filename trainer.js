@@ -63,7 +63,7 @@ const trainer=(()=>{
   <section class="zone paper"><h2>Проверка результата</h2>${!a.mode?`<p>После удаления дублей останется ${format(x.n-x.copies)} операций. После группировки строк — ${x.table.length-1}.</p>`:''}
   <p>Скопируй таблицу без строки общих итогов. Заголовки должны совпадать, порядок столбцов свободный.</p>
   <div class="fieldChips">${h.map(t=>'<span>'+t+'</span>').join('')}</div>
-  <textarea id="workInput" rows="6" aria-label="Результат сверки" placeholder="Вставь строки из Excel вместе с заголовками" oninput="document.getElementById('workResult').textContent=''"></textarea>
+  ${book.field("workInput")}<textarea id="workInput" rows="6" aria-label="Результат сверки" placeholder="Вставь строки из Excel вместе с заголовками" oninput="document.getElementById('workResult').textContent=''"></textarea>
   <div class="actions"><button id="checkWork" class="btn primary" onclick="trainer.submit()">Сдать отчёт</button><button class="btn" onclick="trainer.abandon()">Закрыть вариант</button></div>
   <small>Таблица проверяется в браузере. В JSON попадут номер варианта и показатели работы. Сохрани свою книгу отдельно.</small>
   <div id="workResult" role="status"></div></section>`

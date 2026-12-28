@@ -49,7 +49,7 @@ const guide=(()=>{
  }
  function step(j){
   const k=id+(excel?6:0),path=routes[k][j].split('|')
-  return `${ribbonMap.render(k,j)}<details class="guide"><summary>Посмотреть пример результата</summary><small>${excel?'Excel 2016':(k===0||k===4)&&!j?'Excel 2016':'Редактор Power Query'} · схема действий</small>
+  return `${ribbonMap.render(k,j)}${desk.support(j)}<details class="guide"><summary>Посмотреть пример результата</summary><small>${excel?'Excel 2016':(k===0||k===4)&&!j?'Excel 2016':'Редактор Power Query'} · схема действий</small>
   <div class="ribbon">${path.map(t=>'<span>'+t+'</span>').join('<i>›</i>')}</div>
   <p>${simple[k][j]}</p><b>После этого шага · фрагмент</b>${table(intermediate(k,j))}<details><summary>Исходник и образец результата</summary>${samples[k].map(([n,r])=>'<b>'+n+' · первые строки</b>'+table(r)).join('')}<b>После всех шагов</b>${table(results[id].slice(0,4))}</details></details>`
  }
@@ -103,5 +103,5 @@ const guide=(()=>{
    f.append(d)
   }
  }
- return {step,auditTable,feedback,escape,table}
+ return {route:(i,j)=>routes[i][j].split("|").join(" → "),intermediate,step,auditTable,feedback,escape,table}
 })()

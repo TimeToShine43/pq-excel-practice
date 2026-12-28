@@ -44,7 +44,7 @@ const capstone=(()=>{
   <div class="routeLink">Этапы проекта ${stages.map((s,j)=>'<a class="btn '+(j===i?'primary':'')+'" href="#project/'+(j+1)+'" title="'+s[0]+'">'+(v[j]?'✓ ':'')+(j+1)+'</a>').join('')}</div><div class="workspace labWork"><aside class="resources"><div class="paper book"><strong>Одна книга на пять занятий</strong><p>Храни обе выгрузки рядом со своей книгой. В JSON сохраняются отметки, сами файлы переноси отдельно.</p><div class="actions"><a class="btn" href="Boss_PQ.xlsx" download>План · XLSX</a><a class="btn" href="Boss_XL.xlsx" download>Факт · XLSX</a></div>
   ${stages.map(([title],j)=>`<a class="projectLink" href="#project/${j+1}" ${j===i?'aria-current="step"':''}>${v[j]?'✓':j+1} · ${title}</a>`).join('')}</div></aside>
   <div class="lessonbody"><section class="paper pivotPart"><small>Этап ${i+1} из 5</small><h2>${a[0]}</h2><ol>${a[1].map(t=>'<li>'+t.replaceAll('<','&lt;')+'</li>').join('')}</ol>
-  <form onsubmit="capstone.grade(event,${i})"><label for="finalAnswer">${a[2]}</label>
+  ${i===3?book.field("finalAnswer"):""}<form onsubmit="capstone.grade(event,${i})"><label for="finalAnswer">${a[2]}</label>
   ${i===3?'<textarea rows="7" required id="finalAnswer" placeholder="Вставь 300 строк вместе с заголовками"></textarea>':'<input id="finalAnswer" required placeholder="Число">'}
   <div class="actions"><button class="btn primary">Проверить</button><button type="button" class="btn" onclick="window.print()">Печать / PDF</button></div></form><div id="projectStatus" role="status">${v[i]?'Этап уже пройден.':''}</div></section></div></div>`
  }
