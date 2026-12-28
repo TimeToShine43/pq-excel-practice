@@ -304,3 +304,14 @@ h1,h2,h3{letter-spacing:-.035em;line-height:1.22}
 .world-pack-upload:has(input:disabled){opacity:.6;cursor:wait}
 @media (prefers-reduced-motion:no-preference){.world-location img.world-hero-art{animation:world-avatar-idle 2.8s ease-in-out infinite;transform-origin:50% 95%}}
 @keyframes world-avatar-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
+/* Real artwork is tall and transparent; keep the entire image in its frame.
+   Explicit positioning avoids intrinsic grid tracks cropping large rasters. */
+.world-portrait,.world-preset-preview,.world-companion-art{position:relative;min-width:0}
+.world-portrait{height:400px}
+.world-preset-preview{height:210px}
+.world-companion-art{height:220px}
+.world-portrait>img,.world-preset-preview>img,.world-companion-art>img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
+.world-portrait>img{inset:4%;width:92%;height:92%}
+.world-preset.selected .world-select-preset{background:var(--world-accent)!important;color:var(--world-accent-ink)!important}
+@media(max-width:760px){.world-portrait{height:340px}.world-preset-preview{height:175px}.world-companion-art{height:180px}}
