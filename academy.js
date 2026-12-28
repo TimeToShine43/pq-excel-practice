@@ -47,8 +47,8 @@ const academy=(()=>{
    if(ok){r[0]++;r[1]=0}else{r[1]++;r[2]++}
    r[3]=mentor.today();mentor.write(v)
    f.querySelector('button').disabled=true;f.querySelector('input').disabled=true
-   out.innerHTML='<p class="'+(ok?'check':'warn')+'">'+(ok?'Верно. ':'Ответ — '+answer+'. ')+why+'</p><p>Мини-задача влияет на выбор подсказок. Прогресс урока подтверждается рабочей таблицей.</p><div class="actions"><button class="btn primary">'+(ok&&page===4?'Попробовать без инструкции':'К шагам урока')+'</button><button class="btn">Ещё пример</button></div>'
-   out.querySelector('button').onclick=()=>{d.close();if(page===4&&key()===i){document.querySelector('#guideMode').value=ok?2:0;mode(ok?2:0)}else location.hash=url(i)}
+   out.innerHTML='<p class="'+(ok?'check':'warn')+'">'+(ok?'Верно. ':'Ответ — '+answer+'. ')+why+'</p><p>Мини-задача влияет на выбор подсказок. Прогресс урока подтверждается рабочей таблицей.</p><div class="actions"><button class="btn primary">'+(ok&&page===4&&rank(i)>=4?'Попробовать без инструкции':ok&&page===4?'К ориентиру урока':'К шагам урока')+'</button><button class="btn">Ещё пример</button></div>'
+   out.querySelector('button').onclick=()=>{d.close();if(page===4&&key()===i){const recommended=ok?(rank(i)>=4?2:1):0;document.querySelector('#guideMode').value=recommended;mode(recommended)}else location.hash=url(i)}
    out.querySelector('button:last-child').onclick=()=>{d.close();drill(i)}
   }
  }

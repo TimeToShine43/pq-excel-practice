@@ -1,5 +1,5 @@
 importScripts('sql-wasm.js','sql-data.js')
-self.onmessage=async({data:{i,query,reference}})=>{
+self.onmessage=async({data:{i,query,reference,practice=false}})=>{
  try{
  const SQL=await initSqlJs({locateFile:()=> 'sql-wasm.wasm'})
  const sample=[['P-101','Сборка',0,'А'],['P-102','Ремонт',6,'Б'],['P-101','Ремонт',5,'Б'],['P-108','Резерв',9,'А'],['P-108','Резерв',9,'А'],['P-108','Резерв',18,'Б'],['P-110','Сборка',2,'Б']]
@@ -19,15 +19,24 @@ self.onmessage=async({data:{i,query,reference}})=>{
   }finally{db.close()}
  }
  let result
- for(const rows of [inventory,sample]){
-  const expected=run(rows,i===-1?reference:sqlCases[i][4]),actual=run(rows,query)
+ const datasets=practice?[sqlTransferRows,sqlTransferHidden]:[inventory,sample]
+ for(const rows of datasets){
+  const expected=run(rows,practice?sqlTransferCases[i][3]:i===-1?reference:sqlCases[i][4]),actual=run(rows,query)
   result??=actual
   const sorted=x=>JSON.stringify(x.values.map(r=>JSON.stringify(r)).sort())
   let issue=''
   if(actual.columns.map(x=>x.toLowerCase()).join()!==expected.columns.join())issue='Проверь порядок и имена полей — '+expected.columns.join(', ')
   else if(actual.values.length!==expected.values.length)issue='Строк получено '+actual.values.length+', ожидается '+expected.values.length+'.'
-  else if(sorted(actual)!==sorted(expected))issue='Число строк совпало. Проверь ключи, повторения и числовые значения.'
-  if(issue){postMessage({result,issue:(rows===sample?'На другой выгрузке есть ошибка. ':'')+issue});return}
+  else if(sorted(actual)!==sorted(expected)){
+   issue='Число строк совпало, но различаются ключи, повторения или значения.'
+   if(rows===datasets[0]){
+    const stringify=r=>JSON.stringify(r),pending=expected.values.map(stringify)
+    let extra
+    for(const row of actual.values){const at=pending.indexOf(stringify(row));if(at>=0)pending.splice(at,1);else if(!extra)extra=row}
+    if(extra)issue+=' Проверь строку '+extra.map(v=>v===null?'NULL':String(v)).join(' / ').slice(0,120)+'.'
+   }
+  }
+  if(issue){postMessage({result,issue:(rows===datasets[1]?'На другой выгрузке есть ошибка. ':'')+issue});return}
  }
  postMessage({result})
  }catch(e){postMessage({issue:'Проверь запрос. '+e.message.slice(0,200)})}

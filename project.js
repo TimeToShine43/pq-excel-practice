@@ -26,6 +26,13 @@ const capstone=(()=>{
  'Сверни детализацию и прочитай общее отклонение для сборки. Сохрани книгу с запросами. При следующей выгрузке обновляй сначала запросы, затем сводную.'
  ],'Отклонение по сборке, шт.',9342,'Сними фильтры по ПДМ, включая фильтр отрицательных значений. В строке «Сборка» нужны все 100 кодов. Проверь порядок вычитания.']
  ]
+ const projectAid=[
+ ['Собери операции из трёх складов, устрани повторные выгрузки и стандартизируй ключи. Сохрани отдельные реальные операции.', 'Добавление ставит строки друг под другом. Уникальность номера операции гарантирована только в этом учебном кейсе; при конфликте остальных полей сначала разбирай расхождение, не выбирай строку произвольно.', [['Файл','Boss_PQ.xlsx'],['Таблицы','Север, Центр, Юг'],['Ключ операции','Операция; уникален во всей сети по условию'],['Текстовые поля','ПДМ: обрезка пробелов, верхний регистр; Назначение — текст'],['Числовое поле','Количество'],['Запрос','Операции']], ''],
+ ['Получи общий план по каждой паре ПДМ + назначение для диапазона P-101…P-190 включительно.', 'Группировка по двум признакам исключает смешение назначений. Сначала фильтруй подготовленные коды, затем суммируй количество.', [['Источник','Операции'],['Диапазон','P-101…P-190 (одинаковая длина текстового ключа)'],['Ключи','ПДМ, Назначение'],['Агрегат','Сумма Количества → План'],['Запрос','План']], 'Table.Group(таблица, ключи, агрегаты)'],
+ ['Определи фактический доступный остаток по паре ПДМ + назначение для диапазона P-111…P-200.', 'Доступный запас учитывает уже зарезервированное количество. Отрицательная строка — повод проверить источник, а не терять её вклад. Сгруппируй после линейного расчёта.', [['Файл / таблица','Boss_XL.xlsx / Остатки'],['Диапазон','P-111…P-200'],['Числовые поля','Остаток, Резерв'],['Новый столбец','Доступно; Остаток минус Резерв'],['Ключи','ПДМ + Назначение'],['Агрегат','Сумма Доступно → Факт']], ''],
+ ['Сведи План и Факт в одну таблицу без потерянных и размноженных пар. Рассчитай отклонение Факт − План.', 'Полное внешнее соединение оставляет ключи обеих сторон. После раскрытия правых строк восстанови обе части ключа. Не заменяй текстовый NULL нулём. Пустое количество по условию считаем нулём только после соединения.', [['Слева и справа','План, Факт (по одной строке на пару)'],['Ключ в обеих','ПДМ, затем Назначение'],['Вид','Полное внешнее'],['Восстановление','ПДМ и Назначение — левое либо правое; числовые null → 0'],['Столбцы','ПДМ, Назначение, План, Факт, Отклонение'],['Знак','Факт минус План']], 'Table.NestedJoin(левая, ключ_слева, правая, ключ_справа, новое_поле, JoinKind.FullOuter)'],
+ ['Собери итоговую сводную по назначениям. Найди суммарное отклонение для Сборки; проверь отрицательные строки в детализации.', 'Сводная агрегирует уже подготовленную сверку. Итог отклонений должен совпасть с разницей общих итогов Факта и Плана. Фильтры могут менять агрегат; убедись, что в ответ вошли все коды.', [['Источник','Таблица сверки из этапа 4'],['Строки','Назначение, под ним ПДМ'],['Значения','Сумма План, Сумма Факт, Сумма Отклонение'],['Контроль','Сборка; все ПДМ и оба знака отклонения'],['Обновление','Запросы → сводная']], '']
+ ]
  const path=()=> 'project-1:'+(user||'guest')
  const route=()=>/^#project\/[1-5]$/.test(location.hash)
  function normalize(v=stages.map(()=>0)){
@@ -43,7 +50,7 @@ const capstone=(()=>{
   return `<div class="flex"><a href="#home/0">← Маршрут</a><small>${campaign.trailLabel()} · Проект · 5 занятий по 20–25 минут</small></div><h1>Сверка плана и факта</h1>
   <div class="routeLink">Этапы проекта ${stages.map((s,j)=>'<a class="btn '+(j===i?'primary':'')+'" href="#project/'+(j+1)+'" title="'+s[0]+'">'+(v[j]?'✓ ':'')+(j+1)+'</a>').join('')}</div><div class="workspace labWork"><aside class="resources"><div class="paper book"><strong>Одна книга на пять занятий</strong><p>Храни обе выгрузки рядом со своей книгой. В JSON сохраняются отметки, сами файлы переноси отдельно.</p><div class="actions"><a class="btn" href="Boss_PQ.xlsx" download>План · XLSX</a><a class="btn" href="Boss_XL.xlsx" download>Факт · XLSX</a></div>
   ${stages.map(([title],j)=>`<a class="projectLink" href="#project/${j+1}" ${j===i?'aria-current="step"':''}>${v[j]?'✓':j+1} · ${title}</a>`).join('')}</div></aside>
-  <div class="lessonbody"><section class="paper pivotPart"><small>Этап ${i+1} из 5</small><h2>${a[0]}</h2><ol>${a[1].map(t=>'<li>'+t.replaceAll('<','&lt;')+'</li>').join('')}</ol>
+  <div class="lessonbody"><section class="paper pivotPart"><small>Этап ${i+1} из 5</small><h2>${a[0]}</h2><p>${projectAid[i][0]}</p>${learningAid.render(projectAid[i][1],projectAid[i][2],a[1],projectAid[i][3])}<p><small>Проверяется ${i===3?'полная таблица сверки':'контрольное число'}, а не наличие или устройство запроса/сводной. Сохрани свою книгу и убедись, что результат воспроизводится при обновлении.</small></p>
   ${i===3?book.field("finalAnswer"):""}<form onsubmit="capstone.grade(event,${i})"><label for="finalAnswer">${a[2]}</label>
   ${i===3?'<textarea rows="7" required id="finalAnswer" placeholder="Вставь 300 строк вместе с заголовками"></textarea>':'<input id="finalAnswer" required placeholder="Число">'}
   <div class="actions"><button class="btn primary">Проверить</button><button type="button" class="btn" onclick="window.print()">Печать / PDF</button></div></form><div id="projectStatus" role="status">${v[i]?'Этап уже пройден.':''}</div></section></div></div>`
@@ -62,15 +69,19 @@ const capstone=(()=>{
    seen.add(key);pending.delete(key)
    for(let c=2;c<5;c++){
     const n=parts[c].trim().replace(/[\u00a0\u202f ]/g,'').replace('−','-').replace(',','.')
-    if(!/^-?\d+(\.0+)?$/.test(n)||Number(n)!==r[c]){fail(key+' · '+fields[c]+' — ожидается '+r[c]+'.');break}
+    if(!/^-?\d+(\.0+)?$/.test(n)||Number(n)!==r[c]){
+     const why=c===4&&Number(n)===-r[c]&&r[c]!==0?' Проверь знак: Факт минус План.':c<4?' Проверь группировку по ПДМ и назначению перед соединением.':' Проверь вычитание после замены числовых null.'
+     fail(key+' · '+fields[c]+' — получено '+parts[c]+', ожидается '+r[c]+'.'+why);break
+    }
    }
   }
-  if(pending.size)messages.push('Пропущено пар — '+pending.size+'. Проверь '+pending.keys().next().value+' и тип соединения.')
+  if(pending.size)messages.push('Пропущено пар — '+pending.size+'. Проверь '+pending.keys().next().value+' и тип соединения: полное внешнее, затем восстановление правых ключей.');
   return messages.length?'Строк с ошибками — '+mistakes+'. '+messages.join(' '):''
  }
  function grade(e,i){
   e.preventDefault()
   const t=document.getElementById('finalAnswer').value,a=stages[i],v=read(),out=document.getElementById('projectStatus')
+  if(!v[i]&&v.slice(0,i).some(n=>!n)){out.className='warn';out.textContent='Сначала сдай предыдущие этапы проекта.';return}
   const issue=i===3?compareTable(t):Number(t.replace(/[ \u00a0\u202f]/g,''))===a[3]?'':a[4]
   out.className=issue?'warn':'check'
   if(issue){out.textContent=issue;return}
@@ -79,5 +90,5 @@ const capstone=(()=>{
   goal.record(score);document.querySelectorAll('.routeLink a')[i].textContent='✓ '+(i+1);document.querySelectorAll('.projectLink')[i].textContent='✓ · '+a[0]
   out.innerHTML=(i===3?'Все 300 пар совпадают. ':'Верно. ')+campaign.nextLink()
  }
- return {route,read,normalize,count,mini,show,grade,compareTable,stages}
+ return {route,read,normalize,count,mini,show,grade,compareTable,stages,task:i=>projectAid[i]?.[0]}
 })()
