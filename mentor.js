@@ -25,7 +25,9 @@ const mentor=(()=>{
   valid(int(v.extension??0,63))
   const assess=v.assess??Array.from({length:24},()=>({attempts:0,first:null,latest:null,day:0,errors:[0,0,0,0,0],open:[],method:false}))
   valid(Array.isArray(assess)&&assess.length===24&&assess.every(r=>r&&int(r.attempts)&&[r.first,r.latest].every(x=>x===null||int(x,100))&&int(r.day,1e6)&&Array.isArray(r.errors)&&r.errors.length===5&&r.errors.every(x=>int(x))&&Array.isArray(r.open)&&r.open.length<=5&&r.open.every(x=>int(x,4))&&typeof r.method==='boolean'))
-  return {assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  const advanced=v.advanced??Array.from({length:44},()=>[0,0,0,-1,0]),aura=v.aura??0
+  valid(Array.isArray(advanced)&&advanced.length===44&&advanced.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],1)&&int(r[1])&&int(r[2],1)&&(r[3]===-1||int(r[3],100))&&int(r[4],1e6))&&int(aura,6))
+  return {advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){

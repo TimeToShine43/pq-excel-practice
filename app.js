@@ -142,7 +142,7 @@ function recap(){
 }
 function report(){
  const {list,next}=campaign.state(),rows=mentor.courses()
- return goal.panel()+`${expedition.analytics()}${assessment.panel()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
+ return goal.panel()+advanced.panel()+`${expedition.analytics()}${assessment.panel()}<div id="goalDetails"><h2>Подробности</h2>${journal.stats()}${mentor.strip()}
  <details class="paper goalFold"><summary>Этапы и ошибки по маршруту</summary>
  ${list.filter(a=>a.parts.length===4&&(a.started||a===next)).map(a=>{
  const r=rows[(a.code[0]==='x'?6:0)+Number(a.code.slice(1))-1]
@@ -180,7 +180,7 @@ else{finish(true);f.className='check';f.innerHTML='Все строки и зна
 function answer(n){mentor.record(n===1?'correct':'wrong');const before=totals();let f=document.querySelector('#feedback');f.className=n===1?'check':'warn';f.textContent=(n===1?'Верно. ':'Попробуй ещё раз. ')+lessons[id].at(-1)[3];const schedule=document.querySelector('.recap + .studio');if(schedule){schedule.nextElementSibling?.remove();schedule.outerHTML=mentor.schedule()}if(n===1){const score=goal.before();data[id].quiz=true;save();goal.record(score);updateLabels();award(before);f.insertAdjacentHTML('beforeend','<div class="actions">'+finishButton()+'</div>')}}
 function render(){
 document.querySelector(".questPop")?.remove()
-trainer.leave()
+trainer.leave();advanced.stop()
 refreshHero()
 let [r,i]=location.hash.slice(1+prefix().length).split('/')
 campaign.banner()
@@ -191,6 +191,7 @@ document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}hom
 const nav=document.querySelector('#bar nav')
 const targets=['#home/0','#trainer/home','#progress/0','#trainer/repeat']
 nav.innerHTML=names.map((n,j)=>'<a class="'+(j===(page===2?2:page===3||location.hash==='#trainer/repeat'?3:trainer.route()?1:0)?'on':'')+'" href="'+targets[j]+'">'+icon(j)+n+'</a>').join('')
+if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";coach.mount();main.innerHTML=advanced.show();journal.mount();desk.mount();cloudBox();scrollTo(0,0);return}
 if(trainer.route()){page=13;coach.mount();journal.mount();main.innerHTML=trainer.show();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
 if(capstone.route()){page=12;coach.mount();main.innerHTML=capstone.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}
 if(lab.route()){page=11;coach.mount();main.innerHTML=lab.show();journal.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0);return}

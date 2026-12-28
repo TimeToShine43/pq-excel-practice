@@ -9,7 +9,7 @@ const journal=(()=>{
   if(!v||!Number.isInteger(v.skin)||v.skin<0||v.skin>4||!v.log||Array.isArray(v.log)||typeof v.log!=='object')throw Error('journal')
   const log={}
   for(const [k,r] of Object.entries(v.log)){
-   if(!/^(?:[ex][as][0-5]|[plc](?:[1-9]|1[0-6]))$/.test(k)||!['total','ongoing','last','best','runs'].every(n=>Number.isSafeInteger(r?.[n])&&r[n]>=0&&r[n]<=1e9))throw Error('timing')
+   if(!/^(?:[ex][as][0-5]|[plc](?:[1-9]|1[0-6])|a(?:[1-9]|[1-3][0-9]|4[0-4]))$/.test(k)||!['total','ongoing','last','best','runs'].every(n=>Number.isSafeInteger(r?.[n])&&r[n]>=0&&r[n]<=1e9))throw Error('timing')
    const {total,ongoing,last,best,runs}=r
    log[k]={total,ongoing,last,best,runs}
   }
@@ -17,7 +17,7 @@ const journal=(()=>{
  }
  function read(){return normalize(safeRead(key(),undefined))}
  function write(v,k=key()){localStorage.setItem(k,JSON.stringify(v));if(k==='journal-1:guest')portable.touch()}
- function current(){return page===12?'c'+location.hash.slice(-1):page===11&&location.hash!=='#lab/0'?'l'+location.hash.split('/')[1]:page===10&&location.hash!=='#pivot/0'?'p'+location.hash.split('/')[1]:[4,1,9].includes(page)?(excel?'e':'x')+(page===9?'s':'a')+id:''}
+ function current(){return page===14&&advanced.route()?'a'+location.hash.split('/')[1]:page===12?'c'+location.hash.slice(-1):page===11&&location.hash!=='#lab/0'?'l'+location.hash.split('/')[1]:page===10&&location.hash!=='#pivot/0'?'p'+location.hash.split('/')[1]:[4,1,9].includes(page)?(excel?'e':'x')+(page===9?'s':'a')+id:''}
  function elapsed(){return start?Math.max(0,time()-start):0}
  function pause(done=false){
   if(!task)return
@@ -74,7 +74,7 @@ const journal=(()=>{
   node.insertAdjacentHTML('beforebegin','<section id="clock" aria-label="Таймер занятия"><div><small></small><time>0:00</time></div><button class="run" onclick="journal.toggle()"></button><button class="alarm" title="Уведомление для текущего задания, пока вкладка открыта" onclick="journal.remind()"></button></section>')
   const view=document.querySelector('#switchView')
   const clock=document.querySelector('#clock')
-  clock.insertAdjacentHTML('beforeend',`<a id="goalLive" href="${linkTo(2)}">Цель · ${goal.before().toLocaleString('ru-RU')}%</a>`)
+  clock.insertAdjacentHTML('beforeend',`<a id="goalLive" href="${linkTo(2)}">${page===14?'Продвинутый этап · '+Math.round(advanced.count()/44*100):'Цель · '+goal.before().toLocaleString('ru-RU')}%</a>`)
   if(view)clock.append(view)
   if(run&&!start)start=time()
   tick()
@@ -83,7 +83,7 @@ const journal=(()=>{
  function stats(){
   const entries=Object.entries(read().log)
   const total=entries.reduce((s,[,v])=>s+v.total,0)
-  const name=k=>k[0]==='c'?capstone.stages[Number(k.slice(1))-1]?.[0]:k[0]==='l'?['Первая мера','Уникальные ПДМ','Свободный остаток','Контекст фильтра','Доля в общем итоге',...sqlCases.map(a=>a[0])][Number(k.slice(1))-1]:k[0]==='p'?pivotCases[Number(k.slice(1))-1][1]:(k[0]==='e'?xlLessons:pqLessons)[+k[2]][0]+(k[1]==='s'?' · самостоятельно':'')
+  const name=k=>k[0]==='a'?advanced.title(Number(k.slice(1))-1):k[0]==='c'?capstone.stages[Number(k.slice(1))-1]?.[0]:k[0]==='l'?['Первая мера','Уникальные ПДМ','Свободный остаток','Контекст фильтра','Доля в общем итоге',...sqlCases.map(a=>a[0])][Number(k.slice(1))-1]:k[0]==='p'?pivotCases[Number(k.slice(1))-1][1]:(k[0]==='e'?xlLessons:pqLessons)[+k[2]][0]+(k[1]==='s'?' · самостоятельно':'')
   return `<details class="paper insights"><summary>Время занятий · ${fmt(total)} мин:сек</summary><p>Запускай отсчёт в начале занятия. Он идёт и при переходе в Excel. При выходе из задания время ставится на паузу. Успешная проверка завершает попытку.</p>
   ${entries.map(([k,r])=>`<div class="timing"><strong>${name(k)}</strong><small>Всего ${fmt(r.total)} · завершено ${r.runs}${r.best?' · лучшее '+fmt(r.best)+' · последнее '+fmt(r.last):''}${r.ongoing?' · в работе '+fmt(r.ongoing):''}</small></div>`).join('')}</details>`
  }
