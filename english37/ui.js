@@ -1,0 +1,89 @@
+/* English 3.7E: dictionary, optional Practice entry, local draft storage and case presentation. */
+(function(){
+'use strict';
+const D=globalThis.LWEnglish37Data;if(!D)return;
+const tag=(name,text,cls)=>{const e=document.createElement(name);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const byId=id=>D.caseById(id);
+function draftKey(owner,id){return 'lw-english37-draft:'+encodeURIComponent(String(owner||'guest'))+':'+byId(id).id}
+function loadDraft(owner,id){try{const v=localStorage.getItem(draftKey(owner,id));return typeof v==='string'?v.slice(0,1200):''}catch{return ''}}
+function storeDraft(owner,id,text){try{if(!text.trim())return {ok:false,text:'Черновик пуст. Сначала напиши ответ.'};localStorage.setItem(draftKey(owner,id),text.slice(0,1200));return {ok:true,text:'Черновик сохранён на этом устройстве. Поручение не отмечено выполненным.'}}catch{return {ok:false,text:'Не удалось сохранить локально. Скопируй или скачай текст.'}}}
+function deleteDraft(owner,id){try{localStorage.removeItem(draftKey(owner,id));return 'Локальная копия удалена. Текст в открытом поле остался.'}catch{return 'Не удалось удалить локальную копию.'}}
+function draftExists(owner,id){try{return localStorage.getItem(draftKey(owner,id))!==null}catch{return false}}
+async function copyDraft(field){if(!field.value.trim())return 'Нет текста для копирования.';try{await navigator.clipboard.writeText(field.value);return 'Черновик скопирован.'}catch{field.focus();field.select();return 'Текст выделен. Нажми Ctrl+C, чтобы скопировать.'}}
+function mountDictionary(d,field,open=false){
+ const details=tag('details',undefined,'e37-dictionary');details.open=!!open;
+ const summary=tag('summary','Профессиональный английский · '+D.terms.length+' терминов');details.append(summary);
+ const desc=tag('p','RU / EN · от рабочей лексики к коротким фразам. Поиск сверху действует и на английские термины.','e37-muted');
+ const controls=tag('div',undefined,'e37-filter');const lab=tag('label','Тема');lab.htmlFor='e37TermCategory';
+ const select=tag('select');select.id='e37TermCategory';select.append(new Option('Все темы','all'),...Object.entries(D.categories).map(([k,v])=>new Option(v,k)));
+ const count=tag('span',undefined,'e37-muted');count.setAttribute('role','status');controls.append(lab,select,count);
+ const list=tag('div',undefined,'e37-term-list');details.append(desc,controls,list);d.querySelector('.definitions').before(details);
+ function render(){
+  const terms=D.search(field.value,select.value);count.textContent=terms.length+' из '+D.terms.length;
+  const items=terms.map(t=>{
+   const row=tag('article',undefined,'e37-term');const top=tag('div',undefined,'e37-term-top');
+   const title=tag('strong',t.en+' · '+t.ru),badge=tag('small',D.categories[t.group]);top.append(title,badge);
+   const desc=tag('p',t.meaning),ex=tag('p',t.example,'e37-example');
+   const a=tag('a','Связанный урок →');a.href=t.path;a.addEventListener('click',()=>d.close());row.append(top,desc,ex,a);return row
+  });
+  list.replaceChildren(...items);if(!items.length)list.append(tag('p','Нет совпадений. Попробуй другое слово или тему.'));
+  const old=d.querySelector('.definitions');old.hidden=!!items.length&&old.textContent.trim()==='Попробуй другое слово.';
+  if(field.value.trim()&&terms.length)details.open=true;
+ }
+ select.addEventListener('change',render);field.addEventListener('input',render);render();
+}
+function mountPractice(){
+ if(location.hash!=='#trainer/home')return;
+ const parent=document.querySelector('main .practice35b');if(!parent||parent.querySelector('.e37-practice'))return;
+ const grid=parent.querySelector('.world-practice-grid');if(!grid)return;
+ const row=tag('section',undefined,'world-card e37-practice');row.setAttribute('aria-label','Профессиональный английский');
+ const txt=tag('div');txt.append(tag('p','ПО ЖЕЛАНИЮ · 5–10 МИН','world-eyebrow'),tag('h2','Профессиональный английский'),tag('p','Три коротких поручения: сверка запасов, расхождения и ответ руководителю.'));
+ const actions=tag('div',undefined,'e37-practice-actions');
+ const start=tag('button','Поручения EN →','btn e37-entry');start.type='button';start.onclick=()=>globalThis.LWMentorPilot?.openEnglish(start);
+ const words=tag('button','Справочник RU / EN','btn');words.type='button';words.onclick=()=>desk.dictionary('',true);
+ actions.append(start,words);row.append(txt,actions);grid.after(row);
+}
+function makeCaseUI(container){
+ const section=tag('div',undefined,'e37-case');
+ const lab=tag('label','Поручение');lab.htmlFor='e37Case';const sel=tag('select');sel.id='e37Case';sel.append(...D.cases.map(c=>new Option(c.label,c.id)));
+ const duration=tag('span',undefined,'e37-muted');duration.id='e37Duration';
+ const header=tag('div',undefined,'e37-case-head');header.append(lab,sel,duration);
+ const prompt=tag('p');prompt.id='e37Prompt';const note=tag('p',undefined,'e37-muted');note.id='e37Note';
+ const wrap=tag('div',undefined,'e37-table-wrap');const table=tag('table',undefined,'e37-table');table.id='e37Rows';const caption=tag('caption','Учебные строки · единицы');const thead=tag('thead'),tr=tag('tr');
+ for(const h of ['Item','Purpose','System','Units']){const th=tag('th',h);th.scope='col';tr.append(th)}thead.append(tr);const tbody=tag('tbody');table.append(caption,thead,tbody);wrap.append(table);
+ section.append(header,prompt,note,wrap);container.replaceChildren(section);return sel;
+}
+function renderCase(container,id){
+ const c=byId(id);container.querySelector('#e37Case').value=c.id;container.querySelector('#e37Duration').textContent=c.minutes+' · без XP';
+ container.querySelector('#e37Prompt').textContent=c.role+' (NPC): '+c.task;
+ container.querySelector('#e37Note').textContent=c.note;
+ const rows=c.rows.map(r=>{const tr=tag('tr');r.forEach(v=>tr.append(tag('td',String(v))));return tr});
+ container.querySelector('tbody').replaceChildren(...rows);return c;
+}
+function rubric(el,id){
+ const c=byId(id),list=a=>{const ul=tag('ul');for(const x of a)ul.append(tag('li',x));return ul};
+ el.replaceChildren(tag('h4','Смысл (самопроверка)'),list(c.rubricMeaning),tag('h4','Английский (самопроверка)'),list(c.rubricLanguage),tag('p','Это критерии, а не автоматический балл. Допустимы разные формулировки.'));
+}
+function example(el,id){
+ const c=byId(id);el.replaceChildren(tag('p','Два допустимых ответа (не единственные правильные варианты):'));
+ for(const x of c.examples)el.append(tag('p',x,'e37-example'))
+}
+function caseTerms(id){return byId(id).terms.map(k=>D.terms.find(t=>t.id===k)).filter(Boolean).map(t=>t.en+' — '+t.ru)}
+function context(id){
+ const c=byId(id);
+ return 'Английское учебное поручение: '+c.task+' Учебные строки (item, purpose, system, units): '+JSON.stringify(c.rows)+'. Неизвестная причина не доказана. Критерии смысла: '+c.rubricMeaning.join(' ')+' Критерии языка: '+c.rubricLanguage.join(' ')+'. Проверь именно написанный учеником ответ. Не считай ответ за ученика: если цифр не хватает, попроси перепроверить их. Не предъявляй готовый пример или полный текст письма. Дай короткие отдельные блоки «Смысл» и «Язык»; исправь одну конкретную фразу только если она есть в ответе.';
+}
+function readyForReview(text){return (String(text).match(/[A-Za-z]+/g)||[]).length>=4}
+const wordNumbers={1:'one',2:'two',3:'three',4:'four',5:'five',9:'nine',12:'twelve',13:'thirteen',18:'eighteen',49:'forty[- ]nine',50:'fifty'};
+function hasNumber(s,n){return new RegExp('(?:^|[^\\p{L}\\d])[-+−]?'+n+'(?=$|[^\\p{L}\\d])','u').test(s)||(wordNumbers[n]&&new RegExp('\\b'+wordNumbers[n]+'\\b','i').test(s))}
+function safeAdvice(id,answer,advice){
+ const c=byId(id);
+ // Conservative gate: prevent a model response from revealing a protected number not already used by the learner.
+ if(c.guardValues.some(n=>hasNumber(advice,n)&&!hasNumber(answer,n)))return false;
+ const norm=t=>String(t).toLowerCase().replace(/\s+/g,' ').trim();
+ return !c.examples.some(ex=>norm(advice).includes(norm(ex))&&!norm(answer).includes(norm(ex)));
+}
+globalThis.LWEnglish37={data:D,byId,mountDictionary,mountPractice,makeCaseUI,renderCase,rubric,example,caseTerms,context,readyForReview,safeAdvice,draftKey,loadDraft,storeDraft,deleteDraft,draftExists,copyDraft};
+if(document.querySelector('main'))new MutationObserver(mountPractice).observe(document.querySelector('main'),{childList:true});
+window.addEventListener('hashchange',mountPractice);mountPractice();
+})();

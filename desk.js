@@ -30,11 +30,11 @@ const desk=(()=>{
   d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove()
   document.body.append(d);d.showModal();return d
  }
- function dictionary(term=''){
+ function dictionary(term='',english=false){
   const d=dialog('Справочник','<input type="search" placeholder="Например, ключ" aria-label="Поиск по справочнику"><div class="definitions"></div>')
   const field=d.querySelector('input');field.value=term
   field.oninput=()=>{d.querySelector('.definitions').innerHTML=words.filter(a=>a.join(' ').toLowerCase().includes(field.value.trim().toLowerCase())).map(([w,t])=>'<p><b>'+w+'</b><br>'+t+'</p>').join('')||'Попробуй другое слово.'}
-  field.oninput();field.focus();field.select()
+  field.oninput();globalThis.LWEnglish37?.mountDictionary(d,field,english);field.focus();field.select()
  }
  function compareStep(j){
   const k=id+(excel?6:0)
