@@ -33,7 +33,7 @@ const mentor=(()=>{
   valid(int(folder26,3))
   const model27=v.model27===undefined?0:v.model27
   valid(int(model27,2))
-  return {model27,folder26,reconcile25:reconcile25.normalize(v.reconcile25),mini24:mini24State.normalize(v.mini24),lab23:lab23State.normalize(v.lab23),transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  return {team32:team32.normalize(v.team32),model27,folder26,reconcile25:reconcile25.normalize(v.reconcile25),mini24:mini24State.normalize(v.mini24),lab23:lab23State.normalize(v.lab23),transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){

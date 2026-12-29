@@ -461,3 +461,16 @@ body:not(.focused) .coach-bar:has(#switchView)>strong,body:not(.focused) .coach-
 .today-meta .journal31{background:transparent;color:var(--world-accent);padding:6px 2px;min-height:36px;font:inherit;text-decoration:underline;text-underline-offset:3px}
 .questPop .journal31{position:static;color:#96f0d0;font-size:14px;background:none;padding:6px 0;text-decoration:underline}
 .nowQuest a.btn + button.btn{display:flex;margin-top:8px}.nowQuest p:has(+ a.btn){margin-bottom:10px}
+.team32{max-width:620px;width:100%;margin:16px auto;padding:16px;border:1px solid var(--world-line);border-radius:16px;background:var(--world-soft);color:var(--world-text);box-sizing:border-box}
+.team32 h3{margin:8px 0}.team32 summary{cursor:pointer}.team32 [hidden]{display:none!important}
+.team32 table{width:100%;min-width:0;margin:14px 0;font-size:14px;border-collapse:collapse}
+.team32 :is(th,td){padding:7px 4px;color:inherit;background:transparent;text-align:left;border-bottom:1px solid var(--world-line)}
+.team32 input{display:block;width:100%;box-sizing:border-box;background:var(--world-card);color:inherit;border:1px solid var(--world-line);border-radius:8px;font-size:16px;margin:10px 0;padding:10px}
+.team32 small,.team32 [role=status]{display:block;margin:10px 0}
+.team32 [role=status],.pin32{color:var(--world-accent);font-weight:600}
+.pin32{display:inline-block;padding:6px 12px;border:1px solid currentColor;border-radius:20px}
+.event32 .btn{display:block;margin-top:8px}
+@media print{.team32,.event32,.pin32{display:none!important}}
+.team32,#teamHead32{scroll-margin-top:100px}
+.team32 form label{display:block;width:100%;margin:12px 0}
+.team32 form label input{width:100%;max-width:100%}

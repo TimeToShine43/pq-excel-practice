@@ -117,5 +117,5 @@ const mini24=(()=>{
    out.focus()
   }
  }
- return {route,show,mount,brief,controls,toggle,panel,history,pick,grade}
+ return {candidates,route,show,mount,brief,controls,toggle,panel,history,pick,grade}
 })()
