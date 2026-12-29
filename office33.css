@@ -1,0 +1,22 @@
+.office33{background:var(--world-card);color:var(--world-text);border:1px solid var(--world-line);border-radius:18px;padding:clamp(12px,2vw,24px);margin:18px 0;min-width:0}
+.office33 :is(h2,h3,p){margin:12px 0}.office33 .head33,.rack33,.tabs33{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.office33 .head33 h2{margin-top:0}.office33 small,.rack33,.office33 p{color:var(--world-muted)}
+.office33 .room33{position:relative;max-width:900px;margin:auto;border-radius:12px;overflow:hidden;background:#142937;scroll-margin-top:96px}
+.office33 .room33>svg{display:block;width:100%;height:auto}
+.worker33{position:absolute;bottom:6%;left:20%;width:15%;height:51%}
+.worker33 .world-hero-art,.partner33 img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #06182877)}
+.partner33{position:absolute;bottom:6%;right:7%;width:14%;height:39%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}
+.partner33 img{min-height:0}.partner33 span{padding:3px 6px;border-radius:6px;white-space:nowrap;color:#e3fbff;background:#122636;font-size:clamp(10px,1vw,14px)}
+.rack33{max-width:900px;margin:10px auto;font-size:13px}
+.office33 summary{cursor:pointer;font-weight:650;color:var(--world-accent);padding:10px 0}
+.grid33{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin:14px 0}
+.option33,.tabs33 button{background:var(--world-soft);border-radius:12px;color:inherit}
+.option33 button,.tabs33 button{font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:12px;display:flex;align-items:center;gap:10px;justify-content:flex-start;border-radius:12px;border:1px solid transparent;width:100%;color:inherit}
+.option33 button{background:transparent}.tabs33 button{flex:1;justify-content:center;padding:10px 5px}
+.office33 [aria-pressed=true]{border-color:var(--world-accent);color:var(--world-accent)}
+.option33 svg{width:50px;height:40px;flex:none}.option33 small{display:block;margin-top:3px}
+.option33 .buy33{font-size:14px;color:var(--world-accent);padding-top:2px}
+.office33 button:disabled{opacity:.55}.office33 .actions{display:flex;gap:8px;flex-wrap:wrap}.office33 .actions .btn{min-width:0}
+@media print{.office33{display:none!important}}
+.initial33{display:grid;place-items:center;width:68%;aspect-ratio:1;border:3px solid #fff9;border-radius:50%;background:var(--ink33);color:#18223a;box-shadow:0 6px 12px #08162655;font:700 clamp(14px,3vw,30px) system-ui;margin-bottom:4px}
+.office33 .option33 button:focus-visible,.office33 .tabs33 button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

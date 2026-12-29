@@ -37,7 +37,7 @@ function shop(){
  look[c]=i
  return gameMenu()+`<div class="flex"><h1>Лавка следопыта</h1><span class="muted">Куплено · ${purchases.filter(x=>x<8).length} из 8</span></div>
  <div class="gamegrid market"><section class="portrait">${landscape(look)}<div class="caption"><div class="flex"><h2>${items[c][i]}</h2>${labelTier(rarity(c,i))}</div>
- <div class="actions">${own?btn(worn[c]===i?'На герое':'Надеть','wearPurchase()'):balance>=cost?btn(coin+' Купить за '+cost,'purchase()'):btn('Заработать монеты','go(7)')}</div>
+ <p>Для кабинета · ${office33.prize(n)} в комплекте</p><div class="actions">${own?btn(worn[c]===i?'На герое':'Надеть','wearPurchase()'):balance>=cost?btn(coin+' Купить за '+cost,'purchase()'):btn('Заработать монеты','go(7)')}</div>
  <p role="status">${shopNote||(own?'В гардеробе':balance<cost?'Не хватает монет — '+(cost-balance):'Примерка · покупка навсегда')}</p></div></section>
  <div class="goods">${prices.slice(0,8).map((price,j)=>{
  const g=dress(st),k=j%4,v=j<4?5:6;g[k]=v
