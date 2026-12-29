@@ -22,7 +22,7 @@ const formula25=(()=>{
    <tbody>${rows.map((r,i)=>'<tr><th scope="row">'+(i+2)+'</th>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table>
    ${fields.map(([title,values],i)=>!sum&&!i?'':'<label>'+title+'<select data-part="'+i+'"><option value="">Выбери ссылку</option>'+values.map(v=>'<option>'+v+'</option>').join('')+'</select></label>').join('')}
    <button type="button" class="btn">Проверить ссылки</button>
-   <p id="arg25-${j}" role="status"></p></details>`
+   <p id="arg25-${j}" role="status"></p></details>`+formula301.render(j)
  }
  function clear(box){
   const status=box.querySelector('[role=status]')
