@@ -1,0 +1,8 @@
+.career34{background:var(--world-card);color:var(--world-text);border:1px solid var(--world-line);border-radius:16px;margin:14px 0;padding:16px;overflow-wrap:anywhere}
+.career34 summary{font-weight:700;cursor:pointer;line-height:1.55}
+.career34 summary small{display:block;color:var(--world-muted);margin-top:4px}
+.career34 table{width:100%;max-width:620px;border-collapse:collapse;font-size:clamp(12px,2vw,15px)}
+.career34 :is(th,td){text-align:left;padding:7px 3px;border-bottom:1px solid var(--world-line);white-space:normal}
+.career34 form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.career34 :is(input,select){max-width:100%;min-width:0;background:var(--world-card);color:var(--world-text);font-size:16px;padding:10px;border:1px solid var(--world-muted);border-radius:10px}
+.career34 [role=status]:not(:empty){border-left:4px solid #269987;padding:10px;background:#26998714}
