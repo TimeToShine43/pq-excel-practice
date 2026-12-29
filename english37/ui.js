@@ -38,11 +38,10 @@ function mountPractice(){
  const grid=parent.querySelector('.world-practice-grid');if(!grid)return;
  const row=tag('section',undefined,'world-card e37-practice');row.setAttribute('aria-label','Профессиональный английский');
  const txt=tag('div');txt.append(tag('p','ПО ЖЕЛАНИЮ · 5–10 МИН','world-eyebrow'),tag('h2','Профессиональный английский'),tag('p','Три коротких поручения: сверка запасов, расхождения и ответ руководителю.'));
- if(I){const interview=tag('button','Мини-собеседование · 5–10 мин →','e371-interview-entry');interview.type='button';interview.onclick=()=>globalThis.LWMentorPilot?.openInterview(interview);txt.append(interview)}
  const actions=tag('div',undefined,'e37-practice-actions');
  const start=tag('button','Поручения EN →','btn e37-entry');start.type='button';start.onclick=()=>globalThis.LWMentorPilot?.openEnglish(start);
  const words=tag('button','Справочник RU / EN','btn');words.type='button';words.onclick=()=>desk.dictionary('',true);
- actions.append(start,words);row.append(txt,actions);grid.after(row);
+ actions.append(start,words);if(I){const interview=tag('button','Мини-собеседование →','btn e371-interview-entry');interview.type='button';interview.onclick=()=>globalThis.LWMentorPilot?.openInterview(interview);actions.append(interview)}row.append(txt,actions);grid.after(row);
 }
 function makeCaseUI(container){
  const section=tag('div',undefined,'e37-case');
