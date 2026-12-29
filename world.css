@@ -390,3 +390,61 @@ body:not(.focused) .coach-bar:has(#switchView)>strong,body:not(.focused) .coach-
 @media print{.arg25{display:none}}
 .arg25 table{overflow-wrap:anywhere}
 .mapSequence{display:block;color:var(--world-muted);margin:8px 0}
+/* District album. No timers, moving effects, or external images. */
+.stamp29{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;box-sizing:border-box;border-radius:10px;background:#102633;color:var(--ink29);border:1px solid currentColor;box-shadow:0 2px 6px #04141955}
+.stamp29 svg{display:block;width:70%;height:70%}
+.stamp29.gold29{color:#ffd47c;background:#382d1a;box-shadow:0 0 0 2px #332719,0 0 11px #ffcd6844}
+.world-map .world-district>.stamp29{position:absolute;top:7%;right:7%;width:24px;height:24px;border-radius:8px;pointer-events:none}
+.world-map .world-district.lit29 .world-district-art{filter:brightness(1.09) drop-shadow(0 0 6px #65e7d451)}
+.world-map .world-district.gold29 .world-district-art{filter:brightness(1.12) saturate(1.14) drop-shadow(0 0 8px #f4c67766)}
+.world-map .world-district.gold29 .world-district-label{border-color:#e4bb6a}
+.world-map .gold29 .world-node-no{background:#ffda90;color:#3e2f10}
+.pin29,.reward29,.foot29{display:flex;align-items:center;gap:10px}
+.pin29{color:#e2eef5;letter-spacing:.04em;font-size:12px}
+.pin29 .stamp29{width:24px;height:24px}
+.reward29{padding:10px 12px;border-radius:12px;background:var(--world-soft);color:var(--world-text);border:1px solid var(--world-line);text-decoration:none;font-size:14px}
+.reward29 small{display:block;color:var(--world-muted);margin-top:3px}
+.reward29>span:last-child{margin-left:auto;color:var(--world-accent)}
+#album29{margin:0 0 20px;padding:16px 18px;color:var(--world-text)}
+#album29 summary{cursor:pointer;font-weight:700;line-height:1.55}
+#album29 p{margin:10px 0 14px;line-height:1.5;color:var(--world-muted);font-size:14px}
+#album29 p:empty{display:none}
+.grid29{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card29{display:flex;flex-direction:column;min-width:0;border:1px solid var(--world-line);border-radius:16px;overflow:hidden;background:var(--world-card)}
+.card29.gold29{border-color:#d6a53c;box-shadow:inset 0 0 0 2px #deb65b44}
+.scene29{position:relative;background:radial-gradient(ellipse at 50% 95%,#2b5361,transparent 76%),linear-gradient(115deg,#112635,#122033);isolation:isolate}
+.scene29:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(26deg,transparent 0 13px,#93c8e315 13px 14px),repeating-linear-gradient(-26deg,transparent 0 13px,#93c8e315 13px 14px)}
+.scene29>span:first-child{position:absolute;top:12px;left:12px;color:#c6dee8;font:600 12px monospace}
+.scene29>.stamp29{position:absolute;top:12px;right:12px}
+.scene29 .world-district-art{margin:16px auto 4px;max-height:140px;width:86%}
+.locked29 .scene29{filter:grayscale(.95)}
+.locked29 .world-district-art{opacity:.55}
+.gold29 .scene29{background:radial-gradient(ellipse at 50% 95%,#836434,transparent 75%),#1c2730}
+.info29{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;flex:1;overflow-wrap:anywhere}
+.info29 small,.info29 span,.foot29{font-size:12px;line-height:1.35;color:var(--world-muted)}
+.info29 h3{margin:0;color:var(--world-text);font-size:17px}
+.info29 span{margin-bottom:8px}
+.info29 .btn{width:100%;margin-top:auto;min-height:44px;font-size:14px}
+.info29 .btn[aria-pressed=true]{color:var(--world-accent-ink);background:var(--world-accent)}
+.foot29{justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.foot29 a{font-size:14px;color:var(--world-accent)}
+@media(max-width:980px){
+ .grid29{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .world-map .world-district>.stamp29{width:20px;height:20px;right:2%;top:16%}
+}
+@media(max-width:540px){
+ #album29{padding:12px}
+ .grid29{gap:8px}
+ .info29{padding:10px}
+ .info29 h3{font-size:15px}
+ .scene29 .world-district-art{margin-top:26px}
+ .scene29>.stamp29{width:22px;height:22px;right:7px;top:7px;border-radius:7px}
+}
+/* Give the outer districts room for their labels before adding the side panel. */
+@media(min-width:761px) and (max-width:1199px){
+ .world-route-grid{grid-template-columns:1fr}
+ .world-map .world-district{width:clamp(128px,16vw,172px)}
+}
+@media(min-width:386px) and (max-width:760px){
+ .world-map{min-height:830px}
+}
