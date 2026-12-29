@@ -109,5 +109,6 @@ const portable=(()=>{
   ${user?'':'<input type="file" id="copyFile" hidden accept=".json,application/json" onchange="if(this.files.length)portable.preview(this.files[0]);this.value=\'\'"><button class="btn" onclick="document.getElementById(\'copyFile\').click()">Импортировать</button>'+(undo?'<button class="btn" onclick="portable.preview()">Вернуть предыдущую копию</button>':'')}</div><div role="status" id="copyStatus">${msg}</div></section>`
  }
  window.addEventListener('storage',e=>{if(!user&&e.key===previous)location.reload()})
- return {panel,preview,download,touch}
+ // Local guest transfer uses the same validated snapshot/normalizers as JSON backups.
+ return {panel,preview,download,touch,guest,parse,stats,course}
 })()
