@@ -57,9 +57,9 @@ const reconcile25=(()=>{
   const seen=new Set()
   for(const [code,use,a,b,delta] of lines){
    const key=code+'|'+use
-   if(seen.has(key))return 'Одна пара ПДМ и назначения повторяется. Нужна одна итоговая строка на пару.'
+   if(seen.has(key))return code+' · '+use+'. Пара повторяется. Найди лишнюю итоговую строку. Перед объединением проверь партии каждого источника.'
    seen.add(key)
-   if(!result.has(key))return 'Проверь сочетание ПДМ и назначения. Сверь также латинские буквы в кодах.'
+   if(!result.has(key))return code+' · '+use+'. Такой пары нет. Выдели в источнике этот ПДМ. Какая строка попала под чужое назначение? Проверь также алфавит букв кода.'
    const sums=result.get(key)
    for(const [i,s] of [a,b].entries()){
     const absent=['','—','-','–'].includes(s)
@@ -69,7 +69,13 @@ const reconcile25=(()=>{
    }
    if(number(delta)!==sums[0]-sums[1])return 'Проверь знак разницы у '+code+' · '+use+'. Из ERP вычитается Омега.'
   }
-  return seen.size!==result.size?'Не хватает позиций. Проверь обе базы, включая односторонние остатки и нули.':''
+  for(const [key,sums] of result){
+   if(seen.has(key))continue
+   const source=sums[0]===null?'только в Омеге':sums[1]===null?'только в ERP':'в обеих базах'
+   return 'Не хватает позиций. Проверь '+key.replace('|',' · ')+'. Эта пара есть '+source+'. '+
+    (sums.includes(null)?'Собери список пар из обеих баз. Для отсутствующей записи оставь прочерк, даже если в другой базе есть настоящий ноль.':'Сравни ПДМ и назначение вместе. Не потерялась ли строка при группировке?')
+  }
+  return ''
  }
  function show(){
   const rows=mentor.read().reconcile25,stage=phase(rows),short=stage===2

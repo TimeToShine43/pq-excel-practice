@@ -91,3 +91,35 @@ with sync_playwright() as pw:
  assert 'Case_06' in doc and 'Размести код' in doc
  assert not errors,errors
  print('Pivot OK')
+ # A single disputed key, one-sided keys, and a genuine zero.
+ check=lambda text:p.evaluate('v=>reconcile25.check(v)',text)
+ report=['K-41\tСборка\t15\t16\t-1','K-41\tРезерв\t6\t0\t6','K-42\tРемонт\t0\t—\t0','K-43\tСборка\t4\t4\t0','K-44\tРемонт\t9\t9\t0','K-42\tРезерв\t—\t7\t-7']
+ assert not check('\n'.join(report))
+ for i,source in [(2,'только в ERP'),(5,'только в Омеге'),(0,'в обеих базах')]:
+  msg=check('\n'.join(report[:i]+report[i+1:]))
+  assert source in msg and ' · ' in msg
+ assert 'k-41' in check('\n'.join(report+[report[0]])).lower()
+ assert 'нулём' in check('\n'.join(report).replace('—','0'))
+ go('#excel/lesson/0')
+ L('#step1 .stepTitle').click()
+ box=L('#body1 .pilot30')
+ box.locator('summary').first.click()
+ for i in [0,5]:box.locator('input[type=checkbox]').nth(i).check()
+ box.locator('input[type=text]').first.fill('20')
+ box.locator('button').first.click()
+ L('#body1 .formula summary').click()
+ L('#body1 .formula summary').click()
+ for i,v in enumerate(['11','2'],1):box.locator('input[type=text]').nth(i).fill(v)
+ box.locator('button').nth(1).click()
+ extra=box.locator('.transfer30 details')
+ extra.locator('summary').click()
+ for v,msg in [('17','резерв'),('13','Верно')]:
+  extra.locator('input').fill(v)
+  extra.locator('button').click()
+  assert msg in extra.locator('[role]').inner_text()
+ assert not p.evaluate('data[0].independent')
+ for i in [0,1]:
+  p.evaluate("""i=>{mentor.today=()=>22000+i;mini24State.save(mini24State.items().filter(t=>t.family==='sumifs')[i],'guest',true);render()}""",i)
+  assert L('#body1 .world-level').first.evaluate('el=>el.open')==(i==0)
+ assert not errors,errors
+ print('Adaptive help OK')

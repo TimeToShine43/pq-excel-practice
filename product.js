@@ -50,7 +50,7 @@ const product=(()=>{
  }
  let pending=null
  function openOptional(event,key,path){if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();pending={key,path,owner:transferProgress.owner()};if(location.hash===path)mount();else location.hash=path}
- function mount(){if(!pending||location.hash!==pending.path)return;const x=pending;if(x.owner!==transferProgress.owner()){pending=null;return}const [k,i]=x.key.split(':'),d=document.getElementById(k==='sql'?'sqlTransfer':'transfer-'+k+'-'+i);if(d){pending=null;d.open=true;d.querySelector('summary')?.focus();d.scrollIntoView({block:'start'})}}
+ function mount(){pilot30.adaptExcel();if(!pending||location.hash!==pending.path)return;const x=pending;if(x.owner!==transferProgress.owner()){pending=null;return}const [k,i]=x.key.split(':'),d=document.getElementById(k==='sql'?'sqlTransfer':'transfer-'+k+'-'+i);if(d){pending=null;d.open=true;d.querySelector('summary')?.focus();d.scrollIntoView({block:'start'})}}
  function evidence(){
   const state=campaign.state(),m=mentor.read(),rows=mentor.courses(),pv=pivots.read(),labs=lab.read(),today=mentor.today()
   const records=state.list.map(a=>{

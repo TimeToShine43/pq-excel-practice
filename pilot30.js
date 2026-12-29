@@ -20,6 +20,17 @@ const pilot30=(()=>{
  }
  function show(el){
   const box=el.closest('details'),j=box.dataset.step
+  // Keep the existing ribbon controls and their page counter in sync.
+  const map=box.previousElementSibling
+  const target=[[0,0,0],[2,0,1],[0,0,0,0],[1,0,1]][j][el.value]
+  if(map?.matches('.ribbonMap')&&target!==undefined){
+   const pages=[...map.querySelectorAll('.mapPage')]
+   const current=pages.findIndex(p=>!p.hidden)
+   if(pages[target]&&current>=0){
+    const move=map.querySelector('[data-move="'+Math.sign(target-current)+'"]')
+    for(let i=0;i<Math.abs(target-current);i++)move?.click()
+   }
+  }
   box.querySelector('p').textContent=el.value===''?'':paths[j][el.value]+' '+signs[j]
  }
  function number(label){
@@ -62,10 +73,23 @@ const pilot30=(()=>{
  }
  function transfer(btn){
   const box=btn.parentElement,[sum,count]=[...box.querySelectorAll('input')].map(x=>x.value.trim())
-  box.querySelector('[role]').textContent=sum==='20'?'Проверь, перешли ли критерии с A2 и B2 на A3 и B3.':
+  const out=box.querySelector('[role]')
+  out.textContent=sum==='20'?'Сумма повторилась. Сравни C2 и C3 в строке формул. Перешли ли критерии с A2 и B2 на A3 и B3? Если да, проверь границы диапазонов.':
    sum==='2'?'Для C3 нужны штуки, а не число операций.':sum!=='11'?'Проверь обе колонки условий и границы базы.':
    count!=='2'?'Сумма верна. В D3 посчитай подходящие строки по тем же условиям.':
    'Верно. 7 + 4 = 11 штук в двух операциях. Сверены только числа. Проверь в строке формул, что критерии стали A3 и B3.'
+  if(sum==='11'&&count==='2'&&(box.dataset.help||document.querySelector('#body1 .formula[open],#body2 .formula[open]'))){
+   out.textContent+=' Решение открывалось. Проверь себя на другом примере без образца.'
+   const extra=document.createElement('details')
+   extra.innerHTML='<summary>Попробовать на новых данных</summary><p>Для P-307 есть три операции. Ремонт — 5 шт., резерв — 4 шт., ремонт — 8 шт. Сколько штук пошло на ремонт?</p>'+number('Штук на ремонт')+'<button type="button" class="btn">Проверить</button><p role="status"></p>'
+   const field=extra.querySelector('input'),status=extra.querySelector('[role]')
+   field.oninput=e=>{e.stopPropagation();status.textContent=''}
+   extra.querySelector('button').onclick=()=>{
+    const v=field.value.trim()
+    status.textContent=v==='13'?'Верно. Обе операции ремонта дают 5 + 8.':v==='17'?'Проверь, не вошёл ли резерв.':'Отбери строки ремонта и сложи штуки.'
+   }
+   out.append(extra)
+  }
  }
  function pivot(){
   const field=(title,opts)=>`<label>${title}<select><option value="">Выбери</option>${opts.map(v=>'<option>'+v+'</option>').join('')}</select></label>`
@@ -86,5 +110,24 @@ const pilot30=(()=>{
    op!=='Сумма'?'«Количество» считает непустые записи, «Среднее» делит итог на их число. Нужны все штуки вместе.':
    'Верно. Строки группируют операции по ПДМ, а в значениях складываются штуки. Повтори настройку в Excel.'
  }
- return {where,show,choose,reset,check,transfer,pivot,place}
+ function adaptExcel(){
+  const lesson=document.querySelector('#body1 .transfer30')
+  if(!lesson)return
+  const rows=mentor.read().mini24
+  const variants=mini24State.items().filter(t=>t.family==='sumifs')
+  const fluent=variants.length>=2&&variants.every(t=>{
+   const r=rows[t.id]
+   return r?.last?.ok&&!r.last.help&&!r.pending
+  })
+  for(const j of [1,2]){
+   const hints=document.querySelector('#body'+j+' .world-hints')
+   if(!hints)continue
+   if(fluent)hints.querySelector('.world-level').open=false
+   const solution=hints.querySelector('.formula')
+   if(solution)solution.addEventListener('toggle',()=>{
+    if(solution.open)lesson.dataset.help='yes'
+   })
+  }
+ }
+ return {where,show,choose,reset,check,transfer,pivot,place,adaptExcel}
 })()
