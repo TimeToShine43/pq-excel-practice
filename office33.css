@@ -3,8 +3,7 @@
 .office33 .head33 h2{margin-top:0}.office33 small,.rack33,.office33 p{color:var(--world-muted)}
 .office33 .room33{position:relative;max-width:900px;margin:auto;border-radius:12px;overflow:hidden;background:#142937;scroll-margin-top:96px}
 .office33 .room33>svg{display:block;width:100%;height:auto}
-.worker33{position:absolute;bottom:6%;left:20%;width:15%;height:51%}
-.worker33 .world-hero-art,.partner33 img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #06182877)}
+.partner33 img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #06182877)}
 .partner33{position:absolute;bottom:6%;right:7%;width:14%;height:39%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}
 .partner33 img{min-height:0}.partner33 span{padding:3px 6px;border-radius:6px;white-space:nowrap;color:#e3fbff;background:#122636;font-size:clamp(10px,1vw,14px)}
 .rack33{max-width:900px;margin:10px auto;font-size:13px}
@@ -36,10 +35,6 @@
 .office33 .room33>svg{width:100%;height:auto;display:block}
 .room33-location{position:absolute;top:3%;left:2.5%;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#10212ee8;color:#edf9fb;line-height:1.4;font-size:clamp(10px,1vw,12px);white-space:nowrap;pointer-events:none}
 .room33-location::before{content:'';width:6px;height:6px;border-radius:50%;background:#90e8c4}
-.room33 .worker33{position:absolute;bottom:14%;left:66%;transform:translateX(-50%);height:52%;width:30%;pointer-events:none}
-.room33 .worker33::before{content:'';position:absolute;z-index:0;bottom:-1%;left:18%;width:64%;height:5%;border-radius:50%;background:#181118a0;filter:blur(4px)}
-.room33 .worker33 .world-hero-art{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 6px #10101566)}
-.worker33-label{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;background:#10252ce8;color:#eff8f8;padding:3px 8px;border:1px solid #70acb060;border-radius:5px;font-weight:600;line-height:1.3;font-size:clamp(10px,1vw,12px)}
 .office33 .rack33{max-width:none;margin:0;padding:11px 17px;font-size:12px;border-top:1px solid var(--world-line)}
 .rack33 b{color:var(--world-text)}
 .rack33-icons{display:flex;gap:4px}
@@ -81,7 +76,32 @@
 .world-character :is(.cabinet35-link,.cabinet35-entry,.cabinet35-reward-grid button):focus-visible{outline:2px solid var(--world-accent);outline-offset:3px}
 #cabinet35Wardrobe,#teamHead32,#album29,.world-legacy{scroll-margin-top:85px}
 @media(max-width:900px){.world-cabinet-top{grid-template-columns:minmax(0,1fr)}.world-cabinet-side{grid-template-columns:repeat(2,minmax(0,1fr))}.cabinet35-collection-nav{grid-column:1/-1}.cabinet35-reward-grid{gap:8px}.cabinet35-reward-grid button{padding:10px;gap:8px}}
-@media(max-width:520px){.world-cabinet-side,.cabinet35-reward-grid{grid-template-columns:minmax(0,1fr)}.cabinet35-side-card{padding:13px}.office33 .head33{padding:9px 12px;height:58px}.office33 .head33 h2{max-width:calc(100% - 124px);font-size:15px}.office33>details>summary{right:12px;top:9px;min-height:40px;font-size:12px;max-width:118px;padding:5px 8px}.office33 .rack33{padding:8px 12px}.office33>details{padding-left:12px;padding-right:12px}.worker33-label{top:calc(100% + 2px);padding:2px 6px}.room33-location{font-size:10px;padding:3px 6px}}
+@media(max-width:520px){.world-cabinet-side,.cabinet35-reward-grid{grid-template-columns:minmax(0,1fr)}.cabinet35-side-card{padding:13px}.office33 .head33{padding:9px 12px;height:58px}.office33 .head33 h2{max-width:calc(100% - 124px);font-size:15px}.office33>details>summary{right:12px;top:9px;min-height:40px;font-size:12px;max-width:118px;padding:5px 8px}.office33 .rack33{padding:8px 12px}.office33>details{padding-left:12px;padding-right:12px}.room33-location{font-size:10px;padding:3px 6px}}
 @media print{.world-cabinet-top,.cabinet35-rewards{display:none!important}}
 .cabinet35-entry svg,.cabinet35-reward-grid button>span svg,.cabinet35-side-icon svg{display:block;width:21px;height:21px;flex:none}
 .office33>details>summary{white-space:nowrap;max-width:none}
+
+/* Cabinet scene packages are complete images. Selection changes the image only. */
+.pose33{padding:10px 17px;border-top:1px solid var(--world-line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.pose33-controls{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.pose33-controls .btn{min-height:36px;border:1px solid var(--world-line);border-radius:8px;padding:6px 10px;background:var(--world-soft);color:var(--world-text);font-size:12px}
+.pose33-controls .btn[aria-pressed=true]{border-color:var(--world-accent);color:var(--world-accent);font-weight:700}
+.pose33-controls .btn:focus-visible{outline:2px solid var(--world-accent);outline-offset:2px}
+.office33 .pose33-description{flex:1;min-width:160px;margin:0;font-size:12px;line-height:1.45}
+.pose33-install{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.pose33-install .world-upload{width:auto;min-height:34px;padding:6px 9px;font-weight:650;font-size:12px}
+.pose33-install small{font-size:11px;color:var(--world-muted)}
+.office33 #officeArtStatus{flex-basis:100%;margin:0;color:var(--world-accent);font-size:13px}
+.office33 #officeArtStatus:empty{display:none}
+.cabinet35-hero-card{display:grid;grid-template-columns:74px minmax(0,1fr);gap:13px;align-items:center}
+.cabinet35-hero-card[hidden]{display:none!important}
+.cabinet35-hero-portrait{height:100px;display:grid;place-items:center;overflow:hidden;background:var(--world-soft);border-radius:9px}
+.cabinet35-hero-portrait .world-hero-art{width:100%;height:100%;object-fit:contain}
+@media(max-width:520px){.pose33{padding:9px 12px}.office33 .pose33-description{min-width:100%;flex-basis:100%}.pose33-controls{width:100%}.pose33-controls .btn{flex:1;white-space:normal}}
+.pose33-remove{padding:5px 0;border:0;background:transparent;color:var(--world-muted);font-size:12px;cursor:pointer;text-decoration:underline}
+.pose33-remove[hidden]{display:none!important}
+/* Thin above-room selection row keeps the key interaction visible on laptops. */
+.pose33-top{padding:5px 17px 9px;border-bottom:1px solid var(--world-line)}
+@media(max-width:520px){.pose33-top{padding:5px 12px 8px}}
+.pose33-controls .btn::before{content:'✓';visibility:hidden;display:inline-block;margin-right:5px}
+.pose33-controls .btn[aria-pressed=true]::before{visibility:visible}

@@ -89,8 +89,8 @@ with sync_playwright() as pw:
    localStorage.setItem('project-1:guest',JSON.stringify([1,1,1,1,1]))}""")
   p.reload();p.evaluate('world.chooseCompanion(0)')
   p.wait_for_selector('.partner33 img')
-  assert p.locator('.worker33 img').count()==1
-  assert p.locator('.worker33 img').evaluate('async e=>{await e.decode();return e.naturalWidth>0}')
+  assert p.locator('.worker33').count()==0
+  assert p.locator('.cabinet35-hero-card img.world-hero-art').evaluate('async e=>{await e.decode();return e.naturalWidth>0}')
   assert p.locator('.partner33 img').evaluate('async e=>{await e.decode();return e.naturalWidth>0}')
   p.set_viewport_size(dict(width=1366,height=768));theme('dark');p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
   p.screenshot(path=str(out/'LW35b-office-private-art.png'),full_page=False)

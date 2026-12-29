@@ -1,12 +1,14 @@
 // Private cosmetic pack format. No network, progress serialization or cloud access.
 const worldArtPack=(()=>{
  const keys=Object.freeze([...Array.from({length:6},(_,i)=>'outfit-'+i),...Array.from({length:5},(_,i)=>'companion-'+i)])
- const MAX_FILE=3800000,MAX_IMAGE=350000,MAX_DIMENSION=2048
+ const poseKeys=Object.freeze(['office-work-0','office-think-0'])
+ const MAX_FILE=3800000,MAX_IMAGE=350000,MAX_POSE=700000,MAX_DIMENSION=2048
  const invalid=()=>new Error('Неверный формат набора. Нужны ровно 6 комплектов и 5 спутниц в PNG или WebP.')
  const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
  const exact=(v,wanted)=>plain(v)&&Object.keys(v).length===wanted.length&&wanted.every(k=>Object.prototype.hasOwnProperty.call(v,k))
- function bytesOf(data){
-  if(typeof data!=='string'||data.length>MAX_IMAGE)throw invalid()
+ function bytesOf(data,max=MAX_IMAGE){
+  if(typeof data!=='string')throw invalid()
+  if(data.length>max){if(max===MAX_POSE)throw new Error('Офисная поза должна быть не больше 700 000 символов data URL.');throw invalid()}
   const match=/^data:image\/(png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(data)
   if(!match||match[2].length%4!==0)throw invalid()
   let raw
@@ -14,8 +16,8 @@ const worldArtPack=(()=>{
   if(btoa(raw)!==match[2])throw invalid()
   return {type:match[1],b:raw}
  }
- function dimensions(data){
-  const {type,b}=bytesOf(data),byte=i=>b.charCodeAt(i),le=(i,n)=>{let v=0;for(let j=0;j<n;j++)v+=byte(i+j)*2**(j*8);return v},be=(i,n)=>{let v=0;for(let j=0;j<n;j++)v=v*256+byte(i+j);return v}
+ function dimensions(data,max=MAX_IMAGE){
+  const {type,b}=bytesOf(data,max),byte=i=>b.charCodeAt(i),le=(i,n)=>{let v=0;for(let j=0;j<n;j++)v+=byte(i+j)*2**(j*8);return v},be=(i,n)=>{let v=0;for(let j=0;j<n;j++)v=v*256+byte(i+j);return v}
   let width,height
   if(type==='png'){
    if(b.length<33||b.slice(0,8)!=='\x89PNG\r\n\x1a\n'||be(8,4)!==13||b.slice(12,16)!=='IHDR')throw invalid()
@@ -36,9 +38,20 @@ const worldArtPack=(()=>{
   if(!file||file.size<1||file.size>MAX_FILE)throw new Error('Выбери JSON-набор размером до 3,8 МБ.')
   let p
   try{p=JSON.parse(await file.text())}catch{throw invalid()}
-  if(!exact(p,['schema','version','assets'])||p.schema!=='learning-world-art-pack'||p.version!==1||!exact(p.assets,keys))throw invalid()
-  for(const key of keys){
-   const image=p.assets[key],expected=dimensions(image)
+  let assets
+  if(p?.version===1){
+   if(!exact(p,['schema','version','assets'])||p.schema!=='learning-world-art-pack'||!exact(p.assets,keys))throw invalid()
+   assets=p.assets
+  }else if(p?.version===2){
+   const badV2=()=>new Error('Неверный формат набора v2. Нужны две офисные позы 16:9 в PNG или WebP; обычные 11 изображений необязательны.')
+   const hasAssets=Object.prototype.hasOwnProperty.call(p,'assets')
+   if(!exact(p,hasAssets?['schema','version','poses','assets']:['schema','version','poses'])||p.schema!=='learning-world-art-pack'||!exact(p.poses,poseKeys)||
+      hasAssets&&!exact(p.assets,[])&&!exact(p.assets,keys))throw badV2()
+   assets={...(hasAssets?p.assets:{}),...p.poses}
+  }else throw invalid()
+  for(const key of [...keys,...poseKeys].filter(k=>Object.prototype.hasOwnProperty.call(assets,k))){
+   const image=assets[key],pose=poseKeys.includes(key),expected=dimensions(image,pose?MAX_POSE:MAX_IMAGE)
+   if(pose&&Math.abs(expected.width/expected.height/(16/9)-1)>0.01)throw new Error('Офисная поза должна иметь пропорции кадра 16:9.')
    await new Promise((resolve,reject)=>{
     const img=new Image()
     img.onerror=()=>reject(invalid())
@@ -46,13 +59,17 @@ const worldArtPack=(()=>{
     img.src=image
    })
   }
-  return p.assets
+  return assets
  }
  // Web Storage has atomic operations per key, not transactions. Shrink first,
  // grow last; rollback in reverse order so its capacity never exceeds a prior
- // successful step. Only the eleven account-scoped cosmetic keys are touched.
+ // successful step. Only supplied account-scoped cosmetic keys are touched;
+ // importing a pose-only pack or a v1 pack preserves all other artwork.
  function apply(assets,keyFor,storage=localStorage){
-  const updates=keys.map(kind=>{const key=keyFor(kind),before=storage.getItem(key),after=assets[kind];return {key,before,after,delta:after.length-(before?.length??-key.length)}}).sort((a,b)=>a.delta-b.delta)
+  if(!exact(assets,keys)&&!exact(assets,poseKeys)&&!exact(assets,[...keys,...poseKeys]))throw invalid()
+  const supplied=[...keys,...poseKeys].filter(k=>Object.prototype.hasOwnProperty.call(assets,k))
+  if(supplied.some(kind=>typeof assets[kind]!=='string'||assets[kind].length>(poseKeys.includes(kind)?MAX_POSE:MAX_IMAGE)||!/^data:image\/(?:png|webp);base64,/.test(assets[kind])))throw invalid()
+  const updates=supplied.map(kind=>{const key=keyFor(kind),before=storage.getItem(key),after=assets[kind];return {key,before,after,delta:after.length-(before?.length??-key.length)}}).sort((a,b)=>a.delta-b.delta)
   const done=[]
   try{
    for(const u of updates){if(u.before===u.after)continue;storage.setItem(u.key,u.after);done.push(u)}
@@ -64,5 +81,5 @@ const worldArtPack=(()=>{
    throw new Error('Не хватило места в браузере. Набор не установлен; предыдущие изображения и прогресс сохранены.')
   }
  }
- return {keys,validate,apply}
+ return {keys,poseKeys,validate,apply}
 })()

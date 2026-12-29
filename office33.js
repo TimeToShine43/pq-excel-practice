@@ -34,32 +34,64 @@ const office33=(()=>{
   '<path d="M19 60L22 6L34 16H46L58 6L62 60Z" fill="#c6a9ec"/><path d="M29 27H34M47 27H52" stroke="#201936" stroke-width="4"/>',
   frame+'<rect x="5" y="5" width="70" height="50" fill="#e8876b"/><circle cx="48" cy="26" r="15" fill="#ffe6aa"/><path d="M5 55V31L26 21L52 47L75 31V55Z" fill="#68466b"/>'
  ]
- // The neutral room was authored for this interface. The character remains a
- // local-only, transparent art layer. Coordinates are in the original room viewBox.
- function scene(slots,cards,hero){
+ // The room is a complete image, not a cutout pasted over furniture. Private
+ // scenes are loaded only for a matching outfit and never persisted in progress.
+ const poseByOwner=new Map(),poseNames={neutral:'Кабинет',work:'За работой',think:'Обдумывает задачу'}
+ const poseKey=p=>p==='neutral'?'neutral':'office-'+p+'-0'
+ function availablePoses(choice,asset){
+  return choice===0?['neutral',...['work','think'].filter(p=>!!asset(poseKey(p)))]:['neutral']
+ }
+ function currentPose(choice,asset){
+  const options=availablePoses(choice,asset),owner=user||'guest'
+  const wanted=poseByOwner.has(owner)?poseByOwner.get(owner):options.includes('work')?'work':options.includes('think')?'think':'neutral'
+  return options.includes(wanted)?wanted:'neutral'
+ }
+ function poseText(choice,asset){
+  if(choice!==0)return 'Для этого образа пока нет сцены. Персонаж показан отдельным портретом.'
+  if(availablePoses(choice,asset).length===1)return 'Установи пакет сцен, чтобы выбрать позу героя за столом.'
+  return currentPose(choice,asset)==='neutral'?'Выбран пустой кабинет. Можно выбрать сцену с героем.':'Личная сцена для образа Blue & Rose · только в этом браузере.'
+ }
+ function sceneUri(p,asset){return p==='neutral'?'office33-room.webp':asset(poseKey(p))||'office33-room.webp'}
+ function sceneLabel(slots,p){
+  return 'Кабинет аналитика. '+poseNames[p]+'. '+slots.map((n,j)=>zones[j]+' — '+(decor[n]?.[1]||'без декора')).join('. ')
+ }
+ function scene(slots,cards,choice,asset){
+  const p=currentPose(choice,asset)
   const pos=[
-   [[621,323,1.10],[340,311,1.37]], // desk; the second monitor has a wider dedicated position
-   [[412,203,1.19]],              // cork board on the wall
-   [[250,229,1.08],[1561,325,1.05]] // left / right shelves
+   [[351,523,.83],[970,269,1.36]], // front desk; second monitor on rear desk
+   [[798,83,1.10]],               // clear wall to right of both seated poses
+   [[294,93,.90],[294,93,.90]]     // shared upper shelf; no silhouette overlap
   ]
   const place=(zone,xyz)=>slots[zone]===-1?'':`<g transform="translate(${xyz[0]} ${xyz[1]}) scale(${xyz[2]})"><title>${decor[slots[zone]][1]}</title>${art[slots[zone]]}</g>`
-  return `<div class="room33"><svg viewBox="0 0 1672 941" role="img" aria-label="Кабинет с видом на город. ${slots.map((n,j)=>zones[j]+' — '+(decor[n]?.[1]||'без декора')).join('. ')}">
-   <rect width="1672" height="941" fill="#16293a"/>
-   <image href="office33-room.webp" width="1672" height="941"/>
+  return `<div class="room33"><svg viewBox="0 0 1280 720" role="img" aria-label="${sceneLabel(slots,p)}">
+   <rect width="1280" height="720" fill="#16293a"/>
+   <image data-office-scene="${poseKey(p)}" href="${sceneUri(p,asset)}" width="1280" height="720"/>
    ${place(0,pos[0][slots[0]===3?1:0])}
    ${place(1,pos[1][0])}
    ${place(2,pos[2][slots[2]===6?1:0])}
-   </svg><span class="room33-location">Технополис · вечер</span><div class="worker33">${hero}<span class="worker33-label">Твой герой</span></div></div>`
+   </svg><span class="room33-location">Технополис · кабинет</span></div>`
+ }
+ function poseButtons(choice,asset){
+  const options=availablePoses(choice,asset),p=currentPose(choice,asset)
+  if(options.length===1)return ''
+  return `<div class="pose33-top"><div class="pose33-controls" aria-label="Сцена кабинета" role="group">${options.map(q=>`<button class="btn" type="button" data-office-pose="${q}" aria-pressed="${p===q}" onclick="office33.pose('${q}')">${poseNames[q]}</button>`).join('')}</div></div>`
+ }
+ function sceneControls(choice,asset){
+  const p=currentPose(choice,asset)
+  return `<div class="pose33"><p class="pose33-description">${poseText(choice,asset)}</p>
+   <div class="pose33-install"><label class="world-upload" for="officeArtPackInput">Установить пакет сцен<input id="officeArtPackInput" type="file" accept=".json,application/json" aria-label="Установить личный пакет сцен кабинета" onchange="world.loadArtPack(this)"></label><small>Пакет v2 · локально</small><button class="pose33-remove" type="button" ${p==='neutral'?'hidden':''} onclick="office33.removePose()">Удалить выбранную сцену</button></div>
+   <p id="officeArtStatus" role="status" aria-live="polite"></p>
+  </div>`
  }
  let draft=null
- function view(districts,companions,hero,asset,preview=false){
+ function view(districts,companions,hero,asset,choice,preview=false){
   const st=totals(),v=mentor.read(),cards=city29.cards(campaign.state().list)
   const saved=v.office33.map((n,j)=>available(n,cards)?n:-1)
-  if(!preview)draft={who:user,slots:saved.slice(),saved,zone:0,districts,companions,hero,asset}
+  if(!preview)draft={who:user,slots:saved.slice(),saved,zone:0,districts,companions,hero,asset,choice}
   const {slots,zone}=draft
   const owned=cards.filter(x=>x.gold).length
   const featured=[0,1,2].map(n=>8+(n+owned*3)%8)
-  const choice=n=>{
+  const option=n=>{
    const item=decor[n],ok=available(n,cards)
    const source=n<8?(ok?'За район · ':'Заверши район · ')+districts[n][0]:catalog[(n-8)%4][Math.floor((n-8)/4)]+(ok?' · куплено':' · '+prices[n-8]+' монет')
    return `<div class="option33"><button type="button" data-item="${n}" aria-pressed="${slots[item[0]]===n}" onclick="office33.pick(${item[0]},${n})"><svg aria-hidden="true" viewBox="0 0 80 60">${art[n]}</svg><span><b>${item[1]}</b><small>${source}</small></span></button>${n>=8&&!ok?`<button class="buy33" onclick="visitShop(${n-8})">В лавку →</button>`:''}</div>`
@@ -67,7 +99,9 @@ const office33=(()=>{
   const dirty=slots.some((n,k)=>n!==saved[k]),locked=slots.some(n=>!available(n,cards))
   return `<section class="office33" aria-label="Личный кабинет">
    <div class="head33"><h2>Кабинет аналитика</h2><small>Районы · ${owned}/8</small></div>
-   ${scene(slots,cards,hero('large'))}
+   ${poseButtons(choice,asset)}
+   ${scene(slots,cards,choice,asset)}
+   ${sceneControls(choice,asset)}
    <div class="rack33"><span>Карточки <b>${cards.filter(x=>x.unlocked).length}/8</b> · Золотые <b>${owned}</b></span><span class="rack33-icons" role="img" aria-label="Состояние восьми карточек районов">${cards.map(c=>'<i class="'+(c.gold?'gold':c.unlocked?'opened':'locked')+'" title="'+guide.escape(c.title+': '+city29.level(c))+'" aria-hidden="true"></i>').join('')}</span></div>
    <details ${preview?'open':''}><summary aria-label="Оформить кабинет">Оформить</summary>
    <div class="tabs33">${zones.map((s,k)=>`<button aria-pressed="${k===zone}" onclick="office33.pick(${k})">${s}</button>`).join('')}</div>
@@ -75,16 +109,37 @@ const office33=(()=>{
    <div class="actions"><button class="btn primary" onclick="office33.save()" ${!dirty||locked?'disabled':''}>Сохранить</button>
    <button class="btn" onclick="office33.cancel()" ${dirty?'':'disabled'}>Отменить</button>
    <button class="btn" onclick="office33.pick(${zone},-1)" ${slots[zone]<0?'disabled':''}>Убрать предмет</button></div>
-   <div class="grid33">${decor.map((item,n)=>item[0]===zone?choice(n):'').join('')}</div>
+   <div class="grid33">${decor.map((item,n)=>item[0]===zone?option(n):'').join('')}</div>
    <h3>Витрина · ${credits()} монет</h3><p>К каждой покупке в лавке прилагается декор. Ранее купленные вещи тоже учитываются. Подборка меняется после освоения района.</p>
-   <div class="grid33 featured33">${featured.map(choice).join('')}</div>
+   <div class="grid33 featured33">${featured.map(option).join('')}</div>
    <a href="#shop/0">Вся лавка →</a></details></section>`
  }
  function active(){return draft&&draft.who===user&&document.querySelector('.office33')}
  function redraw(){
-  const {districts,companions,hero,asset}=draft
-  active().outerHTML=view(districts,companions,hero,asset,true)
+  const {districts,companions,hero,asset,choice}=draft
+  active().outerHTML=view(districts,companions,hero,asset,choice,true)
   active().querySelector('.tabs33 [aria-pressed=true]').focus({preventScroll:true})
+ }
+ // Changing the view is intentionally not a redraw or a learning-state write.
+ // It preserves decor preview, open details, draft slots and keyboard focus.
+ function pose(p){
+  const box=active()
+  if(!box||!availablePoses(draft.choice,draft.asset).includes(p))return
+  poseByOwner.set(user||'guest',p)
+  const image=box.querySelector('[data-office-scene]')
+  image.dataset.officeScene=poseKey(p)
+  image.setAttribute('href',sceneUri(p,draft.asset))
+  image.closest('svg').setAttribute('aria-label',sceneLabel(draft.slots,p))
+  box.querySelectorAll('[data-office-pose]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.officePose===p)))
+  box.querySelector('.pose33-description').textContent=poseText(draft.choice,draft.asset)
+  const remove=box.querySelector('.pose33-remove');if(remove)remove.hidden=p==='neutral'
+  const portrait=document.querySelector('.cabinet35-hero-card')
+  if(portrait)portrait.hidden=p!=='neutral'
+ }
+ function removePose(){
+  if(!active())return
+  const p=currentPose(draft.choice,draft.asset)
+  if(p!=='neutral')world.removeArt(poseKey(p))
  }
  function pick(j,n){
   if(!active()||!zones[j]||n!==undefined&&n!==-1&&decor[n]?.[0]!==j)return
@@ -104,5 +159,5 @@ const office33=(()=>{
   redraw()
   active().querySelector('.note33').textContent='Кабинет сохранён.'
  }
- return {view,normalize,prize,pick,cancel,save}
+ return {view,currentPose,pose,removePose,normalize,prize,pick,cancel,save}
 })()
