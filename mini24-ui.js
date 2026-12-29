@@ -22,7 +22,7 @@ const mini24=(()=>{
   }).sort((a,b)=>a.priority-b.priority||a.due-b.due)
  }
  function pick(repeat){
-  if(repeat)return {...repeat,reason:repeat.path.startsWith('#recall/')?'Пришло время повторить продвинутое задание.':'Пришло время повторения по основному курсу.'}
+  if(repeat)return {...repeat,reason:repeat.path===reconcile25.path?'Проверь сверку через неделю на новых данных.':repeat.path.startsWith('#recall/')?'Пришло время повторить продвинутое задание.':'Пришло время повторения по основному курсу.'}
   const choice=candidates().find(c=>c.priority<5)
   if(!choice)return null
   const {item,reason}=choice
@@ -45,7 +45,8 @@ const mini24=(()=>{
  }
  function panel(){
   if(!state.items().length)return ''
-  return '<section class="paper mini24"><h2>Короткая практика</h2><p>Без Excel и без XP. Выбери тему или пропусти занятие.</p><div class="mini-list">'+candidates().map(({item,priority,reason})=>{
+  const rows=mentor.read().reconcile25
+  return (rows.length?reconcile25.entry(rows):'')+'<section class="paper mini24"><h2>Короткая практика</h2><p>Без Excel и без XP. Выбери тему или пропусти занятие.</p><div class="mini-list">'+candidates().map(({item,priority,reason})=>{
    const name=names[item.family]
    return priority===5?'<div>'+esc(name)+'<small>'+esc(reason)+'</small></div>':
     '<a href="'+base+item.id+'">'+esc(name)+'<small>'+item.minutes+' мин · '+(priority===4?'Знакомство':'Вариант '+item.variant)+'</small></a>'
@@ -71,6 +72,7 @@ const mini24=(()=>{
   return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(n)&&Number.isFinite(+n)?Math.abs(+n-s.expected)<=s.tolerance:null
  }
  function show(){
+  if(location.hash===reconcile25.path)return reconcile25.show()
   const item=state.items().find(t=>location.hash===base+t.id)
   if(!item)return '<section class="paper mini24">Карточка недоступна. '+back+'</section>'
   const row=mentor.read().mini24,prev=state.latest(item,row),c=candidates().find(x=>x.item.family===item.family)
@@ -88,6 +90,7 @@ const mini24=(()=>{
    '<p id="miniHint" aria-live="polite">'+(pending?esc(item.hint):'')+'</p><div class="actions"><button type="submit" class="btn primary">Проверить</button><button type="button" id="miniHelp" class="btn" '+(pending?'disabled':'')+'>Подсказка</button><a href="#trainer/repeat">Пропустить</a></div></form><div id="miniResult" role="status" tabindex="-1"></div></section>'
  }
  function mount(){
+  if(location.hash===reconcile25.path)return reconcile25.mount()
   const form=document.querySelector('#miniForm'),who=state.owner(),item=state.items().find(t=>location.hash===base+t.id)
   if(!form||!item)return
   const out=document.querySelector('#miniResult'),help=form.querySelector('#miniHelp'),field=form.elements.answer

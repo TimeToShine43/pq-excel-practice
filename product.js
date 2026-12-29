@@ -19,6 +19,8 @@ const product=(()=>{
   const m=mentor.read(),today=mentor.today(),rows=mentor.courses(),items=[]
   m.cards.forEach((r,i)=>{if(r[1]&&r[1]<=today&&(rows[i].verified||rows[i].transfer||rows[i].quiz))items.push({due:r[1],path:'#'+(i>=6?'excel/':'')+'review/'+i%6,title:(i>=6?xlLessons:pqLessons)[i%6][0],minutes:'2 мин'})})
   m.advanced.forEach((r,i)=>{if(r[0]){const day=m.recall[i][1]||r[4]+1;if(day<=today)items.push({due:day,path:'#recall/'+(i+1),title:advanced.title(i),minutes:'1 мин'})}})
+  const weekly=reconcile25.due(m.reconcile25)
+  if(weekly)items.push(weekly)
   return items.sort((a,b)=>a.due-b.due)[0]||null
  }
  const mins=a=>a.stage==='Повторение'?'2 мин':a.stage==='Проверка'?'5–10 мин':'20–25 мин'
