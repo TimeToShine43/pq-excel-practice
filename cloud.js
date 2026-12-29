@@ -13,6 +13,9 @@ const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(projectURL)&&publis
 const blank=()=>lessons.map(()=>({steps:[],errors:0}))
 const safeRead=(key,otherwise)=>{try{return JSON.parse(localStorage.getItem(key))||otherwise}catch{return otherwise}}
 let user=null,token='',refresh='',expiry=0,local=blank(),other=[],state='',device='',dirty=false,chain=Promise.resolve()
+// Artwork sync captures the account and login epoch, independent of course switches.
+let artEpoch=0,artEmail=''
+function artSession(){return configured&&user&&token?{uid:user,access:token,email:artEmail,epoch:artEpoch}:null}
 function clean(list,courseLessons=lessons){return courseLessons.map((l,i)=>{
  const v=list?.[i]||{}
  return {misses:Number.isSafeInteger(v.misses)&&v.misses>=0?v.misses:0,hinted:!!v.hinted,transfer:!!v.transfer,independent:!!v.independent,started:!!v.started,verified:!!v.verified,done:!!v.done,quiz:!!v.quiz,errors:Number.isSafeInteger(v.errors)&&v.errors>=0?v.errors:0,steps:l.slice(3,-1).map((_,k)=>!!v.steps?.[k])}
@@ -27,11 +30,11 @@ function cloudBox(){
  account.textContent=user?'Аккаунт':'Войти';account.hidden=!configured
  pane.innerHTML='<div class="flex"><b>Синхронизация</b><span id="cloudStatus" role="status"></span></div>'
  if(user){
- pane.innerHTML+='<div class="actions"><button class="btn" onclick="sync()">Обновить прогресс</button><button class="btn" onclick="logout()">Выйти</button></div>'
+ pane.innerHTML+='<div class="actions"><button class="btn" onclick="sync()">Обновить прогресс</button><button class="btn" onclick="logout()">Выйти</button></div><p id="privateArtAccountStatus" role="status"></p>'
  }else if(configured){
- pane.innerHTML+='<details open><summary>Войти или создать аккаунт</summary><form onsubmit="login(event)"><input required type="email" placeholder="Электронная почта" autocomplete="username" aria-label="Электронная почта"><input required type="password" placeholder="Пароль тренажёра" autocomplete="current-password" aria-label="Пароль тренажёра"><button class="btn primary">Войти</button><button type="submit" value="signup" class="btn">Создать аккаунт</button></form><small>При первом входе создай аккаунт тренажёра и подтверди почту. Для полной копии скачай JSON в разделе «Прогресс». Сводные, DAX, SQL, проекты, повторения, дополнительные упражнения, лаборатория, герой и таймер хранятся в этом браузере отдельно для каждого аккаунта. Через облако синхронизируются только базовые Excel и Power Query. Сеанс действует до перезагрузки страницы. Для синхронизации войди перед началом занятия.</small></details>'
+ pane.innerHTML+='<details open><summary>Войти или создать аккаунт</summary><form onsubmit="login(event)"><input required type="email" placeholder="Электронная почта" autocomplete="username" aria-label="Электронная почта"><input required type="password" placeholder="Пароль тренажёра" autocomplete="current-password" aria-label="Пароль тренажёра"><button class="btn primary">Войти</button><button type="submit" value="signup" class="btn">Создать аккаунт</button></form><small>При первом входе создай аккаунт тренажёра и подтверди почту. Для полной копии скачай JSON в разделе «Прогресс». Сводные, DAX, SQL, проекты, повторения, дополнительные упражнения, лаборатория, герой и таймер хранятся в этом браузере отдельно для каждого аккаунта. Через облако синхронизируются базовые Excel и Power Query и подключённый личный набор изображений. Сеанс действует до перезагрузки страницы. Для синхронизации войди перед началом занятия.</small></details>'
  }
- statusText(state||(configured?'Гостевой режим':'Локальный режим · Supabase не настроен'))
+ statusText(state||(configured?'Гостевой режим':'Локальный режим · Supabase не настроен'));privateArtSync.updateUI()
 }
 async function request(path,body,access='',prefer=''){
  const headers={apikey:publishableKey,'Content-Type':'application/json'}
@@ -55,8 +58,8 @@ async function login(e){
  let uid=s.user.id
  const cached=safeRead(accountKey(uid),null)
  device=cached?.device||crypto.randomUUID()
- trainer.leave();user=uid;local=clean(cached?.lessons);dirty=!!cached?.dirty;other=[];data=merge([local]);state='Подключение…'
- scratchAnswers.clear();document.getElementById('accountBox').close?.();render();await sync()
+ trainer.leave();user=uid;artEpoch++;artEmail=typeof s.user.email==='string'?s.user.email:mail.value.trim();local=clean(cached?.lessons);dirty=!!cached?.dirty;other=[];data=merge([local]);state='Подключение…'
+ scratchAnswers.clear();document.getElementById('accountBox').close?.();privateArtSync.showPending();render();privateArtSync.refresh();await sync()
  }catch(err){statusText(err.message==='HTTP 429'?'Слишком много попыток. Попробуй позже.':registering?'Регистрация не удалась. Проверь адрес и пароль.':'Проверь почту, пароль и подтверждение адреса.')}finally{submit.disabled=signup.disabled=false}
 }
 function persist(){try{localStorage.setItem(accountKey(user),JSON.stringify({device,lessons:local,dirty}))}catch{statusText('Локальное сохранение недоступно')}}
@@ -83,6 +86,7 @@ function sync(){
  if(user!==uid||course!==excel)return
  session(s)
  }
+ privateArtSync.refresh()
  const path=excel?'/rest/v1/excel_devices':'/rest/v1/pq_devices'
  if(dirty){
  const sent=JSON.stringify(local)
@@ -97,7 +101,7 @@ function sync(){
  await syncGame(uid,course)
  if(user!==uid||course!==excel)return
  refreshHero()
- if(page>=5&&page<=7){const y=window.scrollY;main.innerHTML=[profile,shop,arena][page-5]();scrollTo(0,y||0)}
+ if(page>=5&&page<=7){const y=window.scrollY;main.innerHTML=[profile,shop,arena][page-5]();privateArtSync.updateUI();scrollTo(0,y||0)}
  statusText(dirty?'Сохранение…':'Синхронизировано · '+new Date().toLocaleTimeString('ru-RU'))
  if(page===0||page===2){const y=window.scrollY;const expanded=document.querySelector('.why[open]');const entry=document.getElementById('restoreCode')?.value;render();if(expanded&&document.querySelector('.why'))document.querySelector('.why').open=true;if(entry)document.getElementById('restoreCode').value=entry;scrollTo(0,y||0)}
  }).catch(()=>{if(user===uid&&course===excel){const w=document.getElementById('wardStatus');if(w)w.textContent='Не удалось синхронизировать. Проверь связь и войди заново.';statusText('Нет связи с облаком. Нажми «Обновить прогресс» или войди заново.')}})
@@ -107,7 +111,7 @@ async function logout(){
  await sync()
  if(dirty&&!confirm('Изменения ещё не отправлены. Выйти и сохранить их в этом браузере?'))return
  request('/auth/v1/logout?scope=local',{},token).catch(()=>{})
- scratchAnswers.clear();document.getElementById('accountBox').close?.();trainer.leave();user=null;refresh=token=state='';other=[];local=blank();data=clean(safeRead(key,blank()));render()
+ scratchAnswers.clear();document.getElementById('accountBox').close?.();trainer.leave();user=null;artEpoch++;artEmail='';refresh=token=state='';other=[];local=blank();data=clean(safeRead(key,blank()));render()
 }
 window.addEventListener('focus',()=>{if(user)sync()})
 window.addEventListener('online',()=>{if(user)sync()})

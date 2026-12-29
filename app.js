@@ -209,6 +209,7 @@ journal.prepare();main.innerHTML=[overview,submitSheet,report,recap,walkthrough,
 if((page===1||page===9)&&scratchAnswers.has(answerKey())){document.getElementById('input').value=scratchAnswers.get(answerKey());draftChanged()}
 coach.mount();journal.mount();product.mount();campaign.restrict();desk.mount();cloudBox();scrollTo(0,0)}
 if(location.hash.includes("access_token="))history.replaceState(null,"",location.pathname);async function navigate(){
+ privateArtSync.captureFragment()
  if(['#lab/0','#pivot/0'].includes(location.hash))history.replaceState(null,'','#home/0')
  preview=null
  if(user&&excel!==location.hash.startsWith('#excel/'))await chain
