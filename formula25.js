@@ -16,7 +16,7 @@ const formula25=(()=>{
  function render(j){
   if(j!==1&&j!==2)return ''
   const sum=j===1
-  return `<details class="arg25" data-op="${sum?'sum':'count'}"><summary>Попробовать по аргументам</summary>
+  return (sum?pilot30.choose(rows):"")+`<details class="arg25" data-op="${sum?'sum':'count'}"><summary>Попробовать по аргументам</summary>
    <p>Лист «Итог», ячейка ${sum?'C2':'D2'}. В A2 стоит P-101, в B2 — Сборка. ${sum?'Найди сумму в штуках.':'Узнай число операций. Здесь нет отдельного диапазона для суммы.'} Выбери ссылки для протягивания вниз. Сначала проверь код, затем назначение.</p>
    <table><caption>Лист «База»</caption><thead><tr><th>№</th><th>A · ПДМ</th><th>B · Назначение</th><th>C · Количество</th></tr></thead>
    <tbody>${rows.map((r,i)=>'<tr><th scope="row">'+(i+2)+'</th>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table>
@@ -61,5 +61,5 @@ const formula25=(()=>{
   const total=box.dataset.op==='sum'?values.join(' + ')+' = '+values.reduce((a,b)=>a+b,0)+' шт.':values.length+' операции.'
   out.textContent='Верно. Подошли строки '+numbers.join(' и ')+'. Получилось '+total+' Резерв не входит. В следующей строке критерии станут A3 и B3, а диапазоны базы сохранятся.'
  })
- return {render}
+ return {render,rows}
 })()

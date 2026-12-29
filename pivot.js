@@ -38,10 +38,10 @@ const pivots=(()=>{
   return `<div class="flex"><a href="#home/0">← Маршрут</a><small>${campaign.trailLabel()} · Сводная таблица · 20–25 мин</small></div>
   <h1>${a[1]}</h1><div class="workspace pivotWork"><aside class="resources"><div class="paper book"><strong>Свежая копия для занятия</strong><p>${sheet} · ${n} строк</p><a class="btn primary" href="${file}.xlsx" download>Скачать XLSX</a><p>Используй только исходные данные книги. Задание выполняй по этой странице.</p><button class="btn" onclick="window.print()">Печать / PDF</button></div></aside>
   <div class="lessonbody"><section class="paper aim"><h2>Задача</h2><p>${a[2]}</p><p>Сначала попробуй построить отчёт. Если застрял, открой один уровень подсказки.</p>${learningAid.render(pivotAid[i][0],pivotAid[i][1],[a[3],a[4],a[8]],pivotAid[i][2]||'', 'Проверяются значения двух контрольных чисел. Сводную, диаграмму, срез и их устройство проверь самостоятельно в Excel.') }</section>
-  ${question(a,i,0,x)}${question(a,i,1,x)}
+  ${i===0?pilot30.pivot():""}${question(a,i,0,x)}${question(a,i,1,x)}
   <div id="pivotEnd">${x.steps===2?end(i):''}</div><small>Сверяются два числа, а не устройство отчёта. Ошибок за все попытки — <span id="errCount">${x.errors}</span>.</small></div></div>`
  }
- function end(i){return `<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions">${campaign.nextLink()}</div>${learningTransfer.render("pivot",i)}`}
+ function end(i){return `${i===0?"<p>Объясни своими словами, почему подсчёт дал 12, а сумма — 95. Что означает каждое число?</p>":""}<div class="check">Обе проверки пройдены. ${[4,8,12,16].includes(count(read()))?'В профиле героя доступны палитры.':''}</div><div class="actions">${campaign.nextLink()}</div>${learningTransfer.render("pivot",i)}`}
  function grade(e,i,j){
   e.preventDefault()
   const score=goal.before(),rows=read(),x=rows[i],a=pivotCases[i],f=e.target,out=f.querySelector('[role=status]')
@@ -55,6 +55,7 @@ const pivots=(()=>{
   try{localStorage.setItem(path(),JSON.stringify(rows));if(!user)portable.touch()}catch{out.textContent='Хранилище недоступно. Разреши сохранение данных в браузере.';return}
   goal.record(score);document.getElementById('errCount').textContent=x.errors
   out.className=ok?'check':'warn';out.textContent=ok?'Верно. '+(j?'Итог совпал.':'Переходи ко второй проверке.'):a[j?11:7]
+  if(i===0&&j&&!ok)out.textContent=Number(value)===12?"Сначала проверь способ расчёта. В области «Значения» открой меню поля → Параметры поля значений → Сумма. Сейчас посчитаны операции. Если сумма недоступна, проверь числовой тип и обнови сводную.":"Сбрось фильтры и сравни общий итог с суммой C2:C13. Проверь, что в источник вошли обе базы."
   if(!ok)return
   f.parentElement.querySelector('small').textContent='✓ Проверено'
   if(!j){

@@ -1,0 +1,12 @@
+.pilot30{margin:12px 0;padding:12px;border:1px solid var(--line,#839596);border-radius:12px;overflow-wrap:anywhere}
+.pilot30 summary{cursor:pointer;font-weight:650}
+.pilot30 label{display:block;margin:10px 0}
+.pilot30 :is(select,input:not([type=checkbox])){display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;padding:10px;font:inherit}
+.pilot30 option{background:Canvas;color:CanvasText}
+.pilot30 label.pick30{display:flex;align-items:center;gap:8px;min-height:40px;margin:0;cursor:pointer}
+.pilot30 input[type=checkbox]{width:18px;height:18px;flex:none}
+.pilot30 [hidden],.print30{display:none!important}
+@media print{
+ .pilot30,.instruction:has(.print30) .ribbonMap{display:none!important}
+ .print30{display:block!important;break-inside:avoid;color:black}
+}
