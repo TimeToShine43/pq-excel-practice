@@ -70,7 +70,7 @@ const campaign=(()=>{
   
   return `<div class="flex intro"><h1>Путь аналитика</h1>${goal.small()}</div>
   <section class="hero quest">${landscape(dress(totals()))}<div class="meta"><span class="tag">${a?'Квест '+number(a.i)+' / '+list.length:extra?'Квест '+(47+extra.i)+' / 90':'Маршрут пройден'}</span>${a?a.stage+' · '+(a.stage==='Повторение'?'2':a.stage==='Проверка'?'5':'20–25')+' мин':''}</div>
-  <h2>${a?a.title:extra?extra.title:'Все 90 квестов выполнены'}</h2><p>${a?guide.escape(a.desc):extra?guide.escape(extra.desc):'Проверь себя на обновляемом отчёте по пяти складам.'}</p>
+  <h2>${a?(city31.name(a)||a.title):extra?extra.title:'Все 90 квестов выполнены'}</h2><p>${a?guide.escape(a.desc):extra?guide.escape(extra.desc):'Проверь себя на обновляемом отчёте по пяти складам.'}</p>
   ${a?'<div class="prize">Осталось получить · '+loot(a)+'</div>':''}
   <div class="actions">${btn(icon(15)+(a?(a.stage==='Повторение'?'Ответить на вопрос':(a.started?'Продолжить':'Начать')+' с таймером'):extra?'Начать с таймером':mentor.read().finalStep===5?'К поручению':'К выпускному проекту'),'campaign.launch()')}${a||extra?'<a class="btn" href="'+(a||extra).path+'">Без таймера</a>':''}</div></section>
   <div class="trailHead"><h2>Маршрут · ${count} из ${list.length}</h2><button onclick="campaign.inbox()">Журнал квестов →</button></div>
@@ -83,25 +83,25 @@ const campaign=(()=>{
  const seenKey=()=> 'quest.seen:'+(user||'guest')
  const token=a=>a?a.code:'end'
  function banner(){
-  const a=state().next,extra=!a?advanced.next():null
+  const a=city31.current(state()),extra=!a?advanced.next():null
   if(extra&&location.hash===extra.path)try{localStorage.setItem(seenKey(),extra.code)}catch{}
   if(a&&position(location.hash)===a.i)try{localStorage.setItem(seenKey(),token(a))}catch{}
   let fresh=true
   try{fresh=localStorage.getItem(seenKey())!==token(a||extra)}catch{}
   const el=document.querySelector('#courses')
-  el.innerHTML=`<button class="questBell" onclick="campaign.inbox()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 20q2 3 4 0M12 1v2"/></svg><span>${fresh&&(a||extra)?'<i></i>Новый квест':a?'Квест '+number(a.i):extra?'Квест '+(47+extra.i):'Все квесты'}</span><strong>${a?a.title:extra?extra.title:'Маршрут завершён'}</strong>${icon(11)}</button>`
+  el.innerHTML=`<button class="questBell" onclick="campaign.inbox()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 20q2 3 4 0M12 1v2"/></svg><span>${fresh&&(a||extra)?'<i></i>Новый квест':a?'Квест '+number(a.i):extra?'Квест '+(47+extra.i):'Все квесты'}</span><strong>${a?(city31.name(a)||a.title):extra?extra.title:'Маршрут завершён'}</strong>${icon(11)}</button>`
  }
  function inbox(){
-  const {next:a,list,count}=state(),extra=!a?advanced.next():null
+  const s=state(),{list,count}=s,a=city31.current(s),extra=!a?advanced.next():null
   try{localStorage.setItem(seenKey(),token(a||extra))}catch{}
   banner()
   const d=document.createElement('dialog');d.className='questDialog';d.setAttribute('aria-label','Журнал квестов')
   const group=list.filter(x=>x.ch===(a?.ch??7))
   d.innerHTML=`<div class="flex"><h2>Журнал квестов</h2><button aria-label="Закрыть" class="dismiss">×</button></div>
   <p>Основной маршрут ${count} из 46 · продолжение ${advanced.count()} из 44 · ${credits()} монет</p>
-  ${a?`<section class="nowQuest"><small>Глава ${a.ch+1} · ${chapters[a.ch][0]}</small><h3>${a.title}</h3><p>${guide.escape(a.desc)}</p>
+  ${a?`<section class="nowQuest"><small>Глава ${a.ch+1} · ${chapters[a.ch][0]}</small><h3>${city31.name(a)||a.title}</h3>${city31.name(a)?'<small>'+a.title+' · '+a.stage+'</small>':''}<p>${guide.escape(a.desc)}</p>
   ${a.parts.map((ok,k)=>'<div class="qPart">'+(ok?'✓':'○')+' '+(a.parts.length===4?['Шаги урока','Проверка · 100 XP и 30 монет','Новая задача · 60 XP','Повторение · 20 XP и 10 монет'][k]:'Проверка '+(k+1)+' · 30 XP')+'</div>').join('')}
-  <p>Осталось получить · ${loot(a)}</p><a class="btn primary" href="${a.path}">${a.stage} →</a></section>
+  <p>Осталось получить · ${loot(a)}</p><a class="btn primary" href="${a.path}">${a.stage} →</a>${city31.name(a)?'<button type="button" class="btn" onclick="city31.locate()">Показать на карте</button>':''}</section>
   <p>До фона «${chapters[a.ch][2]}» осталось квестов · ${group.filter(x=>!x.done).length}</p>`:extra?`<section class="nowQuest"><h3>${extra.title}</h3><p>${guide.escape(extra.desc)}</p><a class="btn primary" href="${extra.path}">Продолжить →</a></section>`:'<h3>Все главы пройдены</h3>'}
   <div class="bonusLinks"><a href="#hero/0">Герой и награды →</a><a href="#arena/0">Арена · боссы →</a><a href="#shop/0">Лавка →</a><a href="#trainer/office">Рабочее поручение →</a></div>
   <details><summary>Выполненные квесты · ${count}</summary>${list.filter(x=>x.done).map(x=>row(x,a)).join('')}</details>`
@@ -131,12 +131,13 @@ const campaign=(()=>{
   const {list,next}=state(),a=list[position(location.hash)]
   if(!a||diff<=0||page===4)return
   const gain=page===9?60:page===3?20:page===10?30:page===11?60:page===12?120:0
-  if(!gain&&!a.done)return
+  if(!gain&&!a.done&&!(page===1&&city31.name(a)&&a.parts[1]))return
   const sky=a.done&&list.filter(t=>t.ch===a.ch).every(t=>t.done)
+  const effect=city31.result(a,page,sky)
   document.querySelector('.questPop')?.remove()
   const box=document.createElement('aside')
   box.className='questPop';box.setAttribute('role','status')
-  box.innerHTML=`<button aria-label="Закрыть" onclick="this.parentElement.remove()">×</button><b>${a.done?'Квест выполнен':'Этап пройден'}${gain?' · +'+gain+' XP':''}</b>${sky?'<a href="#hero/0">Открыт фон «'+chapters[a.ch][2]+'» →</a>':''}${next?'<a href="'+next.path+'">'+(a.done?'Новый квест':'Дальше')+' · '+next.title+' →</a>':'<a href="#progress/0">Итоги маршрута →</a>'}`
+  box.innerHTML=`<button aria-label="Закрыть" onclick="this.parentElement.remove()">×</button><b>${a.done?'Квест выполнен':'Этап пройден'}${gain?' · +'+gain+' XP':''}</b>${effect?'<span class="result31">'+effect+'</span><button type="button" class="journal31" aria-haspopup="dialog" onclick="campaign.inbox()">Журнал квестов ↗</button>':''}${sky?'<a href="#hero/0">Открыт фон «'+chapters[a.ch][2]+'» →</a>':''}${next?'<a href="'+next.path+'">'+(a.done?'Новый квест':'Дальше')+' · '+(city31.name(next)||next.title)+' →</a>':'<a href="#progress/0">Итоги маршрута →</a>'}`
   document.body.append(box);clearTimeout(hide);hide=setTimeout(()=>box.remove(),7500)
  }
  function restrict(){

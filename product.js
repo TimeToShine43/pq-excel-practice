@@ -25,7 +25,7 @@ const product=(()=>{
  }
  const mins=a=>a.stage==='Повторение'?'2 мин':a.stage==='Проверка'?'5–10 мин':'20–25 мин'
  function recommendation(){
-  const m=mentor.read(),state=campaign.state(),a=state.list.find(x=>x.started&&!x.done)||state.next,ad=advanced.next()
+  const m=mentor.read(),state=campaign.state(),a=city31.current(state),ad=advanced.next()
   let r
   if(m.active){const job=m.active;r={title:'Продолжить вариант № '+job.seed,goal:assignments.jobs[job.kind]?.[0]||'Продолжи сохранённую работу на новых данных.',skill:'Самостоятельная практика',time:'20–25 мин',path:'#trainer/'+(job.mode===1?'office':'run'),resume:true,timer:false}}
   else if(a){const [kind,i]=identity(a),cat=item(kind+':'+i);r={title:a.title,goal:typeof cat?.goal==='string'&&!['Повторение','Проверка','Новая задача'].includes(a.stage)?cat.goal:a.desc,skill:labels[kind],tags:cat?.skills,time:typeof cat?.minutes==='number'&&a.stage!=='Повторение'&&a.stage!=='Проверка'?cat.minutes+' мин':mins(a),path:a.path,resume:a.started,stage:a.stage,timer:a.stage!=='Повторение'}}
@@ -38,14 +38,14 @@ const product=(()=>{
   }
   const reason=m.active?'Остался незавершённый вариант.':r.resume?'Ты уже начал это задание. Продолжи с сохранённого этапа.':
    a||ad?'Это следующий шаг по порядку обучения.':r.optional?'Можно проверить навык на другой выгрузке.':''
-  return {...r,reason,repeat:due(r.path),complete:state.count===46&&advanced.count()===44}
+  return {...r,mission:!m.active&&city31.name(a),reason,repeat:due(r.path),complete:state.count===46&&advanced.count()===44}
  }
  function today({heading=true,short=false}={}){
   if(short)return mini24.brief(due())
   const r=recommendation(),tags=Array.isArray(r.tags)?r.tags.filter(t=>skillLabels[t]).map(t=>skillLabels[t]).slice(0,3):[]
   const next=esc(r.resume?'Продолжить':'К заданию')
   return '<section class="world-today paper" aria-labelledby="todayTitle"><div class="today-main">'+(heading?'<p class="world-eyebrow">ОДИН СПРИНТ · В СВОЁМ ТЕМПЕ</p><h1 id="todayTitle">Сегодня</h1>':'<h2 id="todayTitle">Сегодня</h2>')+
-   mini24.controls(false)+'<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.goal)+'</p>'+(r.reason?'<small class="today-reason">'+esc(r.reason)+'</small>':'')+
+   mini24.controls(false)+'<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span>'+(r.mission?'<button type="button" class="journal31" aria-haspopup="dialog" onclick="campaign.inbox()">Журнал квестов ↗</button>':'')+'</div><h2>'+esc(r.mission||r.title)+'</h2>'+(r.mission?'<small>'+esc(r.title)+' · '+esc(r.stage)+'</small>':'')+'<p>'+esc(r.goal)+'</p>'+(r.reason?'<small class="today-reason">'+esc(r.reason)+'</small>':'')+
    (tags.length?'<p class="today-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</p>':'')+
    '<div class="today-actions"><a class="btn primary" href="'+attr(r.path)+'"'+(r.optional?' onclick="product.openOptional(event,\''+attr(r.optional)+'\',\''+attr(r.path)+'\')"':'')+'>'+next+' →</a>'+(r.timer?'<button class="btn" type="button" onclick="journal.openPath(\''+attr(r.path)+'\')">С таймером</button>':'')+'</div></div>'+
    (r.repeat&&r.repeat.path!==r.path?'<aside class="today-repeat"><small>НЕОБЯЗАТЕЛЬНО · '+esc(r.repeat.minutes)+'</small><strong>Короткое повторение</strong><p>'+esc(r.repeat.title)+'</p><a href="'+attr(r.repeat.path)+'">Повторить →</a></aside>':'')+'</section>'
