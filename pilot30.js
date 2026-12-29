@@ -110,7 +110,70 @@ const pilot30=(()=>{
    op!=='Сумма'?'«Количество» считает непустые записи, «Среднее» делит итог на их число. Нужны все штуки вместе.':
    'Верно. Строки группируют операции по ПДМ, а в значениях складываются штуки. Повтори настройку в Excel.'
  }
+ // Each host follows the existing lesson controls, including focus and independent mode.
+ if(window.customElements && !customElements.get('lw-step35')){
+  customElements.define('lw-step35',class extends HTMLElement {
+   connectedCallback(){
+    const body=this.closest('.stepBody'),lesson=this.closest('.guided')
+    if(!body||!lesson)return
+    const refresh=(printing=false)=>{
+     if(!this.isConnected)return
+     if(!printing&&(body.hidden||lesson.dataset.help==='2')){
+      this.shortcut?.remove()
+      this.dispose?.()
+      this.dispose=null
+     }else if(!this.dispose){
+      this.dispose=window.ui35.mount(this,window.learn35,{id:this.dataset.lesson,step:Number(this.dataset.step)})
+      const where=this.querySelector('.ui35-where')
+      if(where){
+       const jump=document.createElement('button')
+       jump.type='button'
+       jump.className='btn jump35'
+       jump.textContent='К схеме · '+this.querySelector('.ui35-title').textContent+' ↓'
+       jump.onclick=()=>{
+        if(where.getAttribute('aria-expanded')!=='true')where.click()
+        where.focus({preventScroll:true})
+        const image=this.querySelector('.ui35-diagram')
+        image.scrollIntoView({block:'center'})
+       }
+       this.shortcut=jump
+       lesson.querySelector('.aim .flex')?.append(jump)
+      }
+     }
+    }
+    this.before=()=>refresh(true)
+    this.after=()=>refresh()
+    window.addEventListener('beforeprint',this.before)
+    window.addEventListener('afterprint',this.after)
+    this.observer=new MutationObserver(()=>refresh())
+    this.observer.observe(body,{attributes:true,attributeFilter:['hidden']})
+    this.observer.observe(lesson,{attributes:true,attributeFilter:['data-help']})
+    refresh()
+   }
+   disconnectedCallback(){
+    window.removeEventListener('beforeprint',this.before)
+    window.removeEventListener('afterprint',this.after)
+    this.shortcut?.remove()
+    this.observer?.disconnect()
+    this.dispose?.()
+    this.dispose=null
+   }
+  })
+ }
+ function mount35(){
+  if(!window.customElements?.get('lw-step35')||!window.ui35?.mount||window.learn35?.version!==1)return
+  const key=excel?'excel:'+id:'pq:'+id
+  if(key!=='pq:1'&&key!=='excel:2')return
+  document.querySelectorAll('.guided .instruction .stepBody').forEach((body,step)=>{
+   if(body.querySelector('lw-step35'))return
+   const host=document.createElement('lw-step35')
+   host.dataset.lesson=key
+   host.dataset.step=step
+   body.prepend(host)
+  })
+ }
  function adaptExcel(){
+  mount35()
   const lesson=document.querySelector('#body1 .transfer30')
   if(!lesson)return
   const rows=mentor.read().mini24
