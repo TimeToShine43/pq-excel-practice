@@ -1,14 +1,22 @@
 importScripts('sql-wasm.js','sql-data.js?v=2')
-self.onmessage=async({data:{i,query,reference,practice=false}})=>{
+self.onmessage=async({data:{i,query,reference,practice=false,model27=false}})=>{
  try{
+ if(model27)importScripts('model27-data.js?v=1')
  const SQL=await initSqlJs({locateFile:()=> 'sql-wasm.wasm'})
  const sample=[['P-101','Сборка',0,'А'],['P-102','Ремонт',6,'Б'],['P-101','Ремонт',5,'Б'],['P-108','Резерв',9,'А'],['P-108','Резерв',9,'А'],['P-108','Резерв',18,'Б'],['P-110','Сборка',2,'Б']]
  function run(rows,q){
   const db=new SQL.Database()
   try{
+   if(model27){
+    db.run('CREATE TABLE orders(order_id TEXT PRIMARY KEY,purpose TEXT,need INTEGER); CREATE TABLE issues(order_id TEXT,qty INTEGER)')
+    for(const r of rows.orders)db.run('INSERT INTO orders VALUES(?,?,?)',r)
+    for(const r of rows.issues)db.run('INSERT INTO issues VALUES(?,?)',r)
+    db.run('PRAGMA query_only=ON')
+   }else{
    db.run('CREATE TABLE stock(pdm TEXT,purpose TEXT,qty INTEGER,base TEXT)')
    for(const r of rows)db.run('INSERT INTO stock VALUES(?,?,?,?)',r)
    db.run("CREATE VIEW a AS SELECT * FROM stock WHERE base='А'; CREATE VIEW b AS SELECT * FROM stock WHERE base='Б'; PRAGMA query_only=ON")
+   }
    const s=db.prepare(q)
    try{
     const columns=s.getColumnNames(),values=[]
@@ -19,9 +27,9 @@ self.onmessage=async({data:{i,query,reference,practice=false}})=>{
   }finally{db.close()}
  }
  let result
- const datasets=practice?[sqlTransferRows,sqlTransferHidden]:[inventory,sample]
+ const datasets=model27?[model27Data.main,model27Data.control]:practice?[sqlTransferRows,sqlTransferHidden]:[inventory,sample]
  for(const rows of datasets){
-  const expected=run(rows,practice?sqlTransferCases[i][3]:i===-1?reference:sqlCases[i][4]),actual=run(rows,query)
+  const expected=run(rows,model27?model27Data.query:practice?sqlTransferCases[i][3]:i===-1?reference:sqlCases[i][4]),actual=run(rows,query)
   result??=actual
   const sorted=x=>JSON.stringify(x.values.map(r=>JSON.stringify(r)).sort())
   let issue=''

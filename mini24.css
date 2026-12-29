@@ -36,3 +36,5 @@
 @media print{body:has(.folder26) :is(header,.gamebar,.folder26 button,.folder26 a,.folder26 textarea,.folder26 .bookImport,.folder26 fieldset){display:none!important}.folder26{max-width:none;box-shadow:none}}
 .folder26-entry{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:14px 0 22px}
 .folder26-entry :is(h2,p){margin:4px 0}
+.model27 textarea{font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.model27 #preview27{overflow:auto}
