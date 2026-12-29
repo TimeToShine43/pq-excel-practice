@@ -40,16 +40,27 @@ const product=(()=>{
    a||ad?'Это следующий шаг по порядку обучения.':r.optional?'Можно проверить навык на другой выгрузке.':''
   return {...r,mission:!m.active&&city31.name(a),reason,repeat:due(r.path),complete:state.count===46&&advanced.count()===44}
  }
+ // The same evidence-backed counts drive both entry points. No qualification score.
+ function routeCounts(){
+  const state=campaign.state(),advancedDone=advanced.count()
+  return {state,advancedDone,n:state.count+advancedDone,total:state.list.length+44}
+ }
+ function routeGoal(){
+  const {state,advancedDone,n,total}=routeCounts()
+  return '<aside class="today-goal" aria-label="Прогресс маршрута"><p class="world-eyebrow">ТВОЯ ЦЕЛЬ</p><div class="today-goal-number"><strong>'+n+'/'+total+'</strong><span>обязательных заданий<br><small>Подтверждённое прохождение</small></span></div><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>Основная программа '+state.count+'/'+state.list.length+' · продвинутая '+advancedDone+'/44. Не оценка квалификации.</p><a class="btn" href="#progress/0">Мой прогресс →</a></aside>'
+ }
  function today({heading=true,short=false}={}){
-  if(short)return mini24.brief(due())
+  if(short)return mini24.brief(due()).replace(/<\/section>$/, '<div class="today-side">'+routeGoal()+'</div></section>')
   const r=recommendation(),tags=Array.isArray(r.tags)?r.tags.filter(t=>skillLabels[t]).map(t=>skillLabels[t]).slice(0,3):[]
   const next=esc(r.resume?'Продолжить':'К заданию')
-  return '<section class="world-today paper" aria-labelledby="todayTitle"><div class="today-main">'+(heading?'<p class="world-eyebrow">ОДИН СПРИНТ · В СВОЁМ ТЕМПЕ</p><h1 id="todayTitle">Сегодня</h1>':'<h2 id="todayTitle">Сегодня</h2>')+
-   mini24.controls(false)+'<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span>'+(r.mission?'<button type="button" class="journal31" aria-haspopup="dialog" onclick="campaign.inbox()">Журнал квестов ↗</button>':'')+'</div><h2>'+esc(r.mission||r.title)+'</h2>'+(r.mission?'<small>'+esc(r.title)+' · '+esc(r.stage)+'</small>':'')+'<p>'+esc(r.goal)+'</p>'+(r.reason?'<small class="today-reason">'+esc(r.reason)+'</small>':'')+
-   (tags.length?'<p class="today-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</p>':'')+
-   '<div class="today-actions"><a class="btn primary" href="'+attr(r.path)+'"'+(r.optional?' onclick="product.openOptional(event,\''+attr(r.optional)+'\',\''+attr(r.path)+'\')"':'')+'>'+next+' →</a>'+(r.timer?'<button class="btn" type="button" onclick="journal.openPath(\''+attr(r.path)+'\')">С таймером</button>':'')+'</div></div>'+
-   (team32.event(r.repeat)||(r.repeat&&r.repeat.path!==r.path?'<aside class="today-repeat"><small>НЕОБЯЗАТЕЛЬНО · '+esc(r.repeat.minutes)+'</small><strong>Короткое повторение</strong><p>'+esc(r.repeat.title)+'</p><a href="'+attr(r.repeat.path)+'">Повторить →</a></aside>':''))+'</section>'
+  const repeat=team32.event(r.repeat)||(r.repeat&&r.repeat.path!==r.path?'<aside class="today-repeat"><small>НЕОБЯЗАТЕЛЬНО · '+esc(r.repeat.minutes)+'</small><strong>Короткое повторение</strong><p>'+esc(r.repeat.title)+'</p><a href="'+attr(r.repeat.path)+'">Повторить →</a></aside>':'')
+  return '<section class="world-today paper" aria-labelledby="todayTitle"><div class="today-main"><div class="today-top">'+(heading?'<h1 id="todayTitle">Сегодня</h1>':'<h2 id="todayTitle">Сегодня</h2>')+
+   mini24.controls(false)+'</div><div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span>'+(r.mission?'<button type="button" class="journal31" aria-haspopup="dialog" onclick="campaign.inbox()">Журнал квестов ↗</button>':'')+'</div><div class="today-heading"><h2>'+esc(r.mission||r.title)+'</h2>'+(r.mission?'<small>'+esc(r.title)+' · '+esc(r.stage)+'</small>':'')+'</div><p class="today-description">'+esc(r.goal)+'</p>'+
+   '<div class="today-detail">'+(r.reason?'<small class="today-reason">'+esc(r.reason)+'</small>':'')+
+   (tags.length?'<p class="today-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</p>':'')+'</div>'+
+   '<div class="today-actions"><a class="btn primary" href="'+attr(r.path)+'"'+(r.optional?' onclick="product.openOptional(event,\''+attr(r.optional)+'\',\''+attr(r.path)+'\')"':'')+'>'+next+' →</a>'+(r.timer?'<button class="btn" type="button" onclick="journal.openPath(\''+attr(r.path)+'\')">С таймером</button>':'')+'</div></div><div class="today-side">'+routeGoal()+repeat+'</div></section>'
  }
+
  let pending=null
  function openOptional(event,key,path){if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();pending={key,path,owner:transferProgress.owner()};if(location.hash===path)mount();else location.hash=path}
  function mount(){pilot30.adaptExcel();if(!pending||location.hash!==pending.path)return;const x=pending;if(x.owner!==transferProgress.owner()){pending=null;return}const [k,i]=x.key.split(':'),d=document.getElementById(k==='sql'?'sqlTransfer':'transfer-'+k+'-'+i);if(d){pending=null;d.open=true;d.querySelector('summary')?.focus();d.scrollIntoView({block:'start'})}}
@@ -75,18 +86,20 @@ const product=(()=>{
  function tagsFor(id){const a=item(id);return Array.isArray(a?.skills)?a.skills.filter(t=>skillLabels[t]).map(t=>skillLabels[t]).join(', '):''}
  function groupPanel(){
   const all=evidence(),state=campaign.state(),next=state.next,ad=advanced.next()
-  return '<section class="paper product-skills" aria-labelledby="skillsTitle"><h2 id="skillsTitle">Навыки по направлениям</h2><p>Показаны факты проверок, а не процент владения. Для Excel, Power Query, сводных и DAX сайт сверяет итоговые данные, но не способ работы в настольной программе. Для SQL выполняется запрос.</p>'+
+  return '<section class="paper product-skills" aria-labelledby="skillsTitle"><h2 id="skillsTitle">Навыки по направлениям</h2><p>Показаны факты проверок, а не процент владения. Для Excel, Power Query, сводных и DAX сайт сверяет итоговые данные, но не способ работы в настольной программе. Для SQL выполняется запрос.</p><div class="skill-table-head" aria-hidden="true"><span>Навык</span><span>Пройдено</span><span>Проверено</span><span>Без помощи</span><span>К закреплению</span></div>'+
    Object.entries(labels).filter(([k])=>k!=='project').map(([kind,name])=>{
     const a=all.filter(r=>r.kind===kind),checked=a.filter(r=>r.checked),ind=checked.filter(r=>r.independent),weak=a.filter(r=>r.weak),done=a.filter(r=>r.complete),todo=a.find(r=>!r.complete)||weak[0],nextPath=next?.path||ad?.path
-    return '<details class="skill-group"><summary><span><b>'+esc(name)+'</b><small>'+done.length+' из '+a.length+' пройдено · '+checked.length+' проверено</small></span><span class="skill-summary"><span>'+ind.length+' без подсказки</span><span>'+weak.length+' к закреплению</span></span></summary><p>'+ (kind==='dax'?'Числовой результат меры может быть получен и другим способом; подтверждение DAX как метода требует проверки модели. ':kind==='sql'?'В SQL независимое подтверждение учитывается только при известной истории подсказок. ':'')+'«Без подсказки» означает зафиксированную проверку нового результата или первой успешной продвинутой сдачи; прошлым проверкам без данных о помощи статус не присваивается.</p>'+
+    const stat=(value,label)=>'<span class="skill-stat"><span class="skill-stat-value">'+value+'</span><small>'+label+'</small></span>'
+    return '<details class="skill-group"><summary><span class="skill-name"><b>'+esc(name)+'</b></span><span class="skill-summary">'+stat(done.length+'/'+a.length,'пройдено')+stat(checked.length,'проверено')+stat(ind.length,'без подсказки')+stat(weak.length,'к закреплению')+'</span></summary><p>'+ (kind==='dax'?'Числовой результат меры может быть получен и другим способом; подтверждение DAX как метода требует проверки модели. ':kind==='sql'?'В SQL независимое подтверждение учитывается только при известной истории подсказок. ':'')+'«Без подсказки» означает зафиксированную проверку нового результата или первой успешной продвинутой сдачи; прошлым проверкам без данных о помощи статус не присваивается.</p>'+
       (todo?'<p><b>Дальше:</b> '+esc(todo.title)+(todo.path===nextPath||todo.checked? ' · <a href="'+attr(todo.nextPath||todo.path)+'"'+(todo.optional?' onclick="product.openOptional(event,\''+attr(todo.optional)+'\',\''+attr(todo.path)+'\')"':'')+'>Открыть →</a>':' · по мере открытия маршрута')+'</p>':'<p>Все задачи направления проверены и нет отмеченных тем к закреплению.</p>')+
       '<ul class="skill-evidence">'+a.map(r=>'<li data-skill-id="'+attr(r.id)+'"><span><b>'+esc(r.title)+'</b><small>'+esc(r.label)+(r.extra?' · продвинутый урок':'')+'</small>'+(tagsFor(r.id)?'<small>Темы: '+esc(tagsFor(r.id))+'</small>':'')+'</span>'+(r.checked||r.path===nextPath?'<a href="'+attr(r.path)+'">Открыть</a>':'')+'</li>').join('')+'</ul></details>'
    }).join('')+'</section>'
  }
  function progress(){
-  const state=campaign.state(),advancedDone=advanced.count(),n=state.count+advancedDone,total=state.list.length+44
+  const {state,advancedDone,n,total}=routeCounts()
   const p=Math.round(n*100/total)
-  return '<div class="world-page-head"><div><p class="world-eyebrow">ПУТЬ АНАЛИТИКА</p><h1>Мой прогресс</h1><p>Подтверждённые результаты, а не оценка квалификации.</p></div></div><section class="paper product-progress"><div><p class="world-eyebrow">ЦЕЛЬ · САМОСТОЯТЕЛЬНО СВЕРЯТЬ ОСТАТКИ</p><h2>'+n+' из '+total+' обязательных заданий</h2><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>'+p+'% учебного маршрута · основной '+state.count+'/46, продвинутый '+advancedDone+'/44. Это завершение программы, а не процент владения навыками.</p><p>Дополнительные проверки, повторения и проекты помогают закрепить знания; они не увеличивают число обязательных заданий.</p></div><a class="btn" href="#home/0">К занятию сегодня →</a></section>'+portfolio28.entry()+groupPanel()+mini24.history()
+  return '<div class="world-page-head"><div><p class="world-eyebrow">ТВОИ РЕЗУЛЬТАТЫ</p><h1>Мой прогресс</h1><p>Подтверждённые результаты, а не оценка квалификации.</p></div></div><section class="paper product-progress"><div class="progress-main"><p class="world-eyebrow">ПУТЬ К САМОСТОЯТЕЛЬНОЙ СВЕРКЕ</p><h2>'+n+' из '+total+' обязательных заданий</h2></div><a class="btn primary" href="#home/0">К занятию сегодня →</a><div class="progress-evidence"><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>'+p+'% учебного маршрута · основной '+state.count+'/'+state.list.length+', продвинутый '+advancedDone+'/44. Это завершение программы, а не процент владения навыками.</p><p>Дополнительные проверки, повторения и проекты помогают закрепить знания; они не увеличивают число обязательных заданий.</p></div></section>'+groupPanel()+portfolio28.entry()+mini24.history()
  }
+
  return {recommendation,today,mount,openOptional,progress,groupPanel,evidence,item,idOfPath}
 })()

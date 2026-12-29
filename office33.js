@@ -34,31 +34,22 @@ const office33=(()=>{
   '<path d="M19 60L22 6L34 16H46L58 6L62 60Z" fill="#c6a9ec"/><path d="M29 27H34M47 27H52" stroke="#201936" stroke-width="4"/>',
   frame+'<rect x="5" y="5" width="70" height="50" fill="#e8876b"/><circle cx="48" cy="26" r="15" fill="#ffe6aa"/><path d="M5 55V31L26 21L52 47L75 31V55Z" fill="#68466b"/>'
  ]
- function scene(slots,cards,hero,companion){
-  const blocks=[80,123,98,60,158,115,78,125,94].map((h,i)=>`<g transform="translate(${i*35} ${207-h})"><rect width="34" height="${h}" fill="${i%2?'#253652':'#1f2941'}"/>${Array.from({length:Math.floor(h/14)},(_,j)=>`<path d="M5 ${j*13+6}h23" stroke="${(j+i)%3?'#64829c':'#f4b599'}" stroke-width="4" stroke-dasharray="4 5"/>`).join('')}</g>`).join('')
-  const place=(zone,x,y,s)=>slots[zone]===-1?'':`<g transform="translate(${x} ${y}) scale(${s})">${art[slots[zone]]}</g>`
-  return `<div class="room33"><svg viewBox="0 0 760 340" role="img" aria-label="Кабинет с видом на город. ${slots.map((n,j)=>zones[j]+' — '+(decor[n]?.[1]||'без декора')).join('. ')}">
-   <defs>
-    <linearGradient id="sky33" x2="0" y2="1"><stop stop-color="#293b6a"/><stop offset=".64" stop-color="#b77e99"/><stop offset="1" stop-color="#ffbe81"/></linearGradient>
-    <linearGradient id="wall33"><stop stop-color="#193646"/><stop offset="1" stop-color="#112130"/></linearGradient>
-    <radialGradient id="light33"><stop stop-color="#ffbc66" stop-opacity=".6"/><stop offset="1" stop-color="#ffbd72" stop-opacity="0"/></radialGradient>
-   </defs>
-   <rect width="760" height="340" fill="url(#wall33)"/>
-   <rect x="215" y="18" width="330" height="222" rx="3" fill="#0b1828"/>
-   <g transform="translate(223 25)"><rect width="315" height="207" fill="url(#sky33)"/><circle cx="254" cy="74" r="26" fill="#ffe5b8"/>${blocks}
-    <path d="M105 0V207M210 0V207M0 39H315" stroke="#101c2c" stroke-width="7"/></g>
-   <path d="M207 237H553M22 111H193M566 113H737M566 179H737" stroke="#b8835c" stroke-width="8"/>
-   <path d="M22 118H193M566 120H737M566 186H737" stroke="#081928" stroke-width="6"/>
-   ${place(1,56,28,1.3)}${place(2,643,44,1.08)}
-   ${cards.map((c,i)=>`<rect x="${572+i*20}" y="148" width="16" height="27" rx="2" fill="${c.gold?'#ffcd73':c.unlocked?'#57d6bd':'#355069'}"/>${c.unlocked?`<text x="${580+i*20}" y="166" fill="#102535" text-anchor="middle" font-size="13">${i+1}</text>`:''}`).join('')}
-   <path d="M0 298H760V340H0Z" fill="#0b1828"/><path d="M45 251H714L760 297H0Z" fill="#b57f59"/><path d="M0 297H760" stroke="#714b3e" stroke-width="12"/>
-   <ellipse cx="130" cy="228" rx="140" ry="120" fill="url(#light33)"/>
-   <path d="M50 265H110M76 265L50 170L120 136" fill="none" stroke="#122535" stroke-width="9"/>
-   <path d="M91 166L115 132L144 137L157 174Z" fill="#da9862"/><path d="M91 166L157 174" stroke="#ffe8b1" stroke-width="6"/>
-   <g transform="translate(279 131) scale(2.25)">${monitor}</g>
-   <path d="M302 271H430L442 287H289Z" fill="#283749" stroke="#96a9b5" stroke-width="2"/><path d="M303 276H429M298 282H435" stroke="#93afbc" stroke-dasharray="5 3" stroke-width="3"/>
-   ${slots[0]===3?place(0,465,186,1.26):place(0,473,213,.95)}
-   </svg><div class="worker33">${hero}</div>${companion}</div>`
+ // The neutral room was authored for this interface. The character remains a
+ // local-only, transparent art layer. Coordinates are in the original room viewBox.
+ function scene(slots,cards,hero){
+  const pos=[
+   [[621,323,1.10],[340,311,1.37]], // desk; the second monitor has a wider dedicated position
+   [[412,203,1.19]],              // cork board on the wall
+   [[250,229,1.08],[1561,325,1.05]] // left / right shelves
+  ]
+  const place=(zone,xyz)=>slots[zone]===-1?'':`<g transform="translate(${xyz[0]} ${xyz[1]}) scale(${xyz[2]})"><title>${decor[slots[zone]][1]}</title>${art[slots[zone]]}</g>`
+  return `<div class="room33"><svg viewBox="0 0 1672 941" role="img" aria-label="Кабинет с видом на город. ${slots.map((n,j)=>zones[j]+' — '+(decor[n]?.[1]||'без декора')).join('. ')}">
+   <rect width="1672" height="941" fill="#16293a"/>
+   <image href="office33-room.webp" width="1672" height="941"/>
+   ${place(0,pos[0][slots[0]===3?1:0])}
+   ${place(1,pos[1][0])}
+   ${place(2,pos[2][slots[2]===6?1:0])}
+   </svg><span class="room33-location">Технополис · вечер</span><div class="worker33">${hero}<span class="worker33-label">Твой герой</span></div></div>`
  }
  let draft=null
  function view(districts,companions,hero,asset,preview=false){
@@ -66,8 +57,6 @@ const office33=(()=>{
   const saved=v.office33.map((n,j)=>available(n,cards)?n:-1)
   if(!preview)draft={who:user,slots:saved.slice(),saved,zone:0,districts,companions,hero,asset}
   const {slots,zone}=draft
-  const i=v.world.companion,c=companions[i],pic=c&&asset('companion-'+i)
-  const partner=c&&st.quiz>=c[3]?`<div class="partner33">${pic?'<img alt="" src="'+pic+'">':'<b class="initial33" aria-hidden="true" style="--ink33:'+c[4]+'">'+guide.escape(c[0][0])+'</b>'}<span>${guide.escape(c[0])}</span></div>`:''
   const owned=cards.filter(x=>x.gold).length
   const featured=[0,1,2].map(n=>8+(n+owned*3)%8)
   const choice=n=>{
@@ -77,10 +66,10 @@ const office33=(()=>{
   }
   const dirty=slots.some((n,k)=>n!==saved[k]),locked=slots.some(n=>!available(n,cards))
   return `<section class="office33" aria-label="Личный кабинет">
-   <div class="head33"><h2>Мой кабинет</h2><small>Районы · ${owned}/8</small></div>
-   ${scene(slots,cards,hero(),partner)}
-   <div class="rack33"><span>Карточки · ${cards.filter(x=>x.unlocked).length}/8</span><span>Золотые · ${owned}</span></div>
-   <details ${preview?'open':''}><summary>Оформить кабинет</summary>
+   <div class="head33"><h2>Кабинет аналитика</h2><small>Районы · ${owned}/8</small></div>
+   ${scene(slots,cards,hero('large'))}
+   <div class="rack33"><span>Карточки <b>${cards.filter(x=>x.unlocked).length}/8</b> · Золотые <b>${owned}</b></span><span class="rack33-icons" role="img" aria-label="Состояние восьми карточек районов">${cards.map(c=>'<i class="'+(c.gold?'gold':c.unlocked?'opened':'locked')+'" title="'+guide.escape(c.title+': '+city29.level(c))+'" aria-hidden="true"></i>').join('')}</span></div>
+   <details ${preview?'open':''}><summary aria-label="Оформить кабинет">Оформить</summary>
    <div class="tabs33">${zones.map((s,k)=>`<button aria-pressed="${k===zone}" onclick="office33.pick(${k})">${s}</button>`).join('')}</div>
    <p class="note33" role="status">${locked?'Примерка. Для сохранения открой выбранные предметы.':dirty?'Примерка · изменения ещё не сохранены.':'Выбери предмет для примерки. Карточки остаются на полке.'}</p>
    <div class="actions"><button class="btn primary" onclick="office33.save()" ${!dirty||locked?'disabled':''}>Сохранить</button>

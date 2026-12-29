@@ -1,0 +1,59 @@
+/* V35B-02: Practice layout, based only on live state and links.
+   Scoped to .practice35b; legacy lesson and task interfaces untouched. */
+.practice35b{--practice-gap:14px;min-width:0}
+.practice35b .world-page-head{margin:4px 0 24px}
+.practice35b .world-practice-grid{gap:var(--practice-gap);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.practice35b .world-card{padding:21px;border-radius:16px;box-shadow:none}
+.practice35b .world-practice-grid>.world-card{min-height:188px}
+.practice35b .practice35b-continue{display:grid;grid-template-columns:minmax(0,1fr) 154px;gap:12px;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 98% 20%,color-mix(in srgb,var(--world-accent),transparent 90%),transparent 65%),var(--world-card);border-color:color-mix(in srgb,var(--world-accent),var(--world-line) 68%)}
+.practice35b .practice35b-continue-main{min-width:0;position:relative;z-index:1}
+.practice35b .practice35b-continue h2{font-size:clamp(20px,2.1vw,27px);line-height:1.2;margin:8px 0 6px;overflow-wrap:anywhere}
+.practice35b .practice35b-meta{font-size:13px;font-weight:600}
+.practice35b .practice35b-reason{font-size:13px;margin:6px 0 0}
+.practice35b .practice35b-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.practice35b .practice35b-actions .btn{width:auto;align-self:start;margin:0}
+.practice35b .practice35b-graphic{position:relative;display:grid;place-items:center;min-height:132px;color:var(--world-accent)}
+.practice35b .practice35b-ring{position:absolute;width:132px;height:132px;border-radius:50%;border:1px solid color-mix(in srgb,var(--world-accent),transparent 76%);box-shadow:0 0 0 17px color-mix(in srgb,var(--world-accent),transparent 96%),0 0 0 34px color-mix(in srgb,var(--world-accent),transparent 98%)}
+.practice35b .practice35b-book{position:relative;width:87px;height:95px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--world-accent),transparent 45%);border-radius:12px;transform:rotate(-8deg);background:var(--world-soft);box-shadow:0 13px 24px #0002}
+.practice35b .practice35b-book:after{content:"";position:absolute;inset:10px;border:1px dashed color-mix(in srgb,var(--world-accent),transparent 58%);border-radius:8px}
+.practice35b .practice35b-icon{width:22px;height:22px;flex:none}
+.practice35b .practice35b-book .practice35b-icon{width:37px;height:37px}
+.practice35b .practice35b-repeat{gap:11px;justify-content:flex-start}
+.practice35b .practice35b-repeat .btn{align-self:flex-start;width:auto}
+.practice35b .practice35b-repeat-stat{display:flex;align-items:center;gap:10px}
+.practice35b .practice35b-repeat-stat strong{font-size:34px;line-height:1;font-weight:740;color:var(--world-accent)}
+.practice35b .practice35b-repeat-stat h3{font-size:17px;margin:0}
+.practice35b .practice35b-repeat-stat p{font-size:13px;line-height:1.45}
+.practice35b .practice35b-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 10px;padding:0;background:transparent!important;border:0!important;color:var(--world-text)}
+.practice35b .practice35b-section-head h2{margin:0 0 3px;font-size:21px;line-height:1.25}
+.practice35b .practice35b-section-head p,.practice35b .practice35b-section-head small{margin:0;color:var(--world-muted);font-size:13px}
+.practice35b .practice35b-section-head small{flex:none}
+.practice35b .world-practice-modes{gap:var(--practice-gap);margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.practice35b .world-practice-modes>.world-card{min-height:192px;gap:7px;display:flex}
+.practice35b .practice35b-training-meta{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.practice35b .practice35b-symbol{display:grid;place-items:center;color:var(--world-accent);background:var(--world-soft);border:1px solid var(--world-line);border-radius:10px;width:40px;height:40px;flex:none}
+.practice35b .practice35b-pill{font-size:11px;font-weight:650;line-height:1.35;color:var(--world-muted);background:var(--world-soft);border-radius:6px;padding:4px 7px;text-align:right}
+.practice35b .practice35b-pill.is-open{color:var(--world-accent)}
+.practice35b .practice35b-training h3{font-size:17px;margin:0;line-height:1.35}
+.practice35b .practice35b-training>p{font-size:13px;line-height:1.45;flex:1}
+.practice35b .practice35b-training .btn{margin-top:7px;min-height:43px;align-self:stretch}
+.practice35b .practice35b-reconcile>.mini24{width:100%;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex;flex-direction:column;gap:0}
+.practice35b .practice35b-reconcile>.mini24>.world-eyebrow{display:none}
+.practice35b .practice35b-reconcile>.mini24>h2{font-size:12px;line-height:1.32;color:var(--world-muted);font-weight:550;margin:0}
+.practice35b .practice35b-labs{display:grid;gap:8px}
+.practice35b .practice35b-labs>.world-card{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-content:center;align-items:center;gap:6px 12px;min-height:72px;margin:0;padding:12px 15px;border-radius:12px;box-shadow:none}
+.practice35b .practice35b-labs>.world-card:before{content:"";width:38px;height:38px;border-radius:10px;background-color:var(--world-soft);background-repeat:no-repeat;background-position:center;background-size:22px;grid-column:1;grid-row:1/4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2379bfa9' fill='none' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 3v7L4 20h16l-6-10V3M8 3h8M7 15h10'/%3E%3C/svg%3E")}
+.practice35b .practice35b-labs>.practice35b-final-entry:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2379bfa9' fill='none' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M7 5V2h10v3M8 10h8M8 15h6'/%3E%3C/svg%3E")}
+.practice35b .practice35b-labs>.world-card>div,.practice35b .practice35b-labs>.world-card>:is(h2,p){min-width:0;grid-column:2}
+.practice35b .practice35b-labs>.world-card h2{font-size:15px;line-height:1.35;margin:2px 0}
+.practice35b .practice35b-labs>.world-card p{font-size:12px;line-height:1.45;margin:1px 0}
+.practice35b .practice35b-labs>.world-card .world-eyebrow{font-size:10px!important;letter-spacing:.07em;color:var(--world-muted)!important;margin:0}
+.practice35b .practice35b-labs>.lab23-entry .world-eyebrow,.practice35b .practice35b-labs>.practice35b-final-entry .world-eyebrow{display:none}
+.practice35b .practice35b-labs .btn{width:auto;max-width:100%;align-self:center;justify-self:end;grid-column:3;grid-row:1;margin:0;font-size:13px;min-height:40px;white-space:normal}
+.practice35b .practice35b-labs .lab23-entry .btn.primary{background:var(--world-soft)!important;color:var(--world-text)!important;border-color:var(--world-line)!important}
+.practice35b .world-secondary{padding:14px 0;background:transparent;border:0;box-shadow:none;margin:10px 0 0}
+.practice35b .world-secondary>summary{font-size:14px}
+.practice35b :is(a,button,summary):focus-visible{outline:2px solid var(--world-accent);outline-offset:3px}
+@media(min-width:761px) and (max-width:1100px){.practice35b .world-practice-grid>.world-card{min-height:180px}.practice35b .practice35b-continue{grid-template-columns:minmax(0,1fr) 96px}.practice35b .practice35b-ring{width:87px;height:87px}.practice35b .practice35b-book{width:62px;height:72px}.practice35b .world-practice-modes>.world-card{padding:16px}}
+@media(max-width:760px){.practice35b .world-practice-grid,.practice35b .world-practice-modes{grid-template-columns:minmax(0,1fr);gap:10px}.practice35b .world-practice-grid>.world-card,.practice35b .world-practice-modes>.world-card{min-height:0;padding:17px}.practice35b .practice35b-continue{grid-template-columns:minmax(0,1fr) 84px}.practice35b .practice35b-graphic{min-height:80px}.practice35b .practice35b-ring{width:66px;height:66px}.practice35b .practice35b-book{width:51px;height:58px}.practice35b .practice35b-book:after{inset:6px}.practice35b .practice35b-book .practice35b-icon{width:26px;height:26px}.practice35b .practice35b-repeat .btn{margin-top:4px}.practice35b .practice35b-section-head{margin-top:20px}.practice35b .practice35b-labs>.world-card{padding:10px 12px;grid-template-columns:33px minmax(0,1fr) auto;gap:6px 9px}.practice35b .practice35b-labs>.world-card:before{width:33px;height:33px}.practice35b .practice35b-labs .btn{padding:7px 10px}}
+@media(max-width:420px){.practice35b .practice35b-continue{grid-template-columns:minmax(0,1fr)}.practice35b .practice35b-graphic{display:none}.practice35b .practice35b-labs>.world-card{grid-template-columns:33px minmax(0,1fr)}.practice35b .practice35b-labs .btn{grid-column:2;grid-row:2;justify-self:start;min-height:44px}.practice35b .practice35b-section-head small{display:none}}

@@ -1,0 +1,46 @@
+/* Learning World 3.5b. Use the existing theme tokens and keep educational state untouched. */
+@import url("design35b-practice.css");
+@import url("design35b-route.css");
+:root{
+ --d35-gap:14px;--d35-radius:16px;--d35-radius-sm:10px;
+ --d35-text:var(--world-text);--d35-muted:var(--world-muted);
+ --d35-line:var(--world-line);--d35-surface:var(--world-card);
+ --d35-raised:var(--world-soft);--d35-accent:var(--world-accent);
+}
+@media screen{
+ main,#bar,.gamebar{max-width:1360px}
+ #bar nav a{font-weight:650;letter-spacing:-.01em;white-space:nowrap;min-height:44px}
+ #bar .brand{letter-spacing:.06em}
+ #bar .brandText small{letter-spacing:.13em}
+ .world-page-head{margin-bottom:20px;gap:14px}
+ .world-page-head h1{font-size:clamp(28px,3vw,36px);letter-spacing:-.04em}
+ .world-page-head p:not(.world-eyebrow){font-size:15px;line-height:1.55}
+ .world-eyebrow{letter-spacing:.12em!important;font-size:11px!important}
+ .world-card,.world-map-card,.world-district-panel,.product-progress,.product-skills{border-radius:var(--d35-radius)}
+ :is(.world-dashboard,.world-practice,.world-character,.product-progress,.product-skills) :is(button,a,summary,input,select):focus-visible{outline:3px solid var(--d35-accent);outline-offset:3px}
+ .world-card .btn,.world-today .btn,.product-progress .btn,.product-skills .btn{border-radius:var(--d35-radius-sm)}
+ .world-card .btn:not(.primary),.world-today .btn:not(.primary){border-color:var(--d35-line)}
+ /* Keep the same instructional sections; compress only the two new pilot lessons. */
+ main:has(.guided .jump35){padding-top:12px}
+ .guided:has(.jump35) .aim{padding:10px 16px;margin-bottom:8px}
+ .guided:has(.jump35) .aim>.flex{gap:7px}
+ .guided:has(.jump35) .aim .prep{margin:4px 0;font-size:14px}
+ .guided:has(.jump35) .aim p{margin:4px 0;font-size:15px}
+ .guided:has(.jump35) .aim .jump35{border-color:var(--d35-accent);color:var(--d35-accent);min-height:40px;padding:8px 12px}
+ .guided:has(.jump35) .steps{padding-top:10px}
+ .guided:has(.jump35) .steps .track{margin:6px 0 10px}
+ .guided:has(.jump35) .stepTitle{padding:12px 0}
+ .guided:has(.jump35) .stepBody:has(>lw-step35>.ui35){padding-left:12px}
+ .guided:has(.jump35) lw-step35>.ui35{margin-top:5px}
+ .guided:has(.jump35) .ui35-title{font-size:clamp(21px,2vw,25px)}
+ .guided:has(.jump35) .ui35-action-path{font-size:14px}
+ @media(max-width:760px){
+  #bar nav a{font-size:13px;letter-spacing:-.02em;min-height:40px}
+  .world-page-head{margin-bottom:14px;gap:8px}
+  .world-page-head p:not(.world-eyebrow){font-size:14px}
+  .guided:has(.jump35) .stepBody:has(>lw-step35>.ui35){padding-left:0}
+  .guided:has(.jump35) .aim{padding:10px 12px}
+ }
+ @media(max-width:390px){#bar nav a{font-size:12px}}
+}
+@media(prefers-reduced-motion:reduce){.world-card,.world-today,.product-progress,.product-skills{scroll-behavior:auto}}
