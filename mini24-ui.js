@@ -22,7 +22,7 @@ const mini24=(()=>{
   }).sort((a,b)=>a.priority-b.priority||a.due-b.due)
  }
  function pick(repeat){
-  if(repeat)return {...repeat,reason:'Пришло время повторения по основному курсу.'}
+  if(repeat)return {...repeat,reason:repeat.path.startsWith('#recall/')?'Пришло время повторить продвинутое задание.':'Пришло время повторения по основному курсу.'}
   const choice=candidates().find(c=>c.priority<5)
   if(!choice)return null
   const {item,reason}=choice
@@ -77,7 +77,8 @@ const mini24=(()=>{
   const head='<section class="paper mini24" id="miniCard"><p class="world-eyebrow">'+esc(names[item.family])+' · '+item.minutes+' мин</p><h1>'+esc(item.title)+'</h1>'
   if(c.priority===5||item!==c.item){
    const review=prev?.item===item&&c.priority===5?'<p>'+(prev.last.ok?'Верно':'Была ошибка')+' · '+date(prev.last.day)+'</p><p>'+esc(item.explanation)+'</p>':''
-   return head+review+'<p>'+esc(c.reason)+'</p>'+back+'</section>'
+   const next=c.priority===5?'':'<a class="btn primary" href="'+base+c.item.id+'">Открыть «'+esc(c.item.title)+'» →</a>'
+   return head+review+'<p>'+esc(c.reason)+'</p><div class="actions">'+next+back+'</div></section>'
   }
   const {columns,rows}=item.table,s=item.submission,pending=row[item.id]?.pending
   return head+'<form id="miniForm"><p id="miniPrompt">'+esc(item.prompt)+'</p><table aria-labelledby="miniPrompt"><thead><tr>'+columns.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+

@@ -204,14 +204,14 @@ const world=(()=>{
   }
   return {raw,name:null,args:[]}
  }
- function formulaHint(formula,instruction){
+ function formulaHint(formula,instruction,practice=""){
   const p=argumentsOf(formula),s=syntax[p.name],intro=s?s[1]:'Разбей вычисление на отдельные значения и операторы. Учитывай порядок действий и нужные ссылки.'
   const specific=p.name&&p.args.length?'<dl class="world-arguments">'+p.args.map((a,i)=>'<dt>'+esc(s?.[i+2]||'Аргумент '+(i+1))+'</dt><dd><code>'+esc(a)+'</code></dd>').join('')+'</dl>':''
   const refs=formula.includes('$')?'<p><b>Ссылки:</b> $A$2 фиксирует столбец и строку; A2 изменится при копировании. $A2 фиксирует только столбец, A$2 — только строку.</p>':''
-  return '<div class="world-hints"><details class="world-level" open><summary><span>1</span> Объяснение и синтаксис</summary><p>'+esc(intro)+'</p>'+(s?'<code>'+esc(s[0])+'</code>':'')+refs+'</details><details class="world-level"><summary><span>2</span> Как подставить аргументы</summary><p>'+esc(instruction)+'</p>'+specific+'</details><details class="world-level formula"><summary><span>3</span> Готовое решение</summary><code>'+esc(formula)+'</code><button class="copy" onclick="copyFormula(this)">Скопировать формулу</button></details></div>'
+  return '<div class="world-hints"><details class="world-level" open><summary><span>1</span> Объяснение и синтаксис</summary><p>'+esc(intro)+'</p>'+(s?'<code>'+esc(s[0])+'</code>':'')+refs+'</details>'+practice+'<details class="world-level"><summary><span>2</span> Как подставить аргументы</summary><p>'+esc(instruction)+'</p>'+specific+'</details><details class="world-level formula"><summary><span>3</span> Готовое решение</summary><code>'+esc(formula)+'</code><button class="copy" onclick="copyFormula(this)">Скопировать формулу</button></details></div>'
  }
  function lessonHints(name,instruction,formula,j){
-  if(formula)return '<p class="world-goal">Попробуй выполнить шаг: '+esc(name)+'. Если нужно, используй помощь по уровням.</p>'+formulaHint(formula,instruction)
+  if(formula)return '<p class="world-goal">Попробуй выполнить шаг: '+esc(name)+'. Если нужно, используй помощь по уровням.</p>'+formulaHint(formula,instruction,excel&&id===0?formula25.render(j):"")
   const route=guide.route(id+(excel?6:0),j)
   return '<p class="world-goal">'+esc(name)+'. Сначала попробуй самостоятельно.</p><div class="world-hints"><details class="world-level" open><summary><span>1</span> Объяснение</summary><p>'+esc(guide.explain(id+(excel?6:0),j)||name)+'</p></details><details class="world-level"><summary><span>2</span> Ориентир в интерфейсе</summary><p>'+esc(route)+'</p></details><details class="world-level"><summary><span>3</span> Пошаговое решение</summary><p>'+esc(instruction)+'</p></details></div>'
  }

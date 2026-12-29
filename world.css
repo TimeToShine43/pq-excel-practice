@@ -377,3 +377,16 @@ body:not(.focused) .coach-bar:has(#switchView)>strong,body:not(.focused) .coach-
 /* Short guidance still keeps the navigation aid when a learner choses
    "Только ориентиры"; the fully independent option can hide it. */
 .guided[data-help="1"] .stepBody>.ribbonMap,.guided[data-help="1"] .stepBody>.where-command{display:block}
+
+.arg25{min-width:0;padding:12px;border:1px solid var(--world-line);border-radius:10px;background:var(--world-card)}
+.arg25 summary{cursor:pointer;color:var(--world-accent);font-weight:650}
+.arg25 label{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));align-items:center;gap:6px;margin:10px 0}
+.arg25 select{color:var(--world-text);background:var(--world-soft);border:1px solid var(--world-line);padding:6px;min-height:44px;width:100%;font-size:16px}
+.arg25 [aria-invalid]{outline:2px solid #d78043}
+.arg25 table{display:table;width:100%;min-width:0;white-space:normal;table-layout:auto;font-size:13px}
+.arg25 :is(td,th){padding:5px 3px;white-space:normal;text-align:center;min-width:0}
+.arg25 .hit :is(td,th){background:var(--world-soft);color:var(--world-accent);font-weight:bold}
+.arg25 [role=status]:empty{display:none}
+@media print{.arg25{display:none}}
+.arg25 table{overflow-wrap:anywhere}
+.mapSequence{display:block;color:var(--world-muted);margin:8px 0}
