@@ -187,7 +187,7 @@ let [r,i]=location.hash.slice(1+prefix().length).split('/')
 campaign.banner()
 ;page=Math.max(0,routes.indexOf(r));id=/^[0-5]$/.test(i)?+i:0
 document.body.classList.toggle('world-today-page',r==='home'||!r)
-document.body.classList.toggle('world-focus',/^#(?:excel\/)?(?:lesson|practice|solo|review)\//.test(location.hash)||/^#(?:lab|pivot|project|advanced|recall)\//.test(location.hash)||model27.route()||folder26.route()||lab23UI.route()||mini24.route())
+document.body.classList.toggle('world-focus',/^#(?:excel\/)?(?:lesson|practice|solo|review)\//.test(location.hash)||/^#(?:lab|pivot|project|advanced|recall)\//.test(location.hash)||portfolio28.route()||model27.route()||folder26.route()||lab23UI.route()||mini24.route())
 if(page===4&&!data[id].started)start(id)
 document.title=([1,3,4,9].includes(page)?lessons[id][0]:courseTitle())+' · Практикум'
 document.querySelector('#bar').innerHTML=`<a class="brand" href="#${prefix()}home"><svg viewBox="0 0 36 36"><path fill="#11a370" d="M1 22l17 8 17-8v6l-17 8-17-8Z"/><path fill="#08764e" d="M1 13l17 8 17-8v6l-17 8-17-8Z"/><path fill="#19b17a" d="M1 9l17-8 17 8-17 9Z"/></svg><span class="brandText">LEARNING WORLD<small>ПУТЬ АНАЛИТИКА</small></span></a><nav></nav><div class="excel"><svg viewBox="0 0 28 28"><rect x="7" y="2" width="20" height="24" rx="2" fill="#148652"/><path fill="#35b979" d="M7 3h19v7H7z"/><path fill="#095e3f" d="M7 18h20v7H7z"/><rect y="6" width="16" height="16" rx="2" fill="#096a41"/><path stroke="white" stroke-width="2" d="M5 10l6 8m0-8l-6 8"/></svg>Excel 2016</div>`
@@ -197,6 +197,7 @@ nav.innerHTML=names.map((n,j)=>'<a class="'+(j===world.navIndex()?'on':'')+'" hr
 if(recall.route()){page=15;journal.prepare();main.innerHTML=recall.show();coach.mount();product.mount();desk.mount();cloudBox();scrollTo(0,0);return}
 if(advanced.route()){page=14;document.title=advanced.title(Number(location.hash.split("/")[1])-1)+" · Практикум";main.innerHTML=advanced.show();coach.mount();journal.mount();product.mount();desk.mount();cloudBox();scrollTo(0,0);return}
 if(mini24.route()){page=17;journal.prepare();document.title='Мини-проверка · Практикум';main.innerHTML=mini24.show();mini24.mount();cloudBox();scrollTo(0,0);return}
+if(portfolio28.route()){page=20;journal.prepare();document.title='Учебное портфолио';main.innerHTML=portfolio28.show();portfolio28.mount();cloudBox();scrollTo(0,0);return}
 if(model27.route()){page=19;journal.prepare();document.title='Выдача по заявкам · Практикум';main.innerHTML=model27.show();model27.mount();cloudBox();scrollTo(0,0);return}
 if(folder26.route()){page=18;journal.prepare();document.title='Разные CSV · Практикум';main.innerHTML=folder26.show();folder26.mount();cloudBox();scrollTo(0,0);return}
 if(lab23UI.route()){page=16;journal.prepare();document.title='Рабочая лаборатория · Практикум';main.innerHTML=lab23UI.show();coach.mount();desk.mount();cloudBox();scrollTo(0,0);return}

@@ -67,7 +67,7 @@ const diploma=(()=>{
   <p><small>Сайт сверяет контрольные числа и значения таблицы, но не пересчитывает запросы и не проверяет, была ли сводная обновлена. Это нужно подтвердить в Excel.</small></p>
   ${i===2||i===3?book.field('gradTable'):''}
   <form onsubmit="diploma.grade(event,${i})">${i<2?'<label>'+prompt+'<input name="number" type="number" min="0" required></label>':i<4?'<label>'+source(0).table[0].join(' · ')+'<textarea id="gradTable" required rows="6" placeholder="Вставь строки с заголовками"></textarea></label>':'<label>Склад с максимальным заказом<input name="place" required></label><label>Заказ этого склада<input name="qty" type="number" required></label><label>Изменение общей потребности, день 2 минус день 1<input name="change" type="number" required></label><label>Записка для самопроверки (текст не оценивается и не сохраняется)<textarea rows="4" required></textarea></label>'}
-  <button class="btn primary">Проверить этап</button></form><div id="gradStatus" role="status">${n===5?'Проект пройден. Сохрани книгу и записку для портфолио.':''}</div></section>`
+  <button class="btn primary">Проверить этап</button></form><div id="gradStatus" role="status">${n===5?'Проект пройден. <a href="#trainer/portfolio">Открыть портфолио →</a>':''}</div></section>`
  }
  function switchTo(i){
   if(i>mentor.read().finalStep)return
@@ -90,6 +90,7 @@ const diploma=(()=>{
   v.finalStep=Math.max(v.finalStep,i+1)
   if(!mentor.write(v)){out.textContent='Не удалось сохранить результат.';return}
   out.innerHTML=i<4?`Этап принят. <button class="btn primary" onclick="diploma.switchTo(${i+1})">Дальше · ${labels[i+1]} →</button>`:`Проект пройден. Контрольные числа верны. Проверь записку по образцу: общая потребность изменилась с ${x.total} до ${y.total} шт. В приоритете склад ${y.leader} — ${y.max} шт. Перед заказом сверим нулевые остатки с полнотой выгрузки. Убедись, что сводная и диаграмма обновились вместе с таблицей.`
+  if(i===4)out.insertAdjacentHTML('beforeend',' <a class="btn" href="#trainer/portfolio">Открыть портфолио →</a>')
   out.scrollIntoView({block:'nearest'})
  }
  return {show,download,switchTo,grade,source}
