@@ -36,11 +36,12 @@ const product=(()=>{
   }
   return {...r,repeat:due(),complete:state.count===46&&advanced.count()===44}
  }
- function today({heading=true}={}){
+ function today({heading=true,short=false}={}){
+  if(short)return mini24.brief(due())
   const r=recommendation(),tags=Array.isArray(r.tags)?r.tags.filter(t=>skillLabels[t]).map(t=>skillLabels[t]).slice(0,3):[]
   const next=esc(r.resume?'Продолжить':'К заданию')
   return '<section class="world-today paper" aria-labelledby="todayTitle"><div class="today-main">'+(heading?'<p class="world-eyebrow">ОДИН СПРИНТ · В СВОЁМ ТЕМПЕ</p><h1 id="todayTitle">Сегодня</h1>':'<h2 id="todayTitle">Сегодня</h2>')+
-   '<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.goal)+'</p>'+
+   mini24.controls(false)+'<div class="today-meta"><span>'+esc(r.complete?'Маршрут завершён':r.resume?'В работе':'Рекомендуемое занятие')+'</span><span>'+esc(r.time)+'</span><span>'+esc(r.skill)+'</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.goal)+'</p>'+
    (tags.length?'<p class="today-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</p>':'')+
    '<div class="today-actions"><a class="btn primary" href="'+attr(r.path)+'"'+(r.optional?' onclick="product.openOptional(event,\''+attr(r.optional)+'\',\''+attr(r.path)+'\')"':'')+'>'+next+' →</a>'+(r.timer?'<button class="btn" type="button" onclick="journal.openPath(\''+attr(r.path)+'\')">С таймером</button>':'')+'</div></div>'+
    (r.repeat&&r.repeat.path!==r.path?'<aside class="today-repeat"><small>НЕОБЯЗАТЕЛЬНО · '+esc(r.repeat.minutes)+'</small><strong>Короткое повторение</strong><p>'+esc(r.repeat.title)+'</p><a href="'+attr(r.repeat.path)+'">Повторить →</a></aside>':'')+'</section>'
@@ -81,7 +82,7 @@ const product=(()=>{
  function progress(){
   const state=campaign.state(),advancedDone=advanced.count(),n=state.count+advancedDone,total=state.list.length+44
   const p=Math.round(n*100/total)
-  return '<div class="world-page-head"><div><p class="world-eyebrow">ПУТЬ АНАЛИТИКА</p><h1>Мой прогресс</h1><p>Подтверждённые результаты, а не оценка квалификации.</p></div></div><section class="paper product-progress"><div><p class="world-eyebrow">ЦЕЛЬ · САМОСТОЯТЕЛЬНО СВЕРЯТЬ ОСТАТКИ</p><h2>'+n+' из '+total+' обязательных заданий</h2><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>'+p+'% учебного маршрута · основной '+state.count+'/46, продвинутый '+advancedDone+'/44. Это завершение программы, а не процент владения навыками.</p><p>Дополнительные проверки, повторения и проекты помогают закрепить знания; они не увеличивают число обязательных заданий.</p></div><a class="btn" href="#home/0">К занятию сегодня →</a></section>'+groupPanel()
+  return '<div class="world-page-head"><div><p class="world-eyebrow">ПУТЬ АНАЛИТИКА</p><h1>Мой прогресс</h1><p>Подтверждённые результаты, а не оценка квалификации.</p></div></div><section class="paper product-progress"><div><p class="world-eyebrow">ЦЕЛЬ · САМОСТОЯТЕЛЬНО СВЕРЯТЬ ОСТАТКИ</p><h2>'+n+' из '+total+' обязательных заданий</h2><progress aria-label="Выполнено заданий маршрута" value="'+n+'" max="'+total+'"></progress><p>'+p+'% учебного маршрута · основной '+state.count+'/46, продвинутый '+advancedDone+'/44. Это завершение программы, а не процент владения навыками.</p><p>Дополнительные проверки, повторения и проекты помогают закрепить знания; они не увеличивают число обязательных заданий.</p></div><a class="btn" href="#home/0">К занятию сегодня →</a></section>'+groupPanel()+mini24.history()
  }
  return {recommendation,today,mount,openOptional,progress,groupPanel,evidence,item,idOfPath}
 })()

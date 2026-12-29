@@ -29,7 +29,7 @@ const mentor=(()=>{
   valid(Array.isArray(advanced)&&advanced.length===44&&advanced.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],1)&&int(r[1])&&int(r[2],1)&&(r[3]===-1||int(r[3],100))&&int(r[4],1e6))&&int(aura,6))
   const recall=v.recall??Array.from({length:44},()=>[0,0,0,0,-1])
   valid(Array.isArray(recall)&&recall.length===44&&recall.every(r=>Array.isArray(r)&&r.length===5&&int(r[0],5)&&int(r[1],1e6)&&int(r[2])&&int(r[3])&&(r[4]===-1||int(r[4],100))))
-  return {lab23:lab23State.normalize(v.lab23),transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
+  return {mini24:mini24State.normalize(v.mini24),lab23:lab23State.normalize(v.lab23),transferPractice:transferProgress.normalize(v.transferPractice),world:world.normalize(v.world),recall,advanced,aura,assess,extension:v.extension??0,finalStep:v.finalStep??0,bosses,badge,drills,goalDays,sky:v.sky??0,unlocked:v.unlocked??0,cards:v.cards,active:v.active===null?null:job(v.active,false),history:v.history.map(x=>job(x,true)),decor:v.decor}
  }
  const read=()=>normalize(safeRead(key(),empty()))
  function write(v){
