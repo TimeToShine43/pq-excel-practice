@@ -33,6 +33,17 @@ try:
    ('#lesson/1',['Назначение','p-102','P-101'],['ПДМ','Цех 07','AB-007']),
    ('#excel/lesson/2',['p-103','P-106','7'],['p-009','P-004','12345678'])]
   state='JSON.stringify([data,mentor.read(),credits(),totals().xp,campaign.state().count])'
+  def clear_of_timer(box):
+   # Measure actual painted positions, not just CSS visibility.
+   layout=box.evaluate("""async el=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const bottom=Math.max(...[...document.querySelectorAll('#clock,.coach-bar')].map(e=>e.getBoundingClientRect().bottom))
+    const input=el.querySelector('input'),r=input.getBoundingClientRect()
+    return [el.getBoundingClientRect().top-bottom,r.bottom<=innerHeight,
+      document.elementFromPoint(r.left+r.width/2,r.top+3)===input,
+      document.activeElement===el.querySelector('.ui35-where')]
+   }""")
+   assert 10<=layout[0]<=14 and all(layout[1:]),(p.url,p.viewport_size,layout)
   for route35,first,second in cases:
    go(route35)
    assert L('.ui35').count()==1
@@ -52,12 +63,14 @@ try:
       ev("window.scrollTo({top:0,behavior:'instant'})")
       fits()
       jump=L('.jump35:visible')
+      assert jump.inner_text().startswith('Где кнопка?')
       rect=jump.bounding_box()
       if w>=680:assert rect['y']+rect['height']<=h,(route35,step,w,rect)
       jump.press('Enter')
       img=box.locator('.ui35-diagram')
       assert img.evaluate('async e=>{await e.decode();return e.naturalWidth>0}')
       assert img.is_visible()
+      if w>=680:clear_of_timer(box)
       fits()
       assert box.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
       box.locator('.ui35-where').click()
@@ -108,6 +121,33 @@ try:
    assert L('.ui35').count()==0 and L('.ribbonMap:visible,.where-command:visible').count()>0
    ev('window.ui35=window.origUi;void 0')
    print('PASS',route35,'6 examples, 24 layout cases, A4, help modes, navigation, fallback')
+  for route35,_,_ in cases:
+   go(route35)
+   p.set_viewport_size(dict(width=680,height=768))
+   L('#clock .run').click()
+   for focused in [False,True]:
+    if focused:L('#switchView').click()
+    for w in [680,1366]:
+     p.set_viewport_size(dict(width=w,height=768))
+     box=L('.ui35:visible').first
+     where=box.locator('.ui35-where')
+     field=box.locator('input')
+     field.fill('черновик')
+     jump=L('.jump35:visible').first
+     jump.click()
+     clear_of_timer(box)
+     jump.press('Enter')
+     assert where.get_attribute('aria-expanded')=='true'
+     clear_of_timer(box)
+     where.click()
+     where.click()
+     clear_of_timer(box)
+     assert field.input_value()=='черновик'
+     assert L('#clock').get_attribute('data-running')=='true'
+     where.click()
+   L('#clock .run').click()
+   L('#switchView').click()
+  print('PASS active clock, both lesson modes, 680 and 1366, shortcut, repeat, direct open and draft')
   go('#progress/0')
   with p.expect_download() as dl:L('button[onclick="portable.download()"]').click()
   saved=json.loads(dl.value.path().read_bytes())

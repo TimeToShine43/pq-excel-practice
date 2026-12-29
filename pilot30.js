@@ -110,6 +110,17 @@ const pilot30=(()=>{
    op!=='Сумма'?'«Количество» считает непустые записи, «Среднее» делит итог на их число. Нужны все штуки вместе.':
    'Верно. Строки группируют операции по ПДМ, а в значениях складываются штуки. Повтори настройку в Excel.'
  }
+ // The lesson clock and focus bar may wrap or overlap when Excel shares the screen.
+ function reveal35(panel){
+  let offset=0
+  for(const bar of document.querySelectorAll('#clock,.coach-bar')){
+   const style=getComputedStyle(bar)
+   if(!['sticky','fixed'].includes(style.position)||!bar.getClientRects().length)continue
+   const top=parseFloat(style.top)
+   if(Number.isFinite(top))offset=Math.max(offset,top+bar.getBoundingClientRect().height)
+  }
+  window.scrollTo({top:window.scrollY+panel.getBoundingClientRect().top-offset-12,behavior:'instant'})
+ }
  // Each host follows the existing lesson controls, including focus and independent mode.
  if(window.customElements && !customElements.get('lw-step35')){
   customElements.define('lw-step35',class extends HTMLElement {
@@ -129,12 +140,15 @@ const pilot30=(()=>{
        const jump=document.createElement('button')
        jump.type='button'
        jump.className='btn jump35'
-       jump.textContent='К схеме · '+this.querySelector('.ui35-title').textContent+' ↓'
+       jump.textContent='Где кнопка? · '+this.querySelector('.ui35-title').textContent+' ↓'
+       const panel=where.closest('.ui35')
+       where.addEventListener('click',()=>{
+        if(where.getAttribute('aria-expanded')==='true')reveal35(panel)
+       })
        jump.onclick=()=>{
-        if(where.getAttribute('aria-expanded')!=='true')where.click()
         where.focus({preventScroll:true})
-        const image=this.querySelector('.ui35-diagram')
-        image.scrollIntoView({block:'center'})
+        if(where.getAttribute('aria-expanded')==='true')reveal35(panel)
+        else where.click()
        }
        this.shortcut=jump
        lesson.querySelector('.aim .flex')?.append(jump)
