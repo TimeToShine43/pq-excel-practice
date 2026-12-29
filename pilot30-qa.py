@@ -156,3 +156,37 @@ with sync_playwright() as pw:
  fits()
  assert not errors,errors
  print('Resume, reload, overdue priority, distinct next actions OK')
+ # Delayed full report, independently aggregated from the actual displayed TSV.
+ ev("""()=>{const m=mentor.read();m.reconcile25=[{tries:1,done:21992},{tries:1,done:22000}];mentor.write(m);location.hash=reconcile25.path}""")
+ L('#full30 > summary').click()
+ before=state()
+ raw=L('#source30').input_value().splitlines()[1:]
+ sums={}
+ ids=set()
+ for line in raw:
+  base,code,use,q,batch=line.split('\t')
+  assert batch not in ids
+  ids.add(batch)
+  pair=sums.setdefault((code,use),{})
+  pair[base]=pair.get(base,0)+int(q)
+ assert len(ids)==12 and len(sums)==6
+ result=['\t'.join(map(str,[*key,r.get('ERP','—'),r.get('Омега','—'),r.get('ERP',0)-r.get('Омега',0)])) for key,r in sums.items()]
+ answer='\n'.join(reversed(result))
+ form=L('#full30 form')
+ def submit30(value,msg,ok=False):
+  L('#answer30').fill(value)
+  form.locator('button').click()
+  assert msg in form.locator('[role]').inner_text(),form.locator('[role]').inner_text()
+  assert form.locator('details').is_visible()==ok
+  assert L('#answer30').input_value()==value
+ submit30(answer.replace('12\t10','6\t10'),'E02 и E06')
+ submit30(answer.replace('—','0'),'нулём')
+ submit30(answer.replace('12\t10\t2','12\t10\t-2'),'знак')
+ for i in [i for i,line in enumerate(result) if '—' in line]:
+  submit30('\n'.join(result[:i]+result[i+1:]),'только в')
+ submit30(answer,'совпадают',True)
+ form.locator('summary').press('Enter')
+ assert '−4' in form.inner_text()
+ fits()
+ assert state()==before and not errors,errors
+ print('New weekly case: 12 batches, 6 pairs, one-sided rows, zeros, sign, equal batches, no credit OK')

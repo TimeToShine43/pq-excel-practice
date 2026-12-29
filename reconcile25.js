@@ -43,9 +43,39 @@ const reconcile25=(()=>{
  }
  const norm=s=>s.trim().toLowerCase().replace(/−/g,'-')
  const number=s=>/^-?\d+(?:[.,]0+)?$/.test(s)?Number(s.replace(',','.')):NaN
- function check(text){
+ // A second full report is optional, separate from the short day-seven check.
+ const batch=[
+  ['Омега','R-17','Резерв',0,'O01'],['ERP','R-18','Сборка',0,'E01'],
+  ['ERP','R-17','Ремонт',6,'E02'],['Омега','R-19','Сборка',9,'O02'],
+  ['ERP','R-20','Резерв',3,'E03'],['Омега','R-17','Ремонт',10,'O03'],
+  ['ERP','R-19','Сборка',4,'E04'],['Омега','R-20','Резерв',3,'O04'],
+  ['ERP','R-17','Резерв',7,'E05'],['ERP','R-17','Ремонт',6,'E06'],
+  ['Омега','R-18','Ремонт',5,'O05'],['Омега','R-19','Сборка',1,'O06']
+ ]
+ function followup(short){
+  if(!short)return '<p>Объясни вслух, почему для K-43 нужно оставить обе партии с одинаковым количеством. Через неделю можно будет проверить этот приём на новых данных.</p>'
+  const tsv=[[...header,'Партия'],...batch].map(r=>r.join('\t')).join('\n')
+  return `<details id="full30"><summary>Новая выгрузка · отдельно в Excel · 20–25 минут</summary>
+   <p>Подготовь сверку на следующую дату. Скопируй исходник в A1 пустого листа. Каждая партия имеет свой номер.</p>
+   <label for="source30">Исходник для Excel</label><textarea id="source30" readonly rows="5" onfocus="this.select()">${tsv}</textarea>
+   <p>Оставь все пары ПДМ и назначения. Если записи нет, поставь тире. Настоящие нули сохрани. Для расчёта разницы считай отсутствие нулём.</p>
+   <form onsubmit="event.preventDefault();reconcile25.review(this)" oninput="this.querySelector('[role]').textContent='';this.querySelector('details').hidden=true">
+   <label for="answer30">Вставь из Excel пять столбцов в порядке ПДМ, Назначение, ERP, Омега, Разница (ERP минус Омега)</label>
+   <textarea required id="answer30" rows="5" spellcheck="false"></textarea>
+   <button class="btn" type="submit">Сверить отчёт</button><p role="status"></p>
+   <details hidden><summary>Сначала объясни расхождение R-17 по ремонту, затем сверь объяснение</summary>
+   <p>Партии E02 и E06 разные. В ERP по 6 штук в каждой, в Омеге — 10. Разница +2. Если удалить одну партию, получится −4. Резерв относится к другой паре. Причину расхождения в учёте по одним остаткам установить нельзя.</p></details>
+   </form><small>Проверяются числа. Объяснение оцениваешь сам. Ответ не сохраняется и не влияет на процент курса.</small></details>`
+ }
+ function review(form){
+  const error=check(form.querySelector('textarea').value,batch)
+  const out=form.querySelector('[role]')
+  out.textContent=error===null?'Вставь пять столбцов с разделителями табуляции.':error||'Все пары и разницы совпадают. Почему изменится знак, если убрать одну партию?'
+  form.querySelector('details').hidden=error!==''
+ }
+ function check(text,sourceRows=stock){
   const result=new Map()
-  for(const [base,code,use,q] of stock){
+  for(const [base,code,use,q] of sourceRows){
    const key=norm(code+'|'+use),i=base==='ERP'?0:1
    if(!result.has(key))result.set(key,[null,null])
    const sums=result.get(key)
@@ -65,7 +95,12 @@ const reconcile25=(()=>{
     const absent=['','—','-','–'].includes(s)
     const label=code+' · '+use+' · '+(i?'Омега':'ERP')+'. '
     if(absent!==(sums[i]===null))return label+'Отсутствие записи и запись с нулём имеют разный смысл.'
-    if(!absent&&number(s)!==sums[i])return label+'Проверь все партии именно этого назначения. Одинаковые количества тоже могут относиться к разным партиям.'
+    if(!absent&&number(s)!==sums[i]){
+     const parts=sourceRows.filter(r=>r[0]===(i?'Омега':'ERP')&&norm(r[1]+'|'+r[2])===key)
+     if(parts.length===2&&parts[0][3]===parts[1][3]&&number(s)===parts[0][3])
+      return label+'Похоже, осталась одна из двух равных партий. '+(parts[0][4]?'Сравни номера '+parts[0][4]+' и '+parts[1][4]+'.':'Совпадение количества ещё не доказывает дубль.')
+     return label+'Проверь все партии именно этого назначения. Одинаковые количества тоже могут относиться к разным партиям.'
+    }
    }
    if(number(delta)!==sums[0]-sums[1])return 'Проверь знак разницы у '+code+' · '+use+'. Из ERP вычитается Омега.'
   }
@@ -80,7 +115,7 @@ const reconcile25=(()=>{
  function show(){
   const rows=mentor.read().reconcile25,stage=phase(rows),short=stage===2
   const head='<section class="paper mini24 recon25"><p class="world-eyebrow">ERP И ОМЕГА · БЕЗ XP</p><h1>'+status(rows)+'</h1>'
-  if(stage===1||stage===3)return head+rows.map((r,i)=>'<p>'+(i?'Повторение':'Сверка')+' · '+mentor.dayText(r.done)+' · '+(r.tries===1?'верно с первой проверки':'верно после исправлений')+'</p>').join('')+back+'</section>'
+  if(stage===1||stage===3)return head+rows.map((r,i)=>'<p>'+(i?'Повторение':'Сверка')+' · '+mentor.dayText(r.done)+' · '+(r.tries===1?'верно с первой проверки':'верно после исправлений')+'</p>').join('')+followup(stage===3)+back+'</section>'
   const data=short?later:stock
   const table='<table><caption>Лист «База» · A1:D'+(data.length+1)+'</caption><thead><tr>'+header.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+data.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
   const task=short?'Без Excel. Какова разница ERP минус Омега по N-8 для ремонта?':
@@ -136,10 +171,11 @@ const reconcile25=(()=>{
     else{
      f.hidden=true
      out.innerHTML='<h2>Верно</h2><p>'+(short?'Ремонт N-8 даёт 7 + 4 − 14 = −3. В столбце C проверяется назначение из H2.':'Все шесть пар совпали. У K-43 обе партии по 2 входят в итог. Столбец B содержит ПДМ, а G2 при копировании сменится на G3. '+status(rows)+' в разделе «Повторение».')+'</p>'+back
+     out.insertAdjacentHTML('afterend',followup(short))
     }
    }
    out.focus()
   }
  }
- return {path,normalize,due,entry,show,mount,check}
+ return {path,normalize,due,entry,show,mount,check,review}
 })()
