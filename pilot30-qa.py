@@ -123,3 +123,36 @@ with sync_playwright() as pw:
   assert L('#body1 .world-level').first.evaluate('el=>el.open')==(i==0)
  assert not errors,errors
  print('Adaptive help OK')
+ # A guest returning to a partially completed lesson in an older save.
+ ev=p.evaluate
+ ev("localStorage.clear()")
+ p.goto((root/'index.html').as_uri()+'#home/0')
+ p.reload()
+ main=L('.world-today .primary')
+ assert main.get_attribute('href')=='#lesson/0'
+ assert 'следующий шаг' in L('.today-reason').inner_text()
+ ev("""()=>{const r=clean([],xlLessons);r[0].steps[0]=true;r[0].started=true;localStorage.setItem('xlCourse1',JSON.stringify(r))}""")
+ for _ in range(2):
+  p.reload()
+  assert main.count()==1 and main.get_attribute('href')=='#excel/lesson/0'
+  assert 'уже начал' in L('.today-reason').inner_text()
+ main.click()
+ p.wait_for_selector('#body1:visible')
+ ev("location.hash='#home/0'")
+ p.wait_for_selector('.today-reason')
+ ev("""()=>{mentor.today=()=>22000;mini24State.save(mini24State.items()[0],'guest',true)
+  mentor.today=()=>22005
+  const m=mentor.read();m.reconcile25=[{tries:1,done:21996}];mentor.write(m);render()}""")
+ assert main.get_attribute('href')=='#excel/lesson/0'
+ L('.mini-switch button').first.click()
+ assert main.get_attribute('href')=='#trainer/mini24/m-composite-02'
+ ev("""()=>{const m=mentor.read();m.reconcile25=[{tries:1,done:21992}];mentor.write(m);render()}""")
+ L('.mini-switch button').first.click()
+ assert main.get_attribute('href')=='#trainer/mini24/reconcile'
+ ev("""()=>{Object.assign(data[0],{started:true,verified:true,transfer:true,quiz:false})
+  const m=mentor.read();m.cards[0]=[1,21990,0];mentor.write(m);render()}""")
+ assert main.get_attribute('href')=='#review/0'
+ assert L('.today-repeat a').get_attribute('href')=='#trainer/mini24/reconcile'
+ fits()
+ assert not errors,errors
+ print('Resume, reload, overdue priority, distinct next actions OK')

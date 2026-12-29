@@ -22,8 +22,9 @@ const mini24=(()=>{
   }).sort((a,b)=>a.priority-b.priority||a.due-b.due)
  }
  function pick(repeat){
-  if(repeat)return {...repeat,reason:repeat.path===reconcile25.path?'Проверь сверку через неделю на новых данных.':repeat.path.startsWith('#recall/')?'Пришло время повторить продвинутое задание.':'Пришло время повторения по основному курсу.'}
+  // Compare scheduled work across both queues. A tie keeps the course review.
   const choice=candidates().find(c=>c.priority<5)
+  if(repeat&&(!choice||choice.priority!==0||choice.due>=repeat.due))return {...repeat,reason:repeat.path===reconcile25.path?'Проверь сверку через неделю на новых данных.':repeat.path.startsWith('#recall/')?'Пришло время повторить продвинутое задание.':'Пришло время повторения по основному курсу.'}
   if(!choice)return null
   const {item,reason}=choice
   return {title:item.title,minutes:item.minutes+' мин',path:base+item.id,reason}
