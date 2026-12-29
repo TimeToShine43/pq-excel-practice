@@ -148,6 +148,6 @@ const campaign=(()=>{
   }
  }
 
- function trailLabel(path=location.hash){const i=position(path);return i<0?'Маршрут':'Урок '+number(i)+' из 46'}
+ function trailLabel(path=location.hash){const i=position(path);return i<0?'Маршрут':'Урок '+number(i)+' из 90'}
  return {bonus,restrict,state,position,home,banner,inbox,launch,nextLink,sky,closet,wear,changed,trailLabel}
 })()

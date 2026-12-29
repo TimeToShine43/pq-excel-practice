@@ -29,3 +29,10 @@
 .recon25 summary{cursor:pointer;padding:12px 0;color:var(--world-accent)}
 .recon25 label[for]{border:0;padding:0}
 .recon25 form[hidden]{display:none}
+.folder26 pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:12px;background:var(--world-soft);color:inherit;font-size:14px}
+.folder26 details{border-bottom:1px solid var(--world-line)}
+.folder26 fieldset[hidden]{display:none}
+.folder26 input[type=checkbox]{width:20px;height:20px;flex:none}
+@media print{body:has(.folder26) :is(header,.gamebar,.folder26 button,.folder26 a,.folder26 textarea,.folder26 .bookImport,.folder26 fieldset){display:none!important}.folder26{max-width:none;box-shadow:none}}
+.folder26-entry{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:14px 0 22px}
+.folder26-entry :is(h2,p){margin:4px 0}
