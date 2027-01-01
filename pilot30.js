@@ -15,7 +15,7 @@ const pilot30=(()=>{
  function where(j){
   return `<details class="pilot30" data-step="${j}"><summary>Не вижу кнопку</summary>
    <label>Что сейчас видно?<select onchange="pilot30.show(this)"><option value="">Выбери окно</option>${['Лист с буквами A, B, C','Редактор с запросами слева','Импорт данных','Просят выбрать ключи'].slice(0,paths[j].length).map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select></label>
-   <p role="status"></p>${j>=2?'<details><summary>Осталось шесть строк</summary><p>Проверь, подключена ли вторая база. Если слева оба запроса, открой База_Б и проверь шаг добавления. На листе сбрось фильтр по базе.</p></details>':''}</details>
+   <p role="status"></p><p class="pilot30-fallback">${guide.escape(desk.helpHint(j))}</p>${j>=2?'<details><summary>Осталось шесть строк</summary><p>Проверь, подключена ли вторая база. Если слева оба запроса, открой База_Б и проверь шаг добавления. На листе сбрось фильтр по базе.</p></details>':''}</details>
    <div class="print30">${paths[j][j?1:0]} <b>Проверка.</b> ${signs[j]}</div>`
  }
  function show(el){

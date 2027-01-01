@@ -91,7 +91,7 @@ E2   =МАКС(0;C2-D2)`
    }
    btn.disabled=true;out.textContent='Проверяю…';preview.textContent=''
    try{
-    worker=new Worker('query-worker.js?v=27')
+    worker=new Worker('query-worker.js?v=58')
     timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
     worker.onerror=()=>close('Не удалось запустить SQLite. Обнови страницу.')
     worker.onmessage=({data:r})=>close(r.issue,r.result)

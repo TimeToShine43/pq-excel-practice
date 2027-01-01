@@ -4,17 +4,17 @@ function soloLink(i=id){
  return `<a class="btn solo" href="#${prefix()}solo/${i}">${t}</a>`
 }
 function audit(s,a){
- const lines=s.replace(/^\ufeff/,'').split(/\r\n|\n|\r/).filter(r=>r.trim())
- if(!lines.length)return 'Вставь таблицу с заголовками.'
- const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':','
- const [header,...raw]=lines.map(r=>r.split(sep).map(v=>v.replace(/^"(.*)"$/,'$1').replaceAll('""','"')))
+ let parsed
+ try{parsed=guide.parseTable(s)}catch(e){return e.message}
+ if(!parsed.length)return 'Вставь таблицу с заголовками.'
+ const [header,...raw]=parsed
  const [head,...target]=a.table,idx=head.map(h=>header.indexOf(h)),missing=head.filter((_,k)=>idx[k]<0)
  if(missing.length)return 'Проверь названия полей. Не хватает «'+missing.join('», «')+'».'
  if(header.length!==head.length||raw.some(row=>row.length!==head.length))return 'В диапазоне должно быть ровно '+head.length+' столбцов. Убери вспомогательные поля.'
  if(!raw.length)return 'Скопированы только заголовки. Добавь строки результата.'
  const rows=raw.map(row=>idx.map((k,j)=>{
  let v=row[k]
- return typeof target[0][j]==='number'&&v.trim()?Number(v.replace(/[ \u00a0\u202f]/g,'').replace(',','.')):v
+ return typeof target[0][j]==='number'&&v.trim()?guide.num(v):v
  }))
  const same=(r,v)=>r.every((x,j)=>v[j]===x)
  const bad=[],err=(message,why)=>bad.push(message+'\n'+why)

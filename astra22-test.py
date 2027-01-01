@@ -19,14 +19,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.set_viewport_size(dict(width=w,height=900))
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),w
     books=page.locator('a[download]').evaluate_all('a=>a.map(x=>x.getAttribute("href"))')
-    assert len(set(books))==6
+    assert len(set(books))==12
     for book in books:
         assert load_workbook(book).worksheets[0].tables
     pdf=fitz.open(stream=page.pdf(prefer_css_page_size=True),filetype='pdf')
-    assert len(pdf)==3,len(pdf)
+    assert len(pdf)==6,len(pdf)
     for i,p in enumerate(pdf,1):
         assert f'Case_0{i}.xlsx' in p.get_text() and f'Practice_PQ_{i}.xlsx' in p.get_text(),p.get_text()[:100]
-    print('3 print pages, 3 widths, 6 books')
+    print('6 print pages, 3 widths, 12 books')
     for f in ['skill-catalog','lessons','results','excel','pivot-cases','sql-data','advanced-data']:
         page.add_script_tag(content=read(f+'.js'))
     items=page.evaluate('window.skillCatalog.items')

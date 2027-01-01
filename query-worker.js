@@ -1,4 +1,4 @@
-importScripts('sql-wasm.js','sql-data.js?v=2')
+importScripts('sql-wasm.js','sql-data.js?v=3')
 self.onmessage=async({data:{i,query,reference,practice=false,model27=false}})=>{
  try{
  if(model27)importScripts('model27-data.js?v=1')

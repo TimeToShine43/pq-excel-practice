@@ -25,7 +25,7 @@ const desk=(()=>{
  ['Выдели ненужный заголовок и нажми Delete. Проверь, что исчез только этот столбец.','Выдели один столбец «База». В редакторе проверь вкладку преобразований и группу команд для столбцов.','Сначала добавь вычисляемый столбец в редакторе. Обновление выполняется в Excel на вкладке «Данные».']
  ]
  function dialog(title,html){
-  const d=document.createElement('dialog');d.className='questDialog deskDialog'
+  const d=document.createElement('dialog');d.className='questDialog deskDialog';d.setAttribute('aria-label',title)
   d.innerHTML='<div class="flex"><h2>'+title+'</h2><button class="dismiss" aria-label="Закрыть">×</button></div>'+html
   d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove()
   document.body.append(d);d.showModal();return d
@@ -40,9 +40,13 @@ const desk=(()=>{
   const k=id+(excel?6:0)
   dialog('До и после · шаг '+(j+1),'<h3>'+(j?'Предыдущий шаг':'Исходные данные')+'</h3>'+ (j?guide.table(guide.intermediate(k,j-1)):samples[k].map(([t,r])=>'<b>'+t+'</b>'+guide.table(r.slice(0,4))).join(''))+'<h3>После шага</h3>'+guide.table(guide.intermediate(k,j))+'<p>'+guide.escape(lessons[id][j+3][2])+'</p><small>Показаны фрагменты таблиц.</small>')
  }
+ function helpHint(j){
+  return excel?(id===5&&!j?'На вкладке «Данные» ищи группу «Работа с данными». До удаления дублей проверь выделение A1:B15.':id===0&&!j?'Щёлкни внутри исходной таблицы. Если нет стрелок, включи фильтр сочетанием Ctrl+Shift+L.':'Введи адрес нужной ячейки в поле имени, нажми Enter. Для поиска функции нажми Shift+F3. В русской версии проверь название и разделители аргументов.'):cheats[id][j]
+ }
  function support(j){
-  const hint=excel?(id===5&&!j?'На вкладке «Данные» ищи группу «Работа с данными». До удаления дублей проверь выделение A1:B15.':id===0&&!j?'Щёлкни внутри исходной таблицы. Если нет стрелок, включи фильтр сочетанием Ctrl+Shift+L.':'Введи адрес нужной ячейки в поле имени, нажми Enter. Для поиска функции нажми Shift+F3. В русской версии проверь название и разделители аргументов.'):cheats[id][j]
-  return `<div class="deskTools"><button onclick="desk.compareStep(${j})">До и после</button><button onclick="desk.dictionary()">Справочник</button></div><details class="deskHelp"><summary>Не нахожу ${excel?'команду или ячейку':'кнопку'}</summary><p>${hint}</p></details>`
+  // PQ1 combines this advice with its interactive window-specific help.
+  const hint=!excel&&id===0?'':`<details class="deskHelp"><summary>Не вижу ${excel?'команду или ячейку':'кнопку'}</summary><p>${helpHint(j)}</p></details>`
+  return `<div class="deskTools"><button onclick="desk.compareStep(${j})">До и после</button><button onclick="desk.dictionary()">Справочник</button></div>${hint}`
  }
  function mount(){
   const clock=document.querySelector('#clock')
@@ -53,5 +57,5 @@ const desk=(()=>{
    p.innerHTML=p.innerHTML.replace(/\bnull\b|ПДМ|Группировка|Добавить запросы|Объединить запросы/g,t=>'<button class="term" onclick="desk.dictionary(this.textContent)">'+t+'</button>')
   })
  }
- return {dictionary,dialog,support,compareStep,mount}
+ return {dictionary,dialog,support,helpHint,compareStep,mount}
 })()

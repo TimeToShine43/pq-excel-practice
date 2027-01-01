@@ -82,7 +82,7 @@ const lab=(()=>{
   output.innerHTML='';box.className=''
   if(!/^(select|with)\b/i.test(query)||query.includes(';')){box.textContent='Используй один запрос SELECT или WITH.';return}
   button.disabled=true;box.textContent='Проверяю…'
-  const worker=new Worker('query-worker.js?v=57')
+  const worker=new Worker('query-worker.js?v=58')
   const timer=setTimeout(()=>stop('Превышено время ожидания. Проверь соединение и условия запроса.'),10000)
   function stop(message){worker.terminate();clearTimeout(timer);button.disabled=false;if(message)box.textContent=message}
   worker.onerror=()=>stop('Не удалось запустить SQLite. Обнови страницу.')
@@ -107,7 +107,7 @@ const lab=(()=>{
   const query=area.value.trim().replace(/;$/,'')
   if(!/^(select|with)\b/i.test(query)||query.includes(';')){box.textContent='Используй один запрос SELECT или WITH.';return}
   const owner=transferProgress.owner();button.disabled=true;box.textContent='Проверяю новую и контрольную выгрузки…';output.innerHTML=''
-  const worker=new Worker('query-worker.js?v=57'),timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
+  const worker=new Worker('query-worker.js?v=58'),timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
   function close(msg){worker.terminate();clearTimeout(timer);button.disabled=false;if(msg&&box.isConnected)box.textContent=msg}
   worker.onerror=()=>close('Не удалось запустить SQLite. Обнови страницу.')
   worker.onmessage=({data:{issue,result}})=>{

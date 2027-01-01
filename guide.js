@@ -3,9 +3,9 @@ const guide=(()=>{
  ['Excel|База_А|A2|Данные|Из таблицы (или Из таблицы/диапазона)','Редактор Power Query|Главная|стрелка Закрыть и загрузить|Закрыть и загрузить в…|Только создать подключение|Excel: База_Б, A2, Данные, Из таблицы','Редактор Power Query|База_Б|Главная|Добавить запросы (не Объединить)','Редактор Power Query|Количество: значок типа → Целое число|Главная|Закрыть и загрузить'],
  ['Excel|Остатки|A2|Данные|Из таблицы (или Из таблицы/диапазона)|Редактор: двойной щелчок заголовка','Редактор Power Query|ПДМ + Назначение, Ctrl|Преобразование|Формат|Обрезать','Редактор Power Query|только ПДМ|Преобразование|Формат|ВЕРХНИЙ РЕГИСТР'],
  ['Excel|Остатки|A2|Данные|Из таблицы (или Из таблицы/диапазона)|Редактор: Операция ▾, По возрастанию','Редактор Power Query|выдели все 4 поля|Главная|Удалить строки|Удалить дубликаты','ПДМ ▾|P-101|Применённые шаги: × у фильтра|Главная|Закрыть и загрузить'],
- ['Значок типа|Целое число','Главная|Группировать по|Дополнительно','Операция|Сумма|Количество'],
+ ['Excel|Остатки|A2|Данные|Из таблицы|Редактор: значок типа','Главная|Группировать по|Дополнительно','Операция|Сумма|Количество'],
  ['Данные|Из таблицы','Главная|Объединить запросы|Полное внешнее','Добавление столбца|Настраиваемый столбец','Преобразование|Заменить значения'],
- ['ПДМ|Удалить столбцы','Преобразование|Сводный столбец|Сумма','Добавление столбца|Настраиваемый столбец'],
+ ['Excel|Остатки|A2|Данные|Из таблицы|Редактор: ПДМ → Удалить столбцы','Преобразование|Сводный столбец|Сумма','Добавление столбца|Настраиваемый столбец'],
  ['Excel|База|A1|Данные|Фильтр|ПДМ ▾|P-101','Итог|C2|СУММЕСЛИМН|fx (рядом со строкой формул)','Итог|D2|СЧЁТЕСЛИМН|fx'],
  ['Итог|B2|ПОИСКПОЗ','Итог|B2|ИНДЕКС','Итог|B2|ЕСЛИОШИБКА'],
  ['Итог|B2|ПОДСТАВИТЬ','Итог|B2|ПРОПИСН','Итог|C2|ЗНАЧЕН'],
@@ -37,7 +37,7 @@ const guide=(()=>{
    case 1:return [r[0],...source.slice(1).map(a=>a.map(v=>j&&typeof v==='string'?v.trim():v))]
    case 2:return j?[r[0],r[1],r[2],r[3]]:[r[0],r[1],r[2],r[2],r[3]]
    case 3:return j?[['Ключ 1','Ключ 2','Операция'],['ПДМ','Назначение','Сумма']]:[source[0],source[1],['P-101','Резерв',3],['P-101','Сборка',8]]
-   case 4:return j===0?[['Источник','Поле','Строк'],['База_А','А',5],['База_Б','Б',6]]:j===1?[['ПДМ','А','База_Б.ПДМ','База_Б.Б'],['P-101',20,'P-101',18],['P-104',9,'null','null'],['null','null','P-105',6]]:[r[0].slice(0,4),['P-104','Ремонт',9,'null'],['P-105','Сборка','null',6]]
+   case 4:return j===0?[['Источник','Поле','Строк'],['База_А','А',5],['База_Б','Б',6]]:j===1?[['ПДМ','Назначение','А','База_Б.ПДМ','База_Б.Назначение','База_Б.Б'],['P-101','Сборка',20,'P-101','Сборка',18],['P-101','Резерв',3,'P-101','Резерв',4],['P-104','Ремонт',9,'null','null','null'],['null','null','null','P-105','Сборка',6]]:[r[0].slice(0,4),['P-104','Ремонт',9,'null'],['P-105','Сборка','null',6]]
    case 5:return j?part(3):source.map(a=>a.slice(1))
    case 6:return j?part(3):[source[0],source[1],['P-101','Сборка',8],['P-101','Резерв',3]]
    case 7:return j?[r[0],r[1],r[2],['P-109','#Н/Д']]:[['ПДМ','Позиция'],['P-104',4]]
@@ -53,12 +53,66 @@ const guide=(()=>{
   <div class="ribbon">${path.map(t=>'<span>'+t+'</span>').join('<i>›</i>')}</div>
   <p>${simple[k][j]}</p><b>После этого шага · фрагмент</b>${table(intermediate(k,j))}<details><summary>Исходник и образец результата</summary>${samples[k].map(([n,r])=>'<b>'+n+' · первые строки</b>'+table(r)).join('')}<b>После всех шагов</b>${table(results[id].slice(0,4))}</details></details>`
  }
- const num=s=>{const n=String(s).trim().replace(/[ \u00a0\u202f]/g,'').replace(',','.').replace('−','-');return /^-?\d+(\.\d+)?$/.test(n)?Number(n):NaN}
+ // All course result tables accept the same Excel copy/CSV syntax. Keep text
+ // keys literal (including leading zeroes, case and internal whitespace).
+ function parseTable(text){
+  if(typeof text!=='string'||text.length>2e6)throw Error('Скопируй только таблицу результата (до 2 МБ текста).')
+  text=text.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n')
+  if(text.includes('\0'))throw Error('Не удалось прочитать текст таблицы. Сохрани активный лист в CSV или скопируй ячейки из Excel.')
+  // Excel optionally writes a delimiter declaration before the headers.
+  text=text.replace(/^(?:[ \t]*\n)*/,'')
+  const declaration=/^sep=([;,\t])\n/i.exec(text)
+  let sep=declaration?.[1]
+  if(declaration)text=text.slice(declaration[0].length)
+  if(!sep){
+   const counts={'\t':0,';':0,',':0};let inQuote=false
+   for(let i=0;i<text.length;i++){
+    const c=text[i]
+    if(c==='"'){if(inQuote&&text[i+1]==='"'){i++;continue}inQuote=!inQuote}
+    else if(!inQuote){if(c==='\n')break;if(c in counts)counts[c]++}
+   }
+   sep=counts['\t']?'\t':counts[';']?';':','
+  }
+  const rows=[];let row=[],cell='',quoted=false,afterQuote=false
+  const push=()=>{row.push(cell);cell='';afterQuote=false}
+  const end=()=>{push();if(row.some(v=>v.trim()))rows.push(row);row=[]}
+  for(let i=0;i<text.length;i++){
+   const c=text[i]
+   if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=false;afterQuote=true}else cell+=c;continue}
+   if(c===sep){push();continue}
+   if(c==='\n'){end();continue}
+   if(c==='"'&&!cell&&!afterQuote){quoted=true;continue}
+   if(afterQuote)throw Error('Проверь кавычки и разделители в таблице.')
+   // Excel sometimes emits literal quotes in TSV; quoted CSV fields must
+   // use escaped double quotes inside the surrounding quote pair.
+   cell+=c
+  }
+  if(quoted)throw Error('Проверь незакрытые кавычки в таблице.')
+  if(cell||row.length||afterQuote)end()
+  return rows
+ }
+ function decodeTextFile(buffer){
+  const bytes=new Uint8Array(buffer)
+  if(bytes.length>4e6)throw Error('Сохрани только таблицу результата (до 4 МБ файла).')
+  if(bytes[0]===0xff&&bytes[1]===0xfe)return new TextDecoder('utf-16le',{fatal:true}).decode(bytes)
+  if(bytes[0]===0xfe&&bytes[1]===0xff)return new TextDecoder('utf-16be',{fatal:true}).decode(bytes)
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+  catch{return new TextDecoder('windows-1251').decode(bytes)}
+ }
+ const num=s=>{
+  const n=String(s??'').trim().replace('−','-').replace(',','.')
+  // Decimal values with optional sign and correctly grouped thousands.
+  // Empty fields, hexadecimal, exponent syntax and broken grouping do not
+  // become stock quantities by accidental Number() coercion.
+  if(!/^[+-]?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:\.\d+)?$/.test(n))return NaN
+  const value=Number(n.replace(/[ \u00a0\u202f]/g,''))
+  return Number.isFinite(value)?value:NaN
+ }
  function auditTable(text,expected,keys,measure){
-  const lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(v=>v.trim())
-  if(!lines.length)return {problem:'Вставь результат с заголовками.'}
-  const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':','
-  const [head,...rows]=lines.map(l=>l.split(sep).map(v=>v.replace(/^"(.*)"$/,'$1')))
+  let parsed
+  try{parsed=parseTable(text)}catch(e){return {problem:e.message}}
+  if(!parsed.length)return {problem:'Вставь результат с заголовками.'}
+  const [head,...rows]=parsed
   const [hdr,...target]=expected,idx=hdr.map(t=>head.indexOf(t))
   if(head.length!==hdr.length||idx.includes(-1))return {problem:'Сверь заголовки. Нужны '+hdr.join(' · ')}
   const numeric=hdr.map((_,j)=>typeof target[0][j]==='number')
@@ -105,5 +159,5 @@ const guide=(()=>{
    f.append(d)
   }
  }
- return {route:(i,j)=>routes[i][j].split("|").join(" → "),explain:(i,j)=>simple[i]?.[j],intermediate,step,auditTable,feedback,escape,table}
+ return {parseTable,decodeTextFile,num,route:(i,j)=>routes[i][j].split("|").join(" → "),explain:(i,j)=>simple[i]?.[j],intermediate,step,auditTable,feedback,escape,table}
 })()

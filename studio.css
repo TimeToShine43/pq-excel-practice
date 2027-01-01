@@ -28,7 +28,7 @@
 @media screen{
 .guided[data-help="1"] .briefStep{display:block}
 .guided:is([data-help="1"],[data-help="2"]) .stepBody>:is(p,.ribbonMap,.formula,.guide,.deskHelp){display:none}
-.guided[data-help="2"] .stepBody .deskTools{display:none}
+.guided[data-help="2"] .stepBody :is(.deskTools,.pilot30[data-step]){display:none}
 .focused .studioTip{display:none}
 }
 .studio details{margin:14px 0}
@@ -70,3 +70,8 @@
 .aidTier{margin:10px 0}
 #feedback .guideTable table{font-size:13px}
 #feedback .guideTable{max-width:100%;overflow-x:auto}
+
+.offlinePack{margin-top:16px;padding-top:14px;border-top:1px solid var(--world-line,var(--l));min-width:0}
+.offlinePack h3{margin:0 0 8px;font-size:16px}
+.offlinePack [role=status]{min-height:1.5em;margin:8px 0 0;color:var(--world-muted,var(--m))}
+.offlinePack .actions{flex-wrap:wrap}

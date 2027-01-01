@@ -37,7 +37,7 @@ function filePanel(solo=false){
  return `<aside class="resources"><div class="paper book"><div class="fileTitle">${icon(5)}<strong>${solo?'Новая книга':'Книга урока'}</strong></div><p>${name}</p><a class="btn primary" href="${name}" download>${icon(12)}Скачать XLSX</a>
  <div class="send"><strong>Что сдавать</strong><p>${excel?'Лист «Итог» · <b>'+area+'</b>':'Результат запроса на листе Excel'}<br> Включи заголовки столбцов.</p>
  <small>Строк данных — ${table.length-1} · Столбцов — ${table[0].length}</small></div>
- ${!excel&&id<3?'<a class="btn" data-coach-resource href="pq-2016.html#q'+(id+1)+'" target="_blank" rel="noopener">Памятка A4 · спринт '+(id+1)+'</a>':''}
+ ${!excel&&id<6?'<a class="btn" data-coach-resource href="pq-2016.html#q'+(id+1)+'" target="_blank" rel="noopener">Памятка A4 · спринт '+(id+1)+'</a>':''}
  ${page===1?'<a class="back" href="'+linkTo(4)+'">Вернуться к шагам</a>':btn('Печать / PDF','window.print()','outline')}</div>
  ${page===4?`<details class="paper why"><summary>Зачем этот навык?</summary><p>${a.why}</p></details>`:''}</aside>`
 }
@@ -87,8 +87,9 @@ function answerKey(){return [user||'guest',excel,page,id].join(':')}
 function draftChanged(){
  const v=document.getElementById('input').value
  if(v)scratchAnswers.set(answerKey(),v);else scratchAnswers.delete(answerKey())
- const rows=v.trim().split(/\r?\n/).filter(Boolean)
- document.getElementById('summaryRows').textContent=rows.length?'Строк без заголовка — '+(rows.length-1):'Можно вставить данные через Ctrl + V'
+ let rows=[]
+ try{rows=guide.parseTable(v)}catch{}
+ document.getElementById('summaryRows').textContent=rows.length?'Строк без заголовка — '+(rows.length-1):v.trim()?'Проверь формат заголовков и разделителей':'Можно вставить данные через Ctrl + V'
  const f=document.getElementById('feedback');f.innerHTML='';f.className=''
 }
 function submitSheet(){
@@ -156,16 +157,26 @@ function start(i){data[i].started=true;save()}
 function finishButton(){return campaign.nextLink('Дальше')}
 function finish(verified){const score=goal.before();let x=data[id];x.done=true;x.verified=verified||x.verified;save();goal.record(score);if(!verified)render()}
 async function upload(el){let file=el.files[0];if(!file)return
-let origin=location.hash;let a=await file.arrayBuffer(),s=new TextDecoder().decode(a)
-if(file.name.toLowerCase().endsWith('.xlsx')||s.startsWith('PK\x03\x04')){el.value='';const f=document.getElementById('feedback');f.className='warn';f.textContent='Открой XLSX и скопируй диапазон из Excel или сохрани активный лист в CSV.';return}if(s.includes('�'))s=new TextDecoder('windows-1251').decode(a)
-if(origin!==location.hash||!el.isConnected)return;document.querySelector('#input').value=s;el.value='';validateSheet()}
+const origin=location.hash
+try{
+ if(file.size>4e6)throw Error('Сохрани только таблицу результата (до 4 МБ файла).')
+ const a=await file.arrayBuffer()
+ if(origin!==location.hash||!el.isConnected)return
+ const magic=new Uint8Array(a,0,Math.min(4,a.byteLength))
+ if(file.name.toLowerCase().endsWith('.xlsx')||magic[0]===80&&magic[1]===75&&magic[2]===3&&magic[3]===4)throw Error('Открой XLSX и скопируй диапазон из Excel или сохрани активный лист в CSV.')
+ const s=guide.decodeTextFile(a)
+ if(origin!==location.hash||!el.isConnected)return
+ document.querySelector('#input').value=s;el.value='';validateSheet()
+}catch(e){if(origin!==location.hash||!el.isConnected)return;el.value='';const f=document.getElementById('feedback');f.className='warn';f.textContent=e.message||'Не удалось прочитать файл.'}
+}
 function compare(s,i){
-let [head,...target]=results[i],lines=s.replace(/^\ufeff/,'').split(/\r\n|\n|\r/).filter(l=>l.trim()),sep=lines[0]?.includes('\t')?'\t':lines[0]?.includes(';')?';':','
-let [h,...rows]=lines.map(l=>l.split(sep).map(v=>v.replace(/^"(.*)"$/,'$1')))
+let [head,...target]=results[i],parsed
+try{parsed=guide.parseTable(s)}catch(e){return [e.message]}
+let [h,...rows]=parsed
 if(!h)return ['Вставь таблицу вместе с заголовками.']
 let missing=head.filter(v=>!h.includes(v))
 if(missing.length||h.length!==head.length)return ['Проверь заголовки. '+(missing.length?'Не найдены поля «'+missing.join('», «')+'». Проверь пробелы и кириллицу.':'Удали лишние столбцы.')]
-let errors=[],actual=rows.map(r=>head.map((v,k)=>{let a=r[h.indexOf(v)]??'';return typeof target[0][k]==='number'&&a.trim()?Number(a.replace(/[ \u00a0\u202f]/g,'').replace('−','-').replace(',','.')):a}))
+let errors=[],actual=rows.map(r=>head.map((v,k)=>{let a=r[h.indexOf(v)]??'';return typeof target[0][k]==='number'&&a.trim()?guide.num(a):a}))
 if(rows.some(r=>r.length!==head.length))errors.push('В одной из строк неверное число ячеек.')
 const match=(a,b)=>a.every((v,k)=>v===b[k])
 let lost=target.filter(r=>{let j=actual.findIndex(a=>match(r,a));if(j<0)return true;actual.splice(j,1)})
