@@ -1,7 +1,7 @@
 /* Offline pack: explicitly prepared public static files only. Bump VERSION and
    update FILES with each release that changes the public application. */
 'use strict';
-const VERSION='3.8.6';
+const VERSION='3.8.7';
 const scope=new URL(self.registration.scope);
 const PREFIX='lw-offline:'+scope.href+':';
 const CACHE=PREFIX+VERSION;
@@ -101,6 +101,8 @@ const FILES=Object.freeze([
   "pilot30.css?v=1",
   "ui35/panel.css?v=1",
   "design35b.css?v=1",
+  "design35b-practice.css",
+  "design35b-route.css",
   "learn35/data.js?v=1",
   "learn35/check.js?v=1",
   "ui35/panel.js?v=1",
@@ -115,7 +117,7 @@ const FILES=Object.freeze([
   "english37/ui.js?v=4",
   "mentor-pilot/ui.js?v=5",
   "polish37e2.css?v=1",
-  "offline-ui.js?v=3.8.6",
+  "offline-ui.js?v=3.8.7",
   "workbook-worker.js",
   "workbook-worker.js?v=25",
   "factory.js",
