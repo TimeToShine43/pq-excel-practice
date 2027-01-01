@@ -91,7 +91,8 @@ const book=(()=>{
      area.value=parsed.text;area.dispatchEvent(new Event('input',{bubbles:true}))
      const wanted=expected(target)
      const full=wanted.length&&wanted.every(h=>{const c=parsed.columns[parsed.headers.indexOf(h)];return c?.count===parsed.rows&&c.refs===parsed.rows})
-     const methods=wanted.map((h,j)=>{const fn=recommended[id]?.[j],col=parsed.columns[parsed.headers.indexOf(h)];return fn&&col?.example&&!col.example.toUpperCase().includes(fn+'(')?h:null}).filter(Boolean)
+     const expectedMethods=page===9&&id===3?['COUNTIFS','IF']:recommended[id]
+     const methods=wanted.map((h,j)=>{const fn=expectedMethods?.[j],col=parsed.columns[parsed.headers.indexOf(h)];return fn&&col?.example&&!col.example.toUpperCase().includes(fn+'(')?h:null}).filter(Boolean)
      const method=!!(full||target==='input'&&!excel&&[1,9].includes(page)&&mashup>0)
      reports.set(area,{text:parsed.text,method,mashup,pivots})
      const list=parsed.headers.map((h,j)=>[h||'Без заголовка',parsed.columns[j].count+' из '+parsed.rows,parsed.columns[j].example.slice(0,200)]).filter(r=>r[1]!=='0 из '+parsed.rows||wanted.includes(r[0]))
