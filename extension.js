@@ -19,7 +19,7 @@ const extension=(()=>{
   d.querySelector('pre').textContent=a[2]
   const out=d.querySelector('[role=status]'),f=d.querySelector('form')
   let worker,timer
-  function stop(){clearTimeout(timer);worker?.terminate();f.querySelector('button').disabled=false}
+  function stop(){clearTimeout(timer);worker?.terminate();worker=null;f.querySelector('button').disabled=false}
   d.addEventListener('close',stop)
   function finish(ok,text){
    stop();out.className=ok?'check':'warn';out.textContent=text
@@ -36,10 +36,15 @@ const extension=(()=>{
    }
    const q=f.querySelector('textarea').value.trim().replace(/;$/,'')
    if(!/^(select|with)\b/i.test(q)||q.includes(';'))return finish(false,'Введи один запрос SELECT или WITH.')
-   worker=new Worker('query-worker.js?v=58');f.querySelector('button').disabled=true
+   const owner=transferProgress.owner()
+   try{worker=new Worker('query-worker.js?v=59')}catch{return finish(false,'Не удалось запустить SQLite. Обнови страницу.')}
+   const current=worker;f.querySelector('button').disabled=true
    timer=setTimeout(()=>finish(false,'Проверка заняла больше 10 секунд.'),10000)
    worker.onerror=()=>finish(false,'Проверка не запустилась.')
-   worker.onmessage=({data})=>{finish(!data.issue,data.issue||'Итоги верны на двух наборах данных.');if(data.result)out.insertAdjacentHTML('beforeend',guide.table([data.result.columns,...data.result.values]))}
+   worker.onmessage=({data})=>{
+    if(current!==worker||!d.open)return
+    if(owner!==transferProgress.owner()||f.querySelector('textarea').value.trim().replace(/;$/,'')!==q)return finish(false,'Запрос изменился. Проверь новую версию.')
+    finish(!data.issue,data.issue||'Итоги верны на двух наборах данных.');if(data.result)out.insertAdjacentHTML('beforeend',guide.table([data.result.columns,...data.result.values]))}
    worker.postMessage({i:-1,reference:a[3],query:q})
   }
  }

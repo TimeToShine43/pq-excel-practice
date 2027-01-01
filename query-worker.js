@@ -1,8 +1,8 @@
 importScripts('sql-wasm.js','sql-data.js?v=3')
 self.onmessage=async({data:{i,query,reference,practice=false,model27=false}})=>{
  try{
- if(model27)importScripts('model27-data.js?v=1')
- const SQL=await initSqlJs({locateFile:()=> 'sql-wasm.wasm'})
+ let SQL;try{if(model27&&typeof model27Data==='undefined')importScripts('model27-data.js?v=1')
+ SQL=await initSqlJs({locateFile:()=> 'sql-wasm.wasm'})}catch{postMessage({unavailable:true,issue:'Не удалось запустить SQLite. Обнови офлайн-копию при подключении к сети.'});return}
  const sample=[['P-101','Сборка',0,'А'],['P-102','Ремонт',6,'Б'],['P-101','Ремонт',5,'Б'],['P-108','Резерв',9,'А'],['P-108','Резерв',9,'А'],['P-108','Резерв',18,'Б'],['P-110','Сборка',2,'Б']]
  function run(rows,q){
   const db=new SQL.Database()
@@ -47,5 +47,5 @@ self.onmessage=async({data:{i,query,reference,practice=false,model27=false}})=>{
   if(issue){postMessage({result,issue:(rows===datasets[1]?'На другой выгрузке есть ошибка. ':'')+issue});return}
  }
  postMessage({result})
- }catch(e){postMessage({issue:'Проверь запрос. '+e.message.slice(0,200)})}
+ }catch(e){postMessage({issue:'Проверь запрос. '+String(e?.message||e||'Ошибка SQLite').slice(0,200)})}
 }

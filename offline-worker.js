@@ -1,14 +1,14 @@
 /* Offline pack: explicitly prepared public static files only. Bump VERSION and
    update FILES with each release that changes the public application. */
 'use strict';
-const VERSION='3.8.0';
+const VERSION='3.8.6';
 const scope=new URL(self.registration.scope);
 const PREFIX='lw-offline:'+scope.href+':';
 const CACHE=PREFIX+VERSION;
 const FILES=Object.freeze([
   "index.html",
   "novel38/style.css?v=1",
-  "novel38/ui.js?v=1",
+  "novel38/ui.js?v=2",
   "private-art-sync.js?v=1",
   "theme.js",
   "style.css",
@@ -43,11 +43,11 @@ const FILES=Object.freeze([
   "pivot-cases.js?v=2",
   "pivot.js?v=36",
   "sql-data.js?v=3",
-  "lab.js?v=58",
+  "lab.js?v=60",
   "project-data.js",
   "project.js?v=35",
   "journal.js?v=53",
-  "backup.js?v=58",
+  "backup.js?v=59",
   "guest-migration-local.js?v=1",
   "guest-migration.js?v=1",
   "coach.js?v=58",
@@ -74,12 +74,12 @@ const FILES=Object.freeze([
   "assessment.js",
   "academy.js?v=52",
   "desk.js?v=3",
-  "extension.js?v=3",
+  "extension.js?v=4",
   "diploma.js?v=2",
   "expedition.js",
   "advanced-data.js",
   "advanced-help.js?v=4",
-  "advanced.js?v=59",
+  "advanced.js?v=60",
   "recall-data.js",
   "recall.js",
   "city-art.js?v=1",
@@ -95,7 +95,7 @@ const FILES=Object.freeze([
   "mini24-ui.js?v=5",
   "folder26.js?v=1",
   "model27-data.js?v=1",
-  "model27.js?v=2",
+  "model27.js?v=3",
   "portfolio28.js?v=1",
   "city29.js?v=1",
   "pilot30.css?v=1",
@@ -112,14 +112,14 @@ const FILES=Object.freeze([
   "english37/data.js?v=1",
   "interview37e1/style.css?v=1",
   "interview37e1/data.js?v=1",
-  "english37/ui.js?v=3",
-  "mentor-pilot/ui.js?v=4",
+  "english37/ui.js?v=4",
+  "mentor-pilot/ui.js?v=5",
   "polish37e2.css?v=1",
-  "offline-ui.js?v=1",
+  "offline-ui.js?v=3.8.6",
   "workbook-worker.js",
   "workbook-worker.js?v=25",
   "factory.js",
-  "query-worker.js?v=58",
+  "query-worker.js?v=59",
   "sql-wasm.js",
   "sql-wasm.wasm",
   "mentor-pilot/worker.js",
@@ -173,11 +173,38 @@ const FILES=Object.freeze([
 const urls=FILES.map(file=>new URL(file,scope).href);
 const allowed=new Set(urls);
 const index=new URL('index.html',scope).href;
+async function usable(url){
+ try{
+  const response=await caches.match(url,{cacheName:CACHE});
+  if(!response?.ok||response.redirected)return false;
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(!bytes.length)return false;
+  const path=new URL(url).pathname;
+  // A captive portal can return HTML with HTTP 200 instead of a workbook or script.
+  const head=new TextDecoder().decode(bytes.subarray(0,512)).trimStart();
+  if(path.endsWith('.xlsx'))return head.startsWith('PK\x03\x04')&&bytes.length>22&&bytes[bytes.length-22]===80&&bytes[bytes.length-21]===75;
+  if(path.endsWith('.wasm'))return head.startsWith('\x00asm\x01\x00\x00\x00');
+  if(path.endsWith('.webp'))return bytes.length>=12&&head.startsWith('RIFF')&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80;
+  if(path.endsWith('.svg'))return /<svg[\s>]/i.test(head);
+  if(path.endsWith('.html'))return /^<!doctype html>/i.test(head)&&(url!==index||new TextDecoder().decode(bytes).includes('offline-ui.js?v='+VERSION+'"'));
+  if(path.endsWith('.csv'))return !head.startsWith('<')&&head.includes(';');
+  return !!head&&!head.startsWith('<');
+ }catch{return false}
+}
+async function countFiles(){
+ let total=0;
+ for(let start=0;start<urls.length;start+=16){
+  const checks=await Promise.all(urls.slice(start,start+16).map(usable));
+  total+=checks.filter(Boolean).length;
+ }
+ return total;
+}
 async function fillSnapshot(){
  const cache=await caches.open(CACHE);
  // Atomic addAll rejects a failed/missing file. No login, cookies, redirect,
  // query-text, remote model or runtime response ever enters this snapshot.
  await cache.addAll(urls.map(url=>new Request(url,{cache:'reload',credentials:'omit',redirect:'error'})));
+ if(await countFiles()!==urls.length)throw Error('Incomplete offline files');
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  try{await fillSnapshot()}catch(err){await caches.delete(CACHE);throw err}
@@ -205,12 +232,12 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('message',event=>{
  if(!['LW_OFFLINE_STATUS','LW_OFFLINE_REBUILD'].includes(event.data?.type)||!event.ports[0]||!event.source?.url?.startsWith(scope.href))return;
  event.waitUntil((async()=>{
-  if(event.data.type==='LW_OFFLINE_REBUILD')try{await fillSnapshot()}catch{event.ports[0].postMessage({ok:false,files:0});return}
+  if(event.data.type==='LW_OFFLINE_REBUILD')try{await fillSnapshot()}catch{event.ports[0].postMessage({ok:false,files:0,version:VERSION});return}
   const keys=await caches.keys();
-  if(!keys.includes(CACHE)){event.ports[0].postMessage({ok:false,files:0});return}
+  if(!keys.includes(CACHE)){event.ports[0].postMessage({ok:false,files:0,version:VERSION});return}
   // CacheStorage.match does not recreate a removed cache while an old status
   // request is completing concurrently with a version activation.
-  const count=(await Promise.all(urls.map(url=>caches.match(url,{cacheName:CACHE})))).filter(Boolean).length;
+  const count=await countFiles();
   event.ports[0].postMessage({ok:count===urls.length,files:count,version:VERSION});
  })());
 });

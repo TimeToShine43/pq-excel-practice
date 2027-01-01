@@ -6,15 +6,43 @@ const tag=(name,text,cls)=>{const a=document.createElement(name);if(text!==undef
 const button=(text,action,cls='btn')=>{const b=tag('button',text,cls);b.type='button';b.addEventListener('click',action);return b};
 let dialog=null,opener=null,owner=null,temp=null,status='',view='toc';
 const who=()=>user||'guest';
-function read(){return temp&&owner===who()?temp:D.normalize(mentor.read().novel)}
+let snapshot,conflict=false;
+function training(){
+ const raw=localStorage.getItem('mentor-1:'+who());
+ return mentor.normalize(raw===null?undefined:JSON.parse(raw));
+}
+function read(){
+ if(temp&&owner===who())return temp;
+ try{return D.normalize(training().novel)}catch{return D.normalize()}
+}
 function progress(){const route=campaign.state();return {...route,done:route.list.filter(x=>x.done).map(x=>x.code)}}
 function change(id,action,arg){
  if(owner!==who()){dialog?.close();return}
- const p=progress(),next=D.move(read(),id,action,arg,p.done);
- const m=mentor.read();m.novel=next;
- if(mentor.write(m)){temp=null;status='Сюжет сохранён.'}
- else{temp=next;status='Не удалось сохранить в браузере. Читай дальше в этой вкладке; при обновлении изменения могут потеряться.'}
+ let m=null;
+ try{m=training()}catch{}
+ const current=m?D.normalize(m.novel):null;
+ if(current&&snapshot!==JSON.stringify(current)){
+  if(temp){
+   conflict=true;status='В другой вкладке изменился сюжет. Здесь осталась несохранённая сцена. Чтобы продолжить с сохранённого места, открой его ниже.';
+  }else{
+   status='Сюжет изменился в другой вкладке. Загружено сохранённое место. Проверь сцену перед выбором.';
+   view=current.active?'read':'toc';
+  }
+  render();return
+ }
+ conflict=false;
+ const p=progress(),next=D.move(temp||current,id,action,arg,p.done);
+ if(m&&mentor.write({...m,novel:next})){temp=null;status='Сюжет сохранён.'}
+ else{temp=next;status='Сцена доступна только в этой вкладке. Не удалось прочитать или сохранить прогресс браузера.'}
  if(action==='finish'||action==='skip'||action==='toc')view='toc';else view='read';render();
+}
+function loadLatest(){
+ if(owner!==who()){dialog?.close();return}
+ try{
+  const saved=D.normalize(training().novel);
+  temp=null;conflict=false;view=saved.active?'read':'toc';status='Открыта сохранённая версия.';
+ }catch{status='Не удалось загрузить сохранённое место. Текущая сцена осталась открыта.'}
+ render();
 }
 function row(entry){const el=tag('article',undefined,'n38-line');el.append(tag('b',entry[0]),tag('p',entry[1]));return el}
 function cover(ch){
@@ -32,6 +60,7 @@ function render(){
  if(!dialog?.open)return;
  if(owner!==who()){dialog.close();return;}
  const s=read(),p=progress(),c=s.active&&D.chapter(s.active),r=c&&s.chapters[c.id];
+ if(!temp)snapshot=JSON.stringify(s);
  const content=dialog.querySelector('.n38-body');content.replaceChildren();
  const header=dialog.querySelector('#n38-title'),sub=dialog.querySelector('#n38-sub');
  if(view==='toc'||!c||!r||!D.available(c.id,p.done)){
@@ -65,19 +94,23 @@ function render(){
   actions.append(button('Пропустить главу',()=>change(c.id,'skip')),button('Оглавление',()=>change(c.id,'toc')));content.append(actions)
  }
  const message=tag('p',status,'n38-status');message.setAttribute('role','status');content.append(message);
+ if(conflict){
+  for(const b of content.querySelectorAll('button'))b.disabled=true;
+  content.prepend(message,button('Открыть сохранённое место вместо этой сцены',loadLatest,'btn primary'));
+ }
  // Rendering replaces controls; keep keyboard focus inside the current scene.
  header.focus({preventScroll:true});dialog.scrollTop=0;
 }
 function open(trigger){
  if(dialog?.open)return;
- if(owner!==who()){temp=null;status=''}
+ if(owner!==who()){temp=null;conflict=false;snapshot=undefined;status=''}
  owner=who();opener=trigger;const v=read();view=v.active?'read':'toc';
  const d=tag('dialog',undefined,'n38-dialog');dialog=d;d.setAttribute('aria-labelledby','n38-title');d.setAttribute('aria-describedby','n38-sub');
  const h=tag('div',undefined,'n38-head'),box=tag('div'),title=tag('h2'),sub=tag('p');
  title.id='n38-title';title.tabIndex=-1;sub.id='n38-sub';sub.setAttribute('aria-live','polite');box.append(title,sub);
  const close=button('Закрыть',()=>d.close(),'btn');h.append(box,close);
  const body=tag('div',undefined,'n38-body');d.append(h,body);document.body.append(d);
- d.addEventListener('close',()=>{d.remove();dialog=null;if(opener?.isConnected)opener.focus();opener=null;mount()},{once:true});
+ d.addEventListener('close',()=>{d.remove();if(dialog!==d)return;dialog=null;if(opener?.isConnected)opener.focus();opener=null;mount()},{once:true});
  d.showModal();render()
 }
 function mount(){

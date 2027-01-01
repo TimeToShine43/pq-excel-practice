@@ -63,9 +63,54 @@ function renderCase(container,id){
  const rows=(c.rows||[]).map(r=>{const tr=tag('tr');r.forEach(v=>tr.append(tag('td',String(v))));return tr});
  container.querySelector('tbody').replaceChildren(...rows);return c;
 }
+// Only flag explicit claims. Never treat a missing match as proof of correctness.
+function reconciliationCues(c,answer){
+ if(!c.rows||!answer.trim())return [];
+ const s=answer.slice(0,1200).normalize('NFKC').toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,' ');
+ const {pairs,totals,discrepancies}=D.calculate(c.rows);
+ const manager=c.id==='manager',repair=c.id==='difference';
+ const focus=manager?totals:pairs.find(x=>x.key===(repair?'P-311 / Repair':'P-201 / Assembly'));
+ if(!focus)return [];
+ const delta=focus.ERP-focus.Omega,notes=new Set();
+ const direction='Проверь, где остаток больше. Для разницы ERP − Omega важен порядок вычитания.';
+ const magnitude='Пересчитай величину расхождения по остаткам двух систем.';
+ const count='Сравни остатки по каждой паре отдельно. Сколько пар дают ненулевую разницу?';
+ for(const part of s.split(/[!?;]|\.(?!\d)/)){
+  if(/\b(?:not|never|instead|incorrect|wrong|isn.t|would|could|if)\b/.test(part))continue;
+  if(repair&&/\breserve\b|p-312/.test(part)){
+   if(/\breserve (?:is (?:a )?(?:confirmed )?match|matches|balances agree)\b|\bboth (?:systems |balances )?(?:are |have |show )?(?:zero|0)\b|\bomega (?:has |shows |is )(?:a )?(?:zero|0)\b/.test(part))
+    notes.add('Сверь Reserve по наличию строк. Нулевое количество и отсутствие записи означают разное.');
+   continue;
+  }
+  if(manager){
+   for(const [,value] of part.matchAll(/\b(no|zero|one|two|three|\d+) (?:item[- ]purpose )?pairs? (?:have|has|show|shows|with) (?:a )?(?:difference|discrepanc|mismatch)/g)){
+    if(Number(({no:0,zero:0,one:1,two:2,three:3})[value]??value)!==discrepancies)notes.add(count);
+   }
+   if(/p-4\d\d|\b(?:repair|reserve|assembly)\b/.test(part))continue;
+  }
+  if(!manager&&!repair&&/\breserve\b/.test(part))continue;
+  if(repair&&/\bassembly\b/.test(part))continue;
+  const balances=part.replace(/\b(?:erp|omega) *(?:minus|-|plus|\+) *(?:erp|omega)\b/g,' ');
+  for(const [,source,value] of balances.matchAll(/\b(erp|omega)(?: (?:total balance|total|balance))? *(?:is |has |shows |[:=] *)([+-]?\d+)(?![\d%]|[.,]\d| (?:units? )?(?:more|fewer|less|higher|lower|percent|above|below)\b)/g)){
+   const key=source==='erp'?'ERP':'Omega';
+   if(Number(value)!==focus[key])notes.add(manager?'Пересчитай общий остаток в '+key+' по всем назначениям.':'Сверь остаток в '+key+' только по '+focus.key+'. Проверь, все ли строки этой пары учтены.');
+  }
+  for(const [,a,v,rel,b] of part.matchAll(/\b(erp|omega) (?:has|is) (?:(\d+) (?:units? )?)?(more|fewer|less|higher|lower) (?:units? )?than (erp|omega)\b/g)){
+   if(a===b)continue;
+   if((a==='erp'?delta:-delta)*(['more','higher'].includes(rel)?1:-1)<0)notes.add(direction);
+   if(v!==undefined&&Number(v)!==Math.abs(delta))notes.add(magnitude);
+  }
+  for(const [,value] of part.matchAll(/\berp *(?:minus|-) *omega *(?:is |[:=] *)([+-]?\d+)(?![\d%]|[.,]\d| percent)/g)){
+   if(Number(value)!==delta)notes.add(Math.abs(Number(value))===Math.abs(delta)?direction:magnitude);
+  }
+ }
+ return [...notes].slice(0,2);
+}
 function rubric(el,id,answer=''){
  const c=byId(id),list=a=>{const ul=tag('ul');for(const x of a)ul.append(tag('li',x));return ul};
  el.replaceChildren(tag('h4','Смысл (самопроверка)'),list(c.rubricMeaning),tag('h4','Английский (самопроверка)'),list(c.rubricLanguage),tag('p','Это критерии, а не автоматический балл. Допустимы разные формулировки.'));
+ const signals=reconciliationCues(c,answer);
+ if(signals.length){const panel=tag('div',undefined,'e371-checks');panel.append(tag('h4','Что перепроверить в ответе'),list(signals));el.prepend(panel)}
  if(c.kind==='interview'){const claims=I.claims(answer),cues=I.contentCues(id,answer);const checks=tag('div',undefined,'e371-checks');checks.append(tag('h4','Проверь честность опыта'));if(claims.length)checks.append(list(claims));else checks.append(tag('p','Явные неподтверждённые формулировки не распознаны; это не подтверждает биографию. Проверь каждое утверждение о личном опыте.'));if(cues.length){checks.append(tag('h4','Что стоит уточнить по смыслу'),list(cues))}el.append(checks)}
 }
 function example(el,id){

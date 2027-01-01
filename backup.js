@@ -57,19 +57,39 @@ const portable=(()=>{
   const all=[...v.pq,...v.xl],n=k=>all.filter(x=>x[k]).length,wins=n('verified'),quiz=n('quiz'),xp=wins*100+quiz*20+campaign.bonus(all,v.pivot,v.labs,v.project)
   return {'Главы новеллы · прочитано':Object.values(v.mentor.novel.chapters).filter(r=>r.read).length,'Power Query':v.pq.filter(x=>x.done).length,'Excel 2016':v.xl.filter(x=>x.done).length,'В работе':Number(!!v.mentor.active),'Варианты':v.mentor.history.length,'Мини-проверки · верно':Object.values(v.mentor.mini24).filter(r=>r.success).length,'Лаборатория · таблицы':lab23State.confirmed(v.mentor.lab23),'Лаборатория · самопроверки':lab23State.selfCount(v.mentor.lab23),'Доп. самостоятельные упражнения':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess!==null).length,'Без помощи в доп. упражнениях':Object.values(v.mentor.transferPractice).filter(r=>r.firstSuccess==='independent').length,'Проект':capstone.count(v.project),'DAX и SQL':lab.count(v.labs),'Сводные':pivots.count(v.pivot),'Продвинутые задачи':v.mentor.advanced.filter(r=>r[0]).length,'Закреплённые темы':v.mentor.recall.filter(r=>r[0]>0).length,'Шаги':all.flatMap(x=>x.steps).filter(Boolean).length,'Проверки':wins,'Самостоятельные':n('transfer'),'Повторения':quiz,'Уровень':1+Math.floor(xp/120),'Опыт':xp,'Монеты':Math.max(0,wins*30+quiz*10-v.ledger.reduce((s,j)=>s+prices[j],0)),'Покупки':v.ledger.filter(j=>j<8).length,'Победы':v.ledger.filter(j=>j>=8).length}
  }
- function apply(old,v){
-  check(!user&&JSON.stringify(guest())===JSON.stringify(old))
-  const before=keys.map(k=>localStorage.getItem(k))
+ const rawSnapshot=()=>[...keys,previous].map(k=>localStorage.getItem(k))
+ function apply(old,v,baseline=rawSnapshot()){
+  const before=rawSnapshot()
+  if(user||before.some((raw,i)=>raw!==baseline[i])||JSON.stringify(guest())!==JSON.stringify(old))throw Error('conflict')
   const values=[JSON.stringify(v.pq),JSON.stringify(v.xl),JSON.stringify({gear:v.gear,pending:false}),JSON.stringify(v.ledger),v.theme,now(),JSON.stringify(v.pivot),JSON.stringify(v.journal),JSON.stringify(v.labs),JSON.stringify(v.project),JSON.stringify(v.mentor)]
   // Fit shrinking values first. Each setItem is atomic; reverse successful writes
   // on quota failure, including the previous-copy key. Unrelated/private art keys
   // are not modified. Restore the exact previous bytes, not re-serialized state.
   const updates=keys.map((k,i)=>({k,old:before[i],next:values[i]}))
-  updates.push({k:previous,old:localStorage.getItem(previous),next:JSON.stringify(old)})
+  updates.push({k:previous,old:before[keys.length],next:JSON.stringify(old)})
   updates.sort((a,b)=>(a.next.length-(a.old?.length??-a.k.length))-(b.next.length-(b.old?.length??-b.k.length)))
   const written=[]
-  try{for(const r of updates){if(r.old===r.next)continue;localStorage.setItem(r.k,r.next);written.push(r)}}
-  catch(e){for(const r of written.reverse())r.old===null?localStorage.removeItem(r.k):localStorage.setItem(r.k,r.old);throw e}
+  try{
+   for(const r of updates){
+    if(localStorage.getItem(r.k)!==r.old)throw Error('conflict')
+    if(r.old===r.next)continue
+    localStorage.setItem(r.k,r.next)
+    written.push(r)
+   }
+   if(updates.some(r=>localStorage.getItem(r.k)!==r.next))throw Error('conflict')
+  }catch(e){
+   let conflict=e.message==='conflict',incomplete=false
+   for(const r of written.reverse()){
+    try{
+     if(localStorage.getItem(r.k)!==r.next){conflict=true;continue}
+     if(r.old===null)localStorage.removeItem(r.k)
+     else localStorage.setItem(r.k,r.old)
+    }catch{incomplete=true}
+   }
+   if(incomplete)throw Error('incomplete')
+   if(conflict)throw Error('conflict')
+   throw e
+  }
   try{sessionStorage.setItem('practice.imported','1')}catch{}
   location.reload()
  }
@@ -77,7 +97,8 @@ const portable=(()=>{
   if(user)return
   try{
    if(file)check(file.size<=262144)
-   const raw=JSON.parse(file?await file.text():localStorage.getItem(previous))
+   const baseline=rawSnapshot()
+   const raw=JSON.parse(file?await file.text():baseline[keys.length])
    check(!user)
    const old=guest(),legacy=raw?.pq===1&&raw.version===undefined&&raw.format===undefined
    const v=legacy?{...old,pq:course(raw.data,pqLessons,true)}:parse({...raw,mentor:raw.mentor===undefined?old.mentor:{...raw.mentor,novel:raw.mentor.novel===undefined?old.mentor.novel:raw.mentor.novel},project:raw.project===undefined?old.project:raw.project,labs:raw.labs===undefined?old.labs:raw.labs,journal:raw.journal===undefined?old.journal:raw.journal,pivot:raw.pivot===undefined?old.pivot:raw.pivot})
@@ -92,7 +113,9 @@ const portable=(()=>{
    <div class="actions"><button class="btn" autofocus>Отмена</button><button class="btn primary">${file?'Заменить прогресс':'Восстановить'}</button></div>`
    document.body.append(d);d.onclose=()=>d.remove()
    d.querySelector('button').onclick=()=>d.close()
-   d.querySelector('.primary').onclick=()=>{d.close();try{apply(old,v)}catch{say('Замена прервана. Предыдущий прогресс сохранён. Проверь свободное место в браузере.')}}
+   d.querySelector('.primary').onclick=()=>{d.close();try{apply(old,v,baseline)}catch(e){
+    say(e.message==='conflict'?'Данные изменились во время переноса. Проверь прогресс в других вкладках и заново открой копию.':e.message==='incomplete'?'Восстановить все прежние записи не удалось. Сохрани исходный JSON и проверь прогресс перед повторным импортом.':'Замена прервана. Проверь доступ к хранилищу и свободное место в браузере.')
+   }}
    say('');d.showModal()
   }catch{say('Не удалось прочитать копию. Выбери JSON практикума до 256 КБ поддерживаемой версии. Прогресс не изменён.')}
  }

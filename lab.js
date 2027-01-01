@@ -73,22 +73,32 @@ const lab=(()=>{
  }
  function daxCheck(e,i){
   e.preventDefault()
-  const n=document.getElementById('daxAnswer').value.trim().replace(',','.').replace(/[ \u00a0\u202f]/g,'').replace(/%$/,'')
-  finish(i,/^\d+(\.\d+)?$/.test(n)&&Number(n)===dax[i][5]?'':dax[i][6])
+  const raw=document.getElementById('daxAnswer').value.trim()
+  const percent=i===4
+  const n=guide.num(percent?raw.replace(/%$/,'').trim():raw)
+  if(!Number.isFinite(n)){
+   const box=document.getElementById('labResult')
+   box.className='warn'
+   box.textContent=!percent&&raw.includes('%')?'Здесь нужно количество. Убери знак процента.':percent?'Введи долю в процентах, например 12,34% или 12,34.':'Введи число. Пробелы можно ставить между группами из трёх цифр, например 12 345.'
+   return
+  }
+  finish(i,n===dax[i][5]?'':dax[i][6])
  }
  function run(i){
-  const query=document.getElementById('query').value.trim().replace(/;$/,'')
+  const area=document.getElementById('query'),owner=transferProgress.owner(),query=area.value.trim().replace(/;$/,'')
   const box=document.getElementById('labResult'),output=document.getElementById('labTable'),button=document.getElementById('runQuery')
   output.innerHTML='';box.className=''
   if(!/^(select|with)\b/i.test(query)||query.includes(';')){box.textContent='Используй один запрос SELECT или WITH.';return}
   button.disabled=true;box.textContent='Проверяю…'
-  const worker=new Worker('query-worker.js?v=58')
+  let worker
+  try{worker=new Worker('query-worker.js?v=59')}catch{button.disabled=false;box.textContent='Не удалось запустить SQLite. Обнови страницу.';return}
   const timer=setTimeout(()=>stop('Превышено время ожидания. Проверь соединение и условия запроса.'),10000)
   function stop(message){worker.terminate();clearTimeout(timer);button.disabled=false;if(message)box.textContent=message}
   worker.onerror=()=>stop('Не удалось запустить SQLite. Обнови страницу.')
-  worker.onmessage=({data:{issue,result}})=>{
+  worker.onmessage=({data:{issue,result,unavailable}})=>{
    stop();if(!box.isConnected)return
-   if(issue?.includes('wasm')){box.textContent='Не удалось загрузить SQLite. Проверь соединение.';return}
+   if(transferProgress.owner()!==owner||area.value.trim().replace(/;$/,'')!==query){box.textContent='Запрос изменился. Проверь новую версию.';return}
+   if(unavailable){box.textContent=issue;return}
    finish(i,issue)
    if(result)output.innerHTML=table(result)
   }
@@ -107,12 +117,15 @@ const lab=(()=>{
   const query=area.value.trim().replace(/;$/,'')
   if(!/^(select|with)\b/i.test(query)||query.includes(';')){box.textContent='Используй один запрос SELECT или WITH.';return}
   const owner=transferProgress.owner();button.disabled=true;box.textContent='Проверяю новую и контрольную выгрузки…';output.innerHTML=''
-  const worker=new Worker('query-worker.js?v=58'),timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
+  let worker
+  try{worker=new Worker('query-worker.js?v=59')}catch{button.disabled=false;box.textContent='Не удалось запустить SQLite. Обнови страницу.';return}
+  const timer=setTimeout(()=>close('Запрос выполняется слишком долго.'),10000)
   function close(msg){worker.terminate();clearTimeout(timer);button.disabled=false;if(msg&&box.isConnected)box.textContent=msg}
   worker.onerror=()=>close('Не удалось запустить SQLite. Обнови страницу.')
-  worker.onmessage=({data:{issue,result}})=>{
-   close();if(!box.isConnected||transferProgress.owner()!==owner)return
-   if(issue?.includes('wasm')){box.textContent='Не удалось загрузить SQLite.';return}
+  worker.onmessage=({data:{issue,result,unavailable}})=>{
+   close();if(!box.isConnected)return
+   if(transferProgress.owner()!==owner||area.value.trim().replace(/;$/,'')!==query){box.textContent='Запрос изменился. Проверь новую версию.';return}
+   if(unavailable){box.textContent=issue;return}
    const r=transferProgress.submit('sql',i,issue?0:100,!issue,owner);if(!r){box.className='warn';box.textContent='Запрос проверен, но сохранить отметку не удалось. Освободи место в браузере и повтори проверку.';return}
    box.className=issue?'warn':'check';box.textContent=issue||'Верно на обеих новых выгрузках. '+psText(r)
    if(result)output.innerHTML=table(result)

@@ -23,7 +23,7 @@ self.onmessage=({data:{seed,level,stock25}})=>{
  if(stock25)sheet(0,'База',stock25.header,stock25.rows)
  else factory.create(seed,level,sheet)
  type('xl/workbook.xml','sheet.main')
- add('xl/workbook.xml','<workbook xmlns="'+main+'" xmlns:r="'+office+'"><sheets>'+sheets.join('')+'</sheets></workbook>')
+ add('xl/workbook.xml','<workbook xmlns="'+main+'" xmlns:r="'+office+'"><bookViews><workbookView/></bookViews><sheets>'+sheets.join('')+'</sheets></workbook>')
  add('xl/_rels/workbook.xml.rels',rels(links))
  add('[Content_Types].xml','<Types xmlns="'+schema+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+types.join('')+'</Types>')
  const result=fflate.zipSync(files,{level:3})

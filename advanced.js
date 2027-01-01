@@ -72,12 +72,18 @@ const advanced=(()=>{
   const c=cases[i],area=document.querySelector('#advInput'),s=area.value.trim(),f=document.querySelector('#advFeedback')
   if(!s){f.textContent='Сначала введи результат.';return}
   if(c.reference){
-   if(!/^(SELECT|WITH)\b/i.test(s)){f.textContent='Введи один запрос SELECT или WITH.';return}
-   stop();const worker=active=new Worker('query-worker.js?v=58'),b=document.querySelector('#advCheck');b.disabled=true;f.textContent='Проверяю обе выгрузки…'
+   if(!/^(SELECT|WITH)\b/i.test(s)||s.replace(/;$/,'').includes(';')){f.textContent='Введи один запрос SELECT или WITH.';return}
+   stop();const b=document.querySelector('#advCheck'),owner=transferProgress.owner()
+   let worker
+   try{worker=active=new Worker('query-worker.js?v=59')}catch{f.textContent='Не удалось запустить SQLite. Обнови страницу.';return}
+   b.disabled=true;f.textContent='Проверяю обе выгрузки…'
    const finish=()=>{worker.terminate();if(active===worker)active=null;b.disabled=false}
-   const timeout=setTimeout(()=>{finish();if(b.isConnected)f.textContent='Запрос выполняется слишком долго. Проверь условия.'},6000)
-   worker.onmessage=({data:{issue,result:res}})=>{clearTimeout(timeout);finish();if(!b.isConnected)return;result(i,issue?0:100,!issue,'<b>'+esc(issue||'Верно на обеих выгрузках.')+'</b>'+(res?guide.table([res.columns,...res.values]):''))}
-   worker.onerror=()=>{clearTimeout(timeout);finish();if(b.isConnected)f.textContent='Не удалось запустить SQL. Попробуй обновить страницу.'}
+   const timeout=setTimeout(()=>{if(active!==worker)return;finish();if(b.isConnected)f.textContent='Запрос выполняется слишком долго. Проверь условия.'},6000)
+   worker.onmessage=({data:{issue,result:res,unavailable}})=>{clearTimeout(timeout);if(active!==worker)return;finish();if(!b.isConnected)return
+    if(area.value.trim()!==s||owner!==transferProgress.owner()){f.textContent='Запрос изменился. Проверь новую версию.';return}
+    if(unavailable){f.textContent=issue;return}
+    result(i,issue?0:100,!issue,'<b>'+esc(issue||'Верно на обеих выгрузках.')+'</b>'+(res?guide.table([res.columns,...res.values]):''))}
+   worker.onerror=()=>{clearTimeout(timeout);if(active!==worker)return;finish();if(b.isConnected)f.textContent='Не удалось запустить SQL. Попробуй обновить страницу.'}
    worker.postMessage({i:-1,reference:c.reference,query:s});return
   }
   const audit=guide.auditTable(s,c.table,c.key,-1)
