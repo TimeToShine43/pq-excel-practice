@@ -44,11 +44,25 @@ function loadLatest(){
  }catch{status='Не удалось загрузить сохранённое место. Текущая сцена осталась открыта.'}
  render();
 }
-function row(entry){const el=tag('article',undefined,'n38-line');el.append(tag('b',entry[0]),tag('p',entry[1]));return el}
-function cover(ch){
- const el=tag('div',undefined,'n38-cover');const im=tag('img');im.src='office33-room.webp';im.alt='';im.setAttribute('aria-hidden','true');el.append(im);
- const overlay=tag('div',undefined,'n38-overlay');overlay.append(tag('span',ch.setting));
- const h=tag('span');h.innerHTML=world.hero('small');overlay.append(h);el.append(overlay);return el
+function row([name,text]){
+ if(name==='Повествование')return tag('p',text,'n38-narration')
+ const el=tag('article',undefined,'n38-line'+(name==='Ты'?' n38-you':''))
+ el.append(tag('b',name),tag('p',text));return el
+}
+function cover(i,scene){
+ const detail=scene==='decision'||i===5&&scene!=='ending'
+ const tile=detail?[0,0,1,2,2,3][i]:i-1
+ const file=detail?'details':i===0?'studio':i===5?'concert':'week'
+ const el=tag('div',undefined,'n38-plate'+(file==='week'||detail?' tile t'+tile:''))
+ const im=tag('img')
+ im.src='novel38/'+file+'.webp'
+ im.alt=detail?['Наушники с биркой','Диктофон у склада','Журнал и шлем Рин','Гитары за кулисами'][tile]:['Первая репетиция','Широ и три пакетика сахара','Юи и Хитори у склада','Рин на Восточной','С.С. в аппаратной','Хитори и Юи на сцене'][i]
+ im.addEventListener('error',()=>{el.hidden=true})
+ el.append(im);return el
+}
+function previous(i,s){
+ const c=D.chapters[i-1],r=c&&s.chapters[c.id]
+ return r?.read&&!r.skipped?c.choices.find(a=>a.id===r.choice)?.after:null
 }
 function taskLink(ch,p){
  const target=p.list.find(x=>x.code===ch.task),accessible=target&&(target.done||target.started||target===p.next);
@@ -65,7 +79,7 @@ function render(){
  const header=dialog.querySelector('#n38-title'),sub=dialog.querySelector('#n38-sub');
  if(view==='toc'||!c||!r||!D.available(c.id,p.done)){
   header.textContent='Вторая колонка';sub.textContent='Новелла · необязательно · без XP';
-  content.append(tag('p','Истории из отдела аналитики. Чтение не заменяет упражнения и не меняет учебный прогресс.'));
+  content.append(tag('p','До концерта шесть дней. Одна колонка молчит. В ведомости всё сходится. Твои решения меняют разговоры и эпилог. Читать можно без начисления XP.'));
   const list=tag('div',undefined,'n38-chapters');
   D.chapters.forEach((ch,i)=>{
    const el=tag('article',undefined,'n38-chapter'),info=tag('div'),r=s.chapters[ch.id],available=D.available(ch.id,p.done);
@@ -77,7 +91,10 @@ function render(){
   content.append(list);
  }else{
   header.textContent=c.title;const steps={intro:1,decision:2,ending:3};sub.textContent='Сцена '+steps[r.scene]+' из 3 · без XP';
-  content.append(cover(c));
+  const i=D.chapters.indexOf(c),echo=previous(i,s)
+  content.append(tag('small',c.setting,'n38-setting'))
+  if(i!==5||r.scene!=='ending')content.append(cover(i,r.scene))
+  if(r.scene==='intro'&&echo)content.append(row(echo))
   const actions=tag('div',undefined,'n38-actions');
   if(r.scene==='intro'){content.append(...c.intro.map(row));actions.append(button('Далее →',()=>change(c.id,'next'),'btn primary'))}
   else if(r.scene==='decision'){
@@ -86,7 +103,8 @@ function render(){
   }else{
    const choice=c.choices.find(x=>x.id===r.choice);
    if(choice)content.append(row(choice.response));
-   content.append(...c.ending.map(row));
+   c.ending.forEach((v,j)=>{if(i===5&&j===3)content.append(cover(i,'ending'));content.append(row(v))})
+   if(i===5&&choice?.after)content.append(tag('b','Эпилог'),row(choice.after))
    actions.append(button('Завершить главу',()=>change(c.id,'finish'),'btn primary'),button('← Назад',()=>change(c.id,'back')));
    const exercise=tag('section',undefined,'n38-line');
    exercise.append(tag('b','Практическое продолжение'),tag('p','Обычный урок, который доступен и без сюжета. Прочитанная сцена не засчитывает его.'),taskLink(c,p));content.append(exercise)
@@ -120,7 +138,7 @@ function mount(){
  if(existing){existing.querySelector('button').textContent=read().active?'Продолжить новеллу →':'Открыть новеллу →';return}
  const grid=parent.querySelector('.world-practice-grid');if(!grid)return;
  const section=tag('section',undefined,'world-card n38-entry');section.setAttribute('aria-label','Необязательная новелла');
- const text=tag('div');text.append(tag('p','НЕОБЯЗАТЕЛЬНО · 2–4 МИН','world-eyebrow'),tag('h2','Вторая колонка'),tag('p','Короткие истории о первых рабочих задачах аналитика.'));
+ const text=tag('div');text.append(tag('p','НЕОБЯЗАТЕЛЬНО · 2–4 МИН','world-eyebrow'),tag('h2','Вторая колонка'),tag('p','Ты, пять девушек и один пропавший приёмник. Успеете до концерта?'));
  const b=button(read().active?'Продолжить новеллу →':'Открыть новеллу →',()=>open(b));section.append(text,b);grid.after(section);
 }
 window.addEventListener('hashchange',()=>{if(dialog?.open)dialog.close();setTimeout(mount,0)});

@@ -9,3 +9,16 @@
 
 .n38-overlay .world-hero-art.small{width:60px;height:90px;max-width:60px;max-height:90px;display:block;object-fit:contain}
 @media(max-width:600px){.n38-overlay .world-hero-art.small{width:48px;height:72px;max-width:48px;max-height:72px}}
+
+.n38-plate{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:12px;margin:12px 0 20px}
+.n38-plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;max-height:none}
+.n38-plate.tile img{width:201%;height:201%}
+.n38-plate.t1 img,.n38-plate.t3 img{left:auto}
+.n38-plate.t2 img,.n38-plate.t3 img{top:auto}
+.n38-narration{font:1.13rem/1.6 Georgia,serif;margin:20px 2px}
+.n38-setting{display:block;color:var(--m);margin-top:8px}
+.n38-body .n38-line{border:0;border-left:3px solid #879abc;border-radius:0;padding:3px 14px;margin:18px 0}
+.n38-body .n38-you{border-color:#d49b4d}
+.n38-body .n38-line b{color:inherit;font-size:.92em}
+.n38-body .n38-choice .btn{line-height:1.45;height:auto;padding:12px 16px}
+.n38-body .n38-actions{flex-wrap:wrap}
