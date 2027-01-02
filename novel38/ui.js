@@ -62,7 +62,7 @@ function cover(i,scene){
 }
 function previous(i,s){
  const c=D.chapters[i-1],r=c&&s.chapters[c.id]
- return r?.read&&!r.skipped?c.choices.find(a=>a.id===r.choice)?.after:null
+ return r?.read?c.choices.find(a=>a.id===r.completedChoice)?.after:null
 }
 function taskLink(ch,p){
  const target=p.list.find(x=>x.code===ch.task),accessible=target&&(target.done||target.started||target===p.next);

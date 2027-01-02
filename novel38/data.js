@@ -465,7 +465,13 @@ function normalize(value){
  if(c&&typeof c==='object'&&!Array.isArray(c))for(const id of chapterIds){
   const r=c[id];if(!r||typeof r!=='object'||Array.isArray(r))continue;
   const choice=choiceIds[id].includes(r.choice)?r.choice:null;
-  out.chapters[id]={scene:steps.includes(r.scene)&&!(r.scene==='ending'&&!choice)?r.scene:'intro',choice,read:r.read===true,skipped:r.skipped===true};
+  const read=r.read===true;
+  // Old saves only stored one choice. Recover the valid completed choice when
+  // available; a lost choice from an interrupted old replay cannot be inferred.
+  const completedChoice=read?(Object.hasOwn(r,'completedChoice')?
+   (choiceIds[id].includes(r.completedChoice)?r.completedChoice:null):
+   (r.scene==='ending'?choice:null)):null;
+  out.chapters[id]={scene:steps.includes(r.scene)&&!(r.scene==='ending'&&!choice)?r.scene:'intro',choice,completedChoice,read,skipped:r.skipped===true};
  }
  if(validId(value.active)&&Object.hasOwn(out.chapters,value.active))out.active=value.active;
  return out;
@@ -475,7 +481,7 @@ const available=(id,done)=>!!chapter(id)&&(!chapter(id).gate||done.includes(chap
 function move(value,id,action,arg,done=[]){
  const v=normalize(value),c=chapter(id);
  if(!c||!available(id,done))return v;
- const r=v.chapters[id]||{scene:'intro',choice:null,read:false,skipped:false};
+ const r=v.chapters[id]||{scene:'intro',choice:null,completedChoice:null,read:false,skipped:false};
  if(action==='open'){v.chapters[id]=r;v.active=id;return v;}
  if(action==='replay'){v.chapters[id]={...r,scene:'intro',choice:null,skipped:false};v.active=id;return v;}
  if(v.active!==id)return v;
@@ -483,8 +489,8 @@ function move(value,id,action,arg,done=[]){
   case 'next':if(r.scene==='intro')r.scene='decision';break;
   case 'back':if(r.scene==='decision')r.scene='intro';else if(r.scene==='ending')r.scene='decision';break;
   case 'choose':if(r.scene==='decision'&&c.choices.some(x=>x.id===arg)){r.choice=arg;r.scene='ending'}break;
-  case 'finish':if(r.scene==='ending'&&r.choice){r.read=true;r.skipped=false;v.active=null}break;
-  case 'skip':r.skipped=true;v.active=null;break;
+  case 'finish':if(r.scene==='ending'&&r.choice){r.read=true;r.completedChoice=r.choice;r.skipped=false;v.active=null}break;
+  case 'skip':r.skipped=!r.read;v.active=null;break;
   case 'toc':v.active=null;break;
   default:return v;
  }

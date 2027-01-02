@@ -1,14 +1,14 @@
 /* Offline pack: explicitly prepared public static files only. Bump VERSION and
    update FILES with each release that changes the public application. */
 'use strict';
-const VERSION='3.8.9';
+const VERSION='3.8.10';
 const scope=new URL(self.registration.scope);
 const PREFIX='lw-offline:'+scope.href+':';
 const CACHE=PREFIX+VERSION;
 const FILES=Object.freeze([
   "index.html",
   "novel38/style.css?v=2",
-  "novel38/ui.js?v=3",
+  "novel38/ui.js?v=4",
   "private-art-sync.js?v=1",
   "theme.js",
   "style.css",
@@ -63,7 +63,7 @@ const FILES=Object.freeze([
   "mini24-state.js?v=1",
   "reconcile25.js?v=3",
   "team32.js?v=1",
-  "novel38/data.js?v=2",
+  "novel38/data.js?v=3",
   "mentor.js?v=64",
   "trainer.js?v=55",
   "city31.js?v=1",
@@ -117,7 +117,7 @@ const FILES=Object.freeze([
   "english37/ui.js?v=4",
   "mentor-pilot/ui.js?v=5",
   "polish37e2.css?v=1",
-  "offline-ui.js?v=3.8.9",
+  "offline-ui.js?v=3.8.10",
   "workbook-worker.js",
   "workbook-worker.js?v=25",
   "factory.js",
